@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.5
+
+- Replaced navigation glyphs with drawn map, bus, favorite, search, itinerary and location icons.
+- Prepared the municipal arrivals Worker and stop-panel integration. Production continues to show the published timetable until a live endpoint is configured.
+
 ## 0.4.4
 
 - Replaced the Bus modal with a full-page view and persistent bottom navigation.

@@ -13,7 +13,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .brand-icon{font-size:25px}
 .toplinks{display:flex;gap:7px}
 .toplinks button{border:0;border-radius:13px;background:transparent;padding:8px 13px;font-size:13px}
-.toplinks .current{background:#e3efff;color:#0659b1}
+
 .edition{margin-left:auto;color:#766956;font-size:12px}
 #map{position:absolute;inset:62px 0 0;background:#f4e0bf}
 #filters,#detail{position:absolute;z-index:4;background:#fffdf9f5;border:1px solid #e6dbcb;box-shadow:var(--shadow)}
@@ -80,8 +80,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .brand small{font-size:15px}
  .toplinks{margin-left:auto}
  .toplinks button{width:38px;height:38px;padding:0;font-size:0}
- .toplinks button::before{content:'▧';font-size:23px}
- .toplinks #explore::before{content:'⌕';font-size:26px}
  .edition,.searchbox,.filtertitle{display:none}
  #map{top:56px}
  #filters{top:63px;left:8px;right:8px;width:auto;padding:6px;border-radius:15px}
@@ -147,7 +145,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 @media(max-width:650px){
  .toplinks{gap:1px}
  .toplinks button{width:30px}
- .toplinks #tripButton::before{content:'☷'}
  #detail.collapsed .place-actions{display:none}
 }
 
@@ -156,7 +153,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #detail{bottom:calc(var(--bottom-nav) + 15px)}
 .bottom-nav{position:absolute;z-index:5;inset:auto 0 0;height:var(--bottom-nav);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 max(10px,calc((100% - 440px)/2)) env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid #e6dbcb}
 .bottom-nav button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:0;background:transparent;font-size:13px;color:var(--ink)}
-.bottom-nav button span{font-size:20px}
+
 .bottom-nav button[aria-current=page]{color:#086ad0;background:#e7f1ff}
 #detail .place-intro{font-size:12px;line-height:1.42;margin:4px 0 8px}
 #clearBus{width:auto;min-height:35px;max-width:118px;border-radius:9px;padding:6px 9px;font-size:12px;white-space:normal;color:#0c539a}
@@ -198,3 +195,24 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 }
 
 .shell:has(#busPage:not([hidden])) .toplinks{visibility:hidden}
+
+.icon-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ui-icon{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.toplinks button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.toplinks button:hover{background:#f1ece1}
+.searchbox>.ui-icon{width:17px;height:17px;color:#756f62}
+.bottom-nav{padding-inline:max(9px,calc((100% - 450px)/2));gap:5px;padding-top:4px}
+.bottom-nav button{display:grid;justify-items:center;align-content:center;gap:2px;border-radius:11px 11px 8px 8px}
+.bottom-nav button strong{font-size:11px;line-height:1.05}
+.bottom-nav button[aria-current=page]{background:#e6effc}
+.bottom-nav button[aria-current=page] .ui-icon{stroke-width:2.15}
+.bus-live{padding:9px 12px;border:1px solid #d9e7e4;border-radius:10px;background:#f0f7f5}
+.bus-live:empty{display:none}
+.bus-live>p{margin:0;font-size:13px}
+.bus-live .bus-next{margin:0}
+@media(max-width:650px){
+ .toplinks button{width:34px;height:36px}
+ .toplinks button span{display:none}
+ .toplinks .ui-icon{width:19px;height:19px}
+}
+@media(max-width:360px){.toplinks button{width:28px}}

@@ -260,6 +260,7 @@ function activateTab(id) {
 
 function showMap() {
   $('busPage').hidden = true;
+  bus.pause();
   for (const id of ['map', 'filters', 'detail', 'actions']) $(id).inert = false;
   activateTab('mapTab');
 }
