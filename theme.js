@@ -187,7 +187,7 @@ export function addCityScenery(map, scenery) {
 }
 
 export function emphasizeTheme(map, theme) {
-  const scenes = {history: ['history'], nature: ['garden', 'hill'], leisure: ['sand', 'promenade']};
+  const scenes = {art: ['history'], leisure: ['garden', 'hill', 'sand', 'promenade']};
   const base = ['match', ['get', 'scene'], 'sand', 0.93, 'hill', 0.56, 'promenade', 0.87, 0.58];
   map.setPaintProperty('med-city-areas', 'fill-opacity', scenes[theme] ?
     ['case', ['in', ['get', 'scene'], ['literal', scenes[theme]]], 0.98, base] : base);

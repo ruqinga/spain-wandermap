@@ -11,7 +11,7 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 
-export function createTrip({places, text, name, selectPlace, getMap, getPosition}) {
+export function createTrip({places, text, name, selectPlace, getMap, getPosition, activateTab, showMap}) {
   const find = id => places.find(place => place[7] === id);
   const valid = id => Boolean(find(id));
   const favoriteKey = 'wandermap-favorites';
@@ -22,6 +22,16 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   const panel = document.querySelector('#tripContent');
   const summary = document.querySelector('#walkSummary');
   const select = document.querySelector('#tripPlace');
+  let favoritesOnly = false;
+  function openDialog(saved = false) {
+    favoritesOnly = saved;
+    document.querySelector('#tripHeading').dataset.copy = saved ? 'favoritesTab' : 'trips';
+    document.querySelector('#tripHeading').textContent = text(saved ? 'favoritesTab' : 'trips');
+    if (saved) activateTab('favoritesTab');
+    refresh();
+    if (!dialog.open) dialog.showModal();
+  }
+  dialog.onclose = showMap;
   let requestID = 0;
   let result = null;
   let status = '';
@@ -67,7 +77,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
       const row = document.createElement('div');
       row.className = 'trip-row';
       row.append(button(name(find(id)), () => { dialog.close(); selectPlace(find(id)); }),
-        button(text('addStop'), () => change([...stops, id])),
+        button(text('addStop'), () => { change([...stops, id]); showMap(); openDialog(); }),
         button(text('remove'), () => toggleFavorite(find(id))));
       favoriteList.append(row);
     }
@@ -91,7 +101,9 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
       row.append(label, up, down, button(text('remove'), () => change(stops.filter((_, i) => i !== index))));
       stopList.append(row);
     });
-    panel.append(favoriteList, stopList);
+    if (favoritesOnly) panel.append(favoriteList);
+    else panel.append(stopList);
+    document.querySelector('#itineraryTools').hidden = favoritesOnly;
     document.querySelector('#previewTrip').disabled = stops.length < 2 || !getMap()?.getSource(sourceID);
     document.querySelector('#addTripStop').disabled = stops.length >= 12;
     refreshSummary();
@@ -151,7 +163,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     const saved = favorites.has(place[7]);
     const favorite = button(text(saved ? 'unfavorite' : 'favorite'), () => toggleFavorite(place));
     favorite.setAttribute('aria-pressed', String(saved));
-    const add = button(text('addStop'), () => { change([...stops, place[7]]); dialog.showModal(); });
+    const add = button(text('addStop'), () => { change([...stops, place[7]]); openDialog(); });
     add.disabled = stops.length >= 12;
     const walk = button(text('walkHere'), () => {
       const origin = getPosition();
@@ -168,7 +180,8 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     return wrap;
   }
 
-  document.querySelector('#tripButton').onclick = () => { refresh(); dialog.showModal(); };
+  document.querySelector('#tripButton').onclick = () => openDialog();
+  document.querySelector('#favoritesTab').onclick = () => openDialog(true);
   document.querySelector('#addTripStop').onclick = () => change([...stops, select.value]);
   document.querySelector('#presetTrip').onclick = () => {
     if (stops.length) return;
