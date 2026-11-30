@@ -258,13 +258,22 @@ function activateTab(id) {
   }
 }
 
-const showMap = () => activateTab('mapTab');
+function showMap() {
+  $('busPage').hidden = true;
+  for (const id of ['map', 'filters', 'detail', 'actions']) $(id).inert = false;
+  activateTab('mapTab');
+}
+function showBus() {
+  $('busPage').hidden = false;
+  for (const id of ['map', 'filters', 'detail', 'actions']) $(id).inert = true;
+  activateTab('busButton');
+}
 $('mapTab').onclick = showMap;
-const bus = setupBus({text: t, getMap: () => map, activate: activateTab, showMap});
+const bus = setupBus({text: t, getMap: () => map, showBus, showMap});
 
 let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
-  getMap: () => map, getPosition: () => lastFix?.position, activateTab, showMap});
+  getMap: () => map, getPosition: () => lastFix?.position, activateTab: id => { showMap(); activateTab(id); }, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {

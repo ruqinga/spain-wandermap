@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+- Replaced the Bus modal with a full-page view and persistent bottom navigation.
+- Added metropolitano 23 and 23N from Generalitat Valenciana GTFS.
+- Added stop-level estimates from published GTFS timetables, with local-time service calendars and a clear scheduled-data label.
+
 ## 0.4.3
 
 - Grouped landmarks under shopping, food, art and leisure, with all four controls visible on small phones.

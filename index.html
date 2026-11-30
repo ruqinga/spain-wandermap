@@ -4,9 +4,18 @@
 <header id="filters"><div class="searchbox"><span>⌕</span><input id="search" placeholder="搜索地标" aria-label="搜索地标"></div><div id="results" class="search-results" hidden></div><div class="filtertitle" data-copy="categories">探索主题</div><nav id="themes" aria-label="分类"></nav><div class="densitybox"><div class="filtertitle" data-copy="density">地图信息密度</div><div id="densityButtons" class="segments"><button data-density="1" data-copy="simple">简洁</button><button data-density="2" data-copy="balanced" class="active">均衡</button><button data-density="3" data-copy="rich">丰富</button></div><select id="density" hidden aria-label="地图信息密度"><option value="1">简洁</option><option value="2" selected>均衡</option><option value="3">丰富</option></select></div></header>
 <div class="mapactions" id="actions"><button id="clearBus" type="button" hidden></button><button id="locate" disabled title="实时定位" aria-label="实时定位">◎</button><button id="stop" hidden title="停止定位">■</button></div>
 <aside id="detail"><button id="detailToggle" class="handle" aria-label="展开或收起地标信息" aria-controls="selection" hidden>⌄</button><div id="selection"><div class="welcome"><span class="welcomeIcon">☀</span><div><h2 data-copy="welcome">探索地中海</h2><p data-copy="intro">点击地图地标，开始城市漫游。</p></div></div></div><div id="walkSummary" hidden><p id="walkStatus" role="status"></p><button id="clearWalk" type="button"></button></div><p id="status" role="status">正在加载地图…</p></aside>
+<section id="busPage" aria-labelledby="busHeading" hidden><div class="bus-content">
+ <div class="trip-heading"><h2 id="busHeading">Bus Alicante</h2></div>
+ <input type="search" id="busSearch">
+ <button id="busBack" type="button" data-copy="busBack" hidden>返回所有线路</button>
+ <div class="bus-links"><a id="busOfficial" target="_blank" rel="noopener noreferrer" data-copy="busOfficial"></a>
+ <a href="https://alicante.vectalia.es/linea/linea-c-6alicante-aeropuerto/" target="_blank" rel="noopener noreferrer" data-copy="busAirport"></a></div>
+ <p class="trip-note" data-copy="busNote"></p>
+ <div id="busResults"></div>
+</div></section>
 <nav class="bottom-nav" aria-label="导航">
  <button id="mapTab" type="button" aria-current="page"><span aria-hidden="true">▧</span><strong data-copy="mapTab">Map</strong></button>
- <button id="busButton" type="button" aria-haspopup="dialog"><span aria-hidden="true">▤</span><strong>Bus</strong></button>
+ <button id="busButton" type="button" aria-controls="busPage"><span aria-hidden="true">▤</span><strong>Bus</strong></button>
  <button id="favoritesTab" type="button" aria-haspopup="dialog"><span aria-hidden="true">☆</span><strong data-copy="favoritesTab">收藏</strong></button>
 </nav></div>
 <dialog id="tripDialog" aria-labelledby="tripHeading">
@@ -16,13 +25,5 @@
  <div class="trip-actions"><button id="presetTrip" data-copy="preset">添加海滨漫游示例</button><button id="clearTrip" data-copy="clearTrip">清空停靠点</button><button id="previewTrip" data-copy="previewTrip">在地图上查看步行路线</button></div>
  <p class="trip-note" data-copy="walkNote"></p></div>
 </dialog>
-<dialog id="busDialog" aria-labelledby="busHeading">
- <div class="trip-heading"><h2 id="busHeading">Bus Alicante</h2><form method="dialog"><button type="submit" data-copy="close">关闭</button></form></div>
- <input type="search" id="busSearch">
- <button id="busBack" type="button" data-copy="busBack" hidden>返回所有线路</button>
- <div class="bus-links"><a id="busOfficial" target="_blank" rel="noopener noreferrer" data-copy="busOfficial"></a>
- <a href="https://alicante.vectalia.es/linea/linea-c-6alicante-aeropuerto/" target="_blank" rel="noopener noreferrer" data-copy="busAirport"></a></div>
- <p class="trip-note" data-copy="busNote"></p>
- <div id="busResults"></div>
-</dialog>
+
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><script type="module" src="./app.js"></script></body></html>
