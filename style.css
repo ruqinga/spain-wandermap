@@ -114,3 +114,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .shell:has(.placecard):not(:has(.collapsed)) .maplibregl-ctrl-scale{bottom:145px}
  #detail{bottom:27px}
 }
+.languages{display:flex;flex:none;gap:3px;margin-left:auto;padding:3px;border:1px solid #e4dacb;border-radius:12px;background:#f7f2e9}
+.languages button{padding:5px 8px;border:0;border-radius:8px;background:transparent;font-size:12px}
+.languages button.active{background:#e3efff;color:#0659b1;font-weight:700}
+@media(max-width:650px){
+ .languages{margin-left:0}
+ .languages button{padding:5px 6px}
+}

@@ -1,10 +1,11 @@
 # Spain WanderMap
 
-A bilingual walking map of Alicante with a Mediterranean illustration layer. MapLibre GL JS renders real OpenStreetMap geography via OpenFreeMap Liberty. The app runs as a static GitHub Pages site without an API key.
+A walking map with a Chinese or Spanish display of Alicante with a Mediterranean illustration layer. MapLibre GL JS renders real OpenStreetMap geography via OpenFreeMap Liberty. The app runs as a static GitHub Pages site without an API key.
 
 [Open the stable map](https://ruqinga.github.io/spain-wandermap/)
 
-- Explore six themes, change map detail, or search for a landmark in Chinese or Spanish.
+- Switch between 中文 and ES in the top bar. The map remembers your choice. OpenStreetMap labels use local names where a translation is missing.
+- Explore six themes, change map detail, or search for a landmark in either language.
 - Select a landmark to open its card or a Google Maps walking destination.
 - Enable or stop live location from the map. Location requires browser permission and a secure context.
 
@@ -28,7 +29,7 @@ Keep the server running while testing. Set `MAP_URL` to test another deployment 
 
 `theme.js` defines Mediterranean colors, scene layers and label density. `cities/alicante.js` holds OSM-backed features and camera presets. `assets/illustrations.js` holds original illustrations.
 
-- [Visual review](docs/visual-review.md)
+- [Pre-release visual review](docs/visual-review.md)
 - [Data and artwork sources](docs/sources.md)
 - [Changelog](CHANGELOG.md)
 

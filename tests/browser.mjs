@@ -117,7 +117,7 @@ try {
     await popup.waitForLoadState('domcontentloaded');
     assert.equal(popup.url(), href.href);
     await popup.close();
-    const marker = page.getByRole('button', {name: castle[0], exact: true});
+    const marker = page.getByRole('button', {name: castle[1], exact: true});
     await marker.click();
     await settle(page);
     assert.equal(await page.locator('#selection h2').textContent(), castle[1]);
@@ -129,6 +129,17 @@ try {
     }
     await page.screenshot({path: out + '/detail-' + width + '.png'});
 
+    const currentCenter = await page.evaluate(() => window.testMap.getCenter().toArray());
+    await page.locator('[data-language="es"]').click();
+    await settle(page);
+    assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+    assert.equal(await page.locator('#selection h2').textContent(), castle[0]);
+    assert.equal(await page.locator('#selection').getByText(castle[1], {exact: true}).count(), 0);
+    assert.equal(await page.getByRole('button', {name: castle[0], exact: true}).count(), 1);
+    assert.deepEqual(await page.evaluate(() => window.testMap.getCenter().toArray()), currentCenter);
+    await page.locator('[data-language="zh"]').click();
+    await settle(page);
+    assert.equal(await page.locator('#selection h2').textContent(), castle[1]);
     console.log(width + ' search, marker and navigation passed');
     const initial = await page.evaluate(() => window.testMap.getZoom());
     await page.locator('.maplibregl-ctrl-zoom-in').click();

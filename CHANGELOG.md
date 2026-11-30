@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.4 candidate
+## 0.4
 
+- Added a persistent Chinese/Spanish switch for single-language labels, controls, search results and place cards.
 - Added a Mediterranean style based on exact Liberty layer IDs and the OpenMapTiles schema. Restored warm 2D buildings at walking zooms and preserved transport line widths and rail styling.
 - Verified 17 landmark anchors against OpenStreetMap. Added sourced streets, beach, hill park and square geometry, plus watercolor sea and decorative palms along the mapped promenade.
 - Illustrated the castle, market, theatre, department store, Mushroom Street, Gabriel Miró square, Maisonnave and Rambla with distinct artwork.

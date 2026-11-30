@@ -1,3 +1,4 @@
+import {copy, basemapLanguage} from './languages.js';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -19,11 +20,17 @@ let selected = null;
 let markers = [];
 let watch = null;
 let gps = null;
+let language = 'zh';
+try { if (localStorage.getItem('wandermap-language') === 'es') language = 'es'; } catch {}
+const t = key => copy[key]?.[language === 'es' ? 1 : 0] || '';
+const placeName = place => place[language === 'es' ? 0 : 1];
+const categoryName = key => categories[key][language === 'es' ? 1 : 0];
+let accuracy = 0;
 let locationStatus = '';
-let mapStatus = '正在加载地图…';
+let mapStatus = 'loading';
 
 function announce() {
-  $('status').textContent = locationStatus || mapStatus;
+  $('status').textContent = t(locationStatus || mapStatus).replace('{m}', accuracy);
 }
 
 function activate(button) {
@@ -61,7 +68,7 @@ function render() {
   const base = Math.max(36, Math.min(94, 66 + (zoom - 14.5) * 13));
 
   for (const place of candidates) {
-    const [spanish, chinese, category, lon, lat, priority, art] = place;
+    const [, , category, lon, lat, priority, art] = place;
     const point = map.project([lon, lat]);
     if (!map.getBounds().contains([lon, lat]) || point.y < 14) continue;
     const button = document.createElement('button');
@@ -70,16 +77,13 @@ function render() {
     button.style.setProperty('--art-size', base * (mobile.matches ? 0.8 : 1) * (art === 'castle' ? 1.38 : 1) + 'px');
     button.innerHTML = illustration(art);
     const label = document.createElement('span');
-    label.textContent = chinese;
-    const subtitle = document.createElement('small');
-    subtitle.textContent = spanish;
-    label.append(subtitle);
+    label.textContent = placeName(place);
     button.append(label);
     button.onclick = () => choose(place);
 
     const marker = new maplibregl.Marker({element: button, anchor: 'bottom'})
       .setLngLat([lon, lat]).addTo(map);
-    button.setAttribute('aria-label', spanish);
+    button.setAttribute('aria-label', placeName(place));
     const bounds = () => {
       const box = button.getBoundingClientRect();
       if (!button.classList.contains('side-label')) return box;
@@ -107,34 +111,37 @@ function render() {
     }
     occupied.push(bounds());
     markers.push(marker);
-    if (focused === spanish) button.focus({preventScroll: true});
+    if (focused === placeName(place)) button.focus({preventScroll: true});
   }
 }
 
-function choose(place) {
-  selected = place;
-  const [spanish, chinese, category, lon, lat, , art] = place;
+function showPlace(place) {
+  const [, , category, lon, lat, , art] = place;
   const card = $('selection');
   const picture = document.createElement('div');
   picture.className = 'art';
   picture.innerHTML = illustration(art);
   const title = document.createElement('h2');
-  title.textContent = chinese;
-  const name = document.createElement('p');
-  name.textContent = spanish;
+  title.textContent = placeName(place);
   const type = document.createElement('p');
   type.className = 'place-type';
-  type.textContent = categories[category][0];
+  type.textContent = categoryName(category);
   const link = document.createElement('a');
-  link.textContent = 'Google Maps 步行路线 ↗';
+  link.textContent = t('route');
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
   const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
   link.href = 'https://www.google.com/maps/dir/?' + params;
   const info = document.createElement('div');
-  info.append(title, name, type, link);
+  info.append(title, type, link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
+}
+
+function choose(place) {
+  selected = place;
+  const [, , category, lon, lat] = place;
+  showPlace(place);
   $('detailToggle').hidden = false;
   $('detailToggle').setAttribute('aria-expanded', 'true');
   $('detail').classList.remove('collapsed');
@@ -156,10 +163,10 @@ function updateSearch() {
   list.hidden = !$('search').value.trim();
   if (!list.hidden) {
     const found = matches();
-    if (!found.length) list.textContent = '没有匹配的地标';
+    if (!found.length) list.textContent = t('empty');
     for (const place of found) {
       const button = document.createElement('button');
-      button.textContent = place[1] + ' · ' + place[0];
+      button.textContent = placeName(place);
       button.onclick = () => choose(place);
       list.append(button);
     }
@@ -167,17 +174,14 @@ function updateSearch() {
   render();
 }
 
-for (const [key, [chinese, spanish, symbol]] of Object.entries(categories)) {
+for (const [key, [, , symbol]] of Object.entries(categories)) {
   const button = document.createElement('button');
   button.dataset.theme = key;
   const icon = document.createElement('i');
   icon.textContent = symbol;
   icon.setAttribute('aria-hidden', 'true');
   const title = document.createElement('strong');
-  title.textContent = chinese;
-  const subtitle = document.createElement('small');
-  subtitle.textContent = spanish;
-  button.append(icon, title, subtitle);
+  button.append(icon, title);
   button.onclick = () => {
     theme = key;
     activate(button);
@@ -224,6 +228,45 @@ $('detailToggle').onclick = () => {
   render();
 };
 
+function updateLanguage() {
+  document.documentElement.lang = language;
+  for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
+  for (const button of $('themes').children) button.querySelector('strong').textContent = categoryName(button.dataset.theme);
+  for (const [id, key] of Object.entries({map: 'map', locate: 'locate', stop: 'stop', detailToggle: 'detail',
+    search: 'search', home: 'home', explore: 'explore', density: 'density'})) {
+    $(id).setAttribute('aria-label', t(key));
+  }
+  $('languages').setAttribute('aria-label', language === 'es' ? 'Idioma' : '语言');
+  $('search').placeholder = t('search');
+  $('locate').title = t('locate');
+  $('stop').title = t('stop');
+  for (const [selector, key] of Object.entries({
+    '.maplibregl-ctrl-zoom-in': 'zoomIn', '.maplibregl-ctrl-zoom-out': 'zoomOut',
+    '.maplibregl-ctrl-compass': 'compass', '.maplibregl-ctrl-attrib-button': 'attribution'
+  })) {
+    const control = document.querySelector(selector);
+    if (control) {
+      control.title = t(key);
+      control.setAttribute('aria-label', t(key));
+    }
+  }
+  activate($('languages').querySelector('[data-language="' + language + '"]'));
+  if (ready) basemapLanguage(map, language);
+  if (selected) showPlace(selected);
+  if (!$('results').hidden) updateSearch();
+  else render();
+  announce();
+}
+
+for (const button of $('languages').children) {
+  button.onclick = () => {
+    language = button.dataset.language;
+    try { localStorage.setItem('wandermap-language', language); } catch {}
+    updateLanguage();
+  };
+}
+updateLanguage();
+
 function stopLocation(message) {
   if (watch !== null) navigator.geolocation.clearWatch(watch);
   watch = null;
@@ -234,11 +277,11 @@ function stopLocation(message) {
   announce();
 }
 $('locate').onclick = () => {
-  if (!navigator.geolocation) return stopLocation('浏览器不支持定位');
+  if (!navigator.geolocation) return stopLocation('unsupported');
   if (!ready || watch !== null) return;
   let first = true;
   $('stop').hidden = false;
-  locationStatus = '正在定位…';
+  locationStatus = 'locating';
   announce();
   watch = navigator.geolocation.watchPosition(({coords}) => {
     const position = [coords.longitude, coords.latitude];
@@ -254,17 +297,18 @@ $('locate').onclick = () => {
     if (!arrow.hidden) arrow.style.transform = 'rotate(' + coords.heading + 'deg)';
     if (first) map.easeTo({center: position, zoom: 16});
     first = false;
-    locationStatus = 'GPS 精度约 ' + Math.round(coords.accuracy) + ' 米';
+    accuracy = Math.round(coords.accuracy);
+    locationStatus = 'accuracy';
     announce();
   }, error => {
-    const message = ['','定位权限被拒绝','无法读取当前位置','定位超时'][error.code] || '定位不可用';
+    const message = ['','denied','unavailable','timeout'][error.code] || 'unavailable';
     stopLocation(message);
   }, {enableHighAccuracy: true, maximumAge: 3000, timeout: 15000});
 };
-$('stop').onclick = () => stopLocation('已停止定位');
+$('stop').onclick = () => stopLocation('stopped');
 
 async function start() {
-  if (!window.maplibregl) return stopLocation('地图组件加载失败，请重新打开页面。');
+  if (!window.maplibregl) return stopLocation('component');
   const response = await fetch(styleURL);
   if (!response.ok) throw new Error('OpenFreeMap style HTTP ' + response.status);
   const style = mediterraneanStyle(await response.json());
@@ -273,14 +317,14 @@ async function start() {
       pitchWithRotate: false, maxPitch: 0});
   } catch (error) {
     console.error(error);
-    stopLocation('此浏览器无法启动 WebGL 地图。');
+    stopLocation('webgl');
     return;
   }
   map.addControl(new maplibregl.NavigationControl(), 'top-right');
   map.addControl(new maplibregl.ScaleControl({maxWidth: 105, unit: 'metric'}), 'bottom-right');
   map.on('error', ({error}) => {
     console.error(error);
-    mapStatus = '部分地图资源无法加载，请检查网络。';
+    mapStatus = 'partial';
     announce();
   });
   map.on('load', () => {
@@ -289,7 +333,8 @@ async function start() {
     ready = true;
     $('locate').disabled = false;
     refreshDensity();
-    if (mapStatus === '正在加载地图…') mapStatus = '';
+    updateLanguage();
+    if (mapStatus === 'loading') mapStatus = '';
     announce();
   });
   map.on('moveend', render);
@@ -298,6 +343,6 @@ async function start() {
 
 start().catch(error => {
   console.error(error);
-  mapStatus = '地图底图加载失败，请检查网络后重试。';
+  mapStatus = 'offline';
   announce();
 });
