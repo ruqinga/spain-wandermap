@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Added paper grain to building, park, woodland and sand polygons, and varied roof tones on mapped Santa Creu buildings.
+- Improved narrow-screen label placement by trying a smaller illustration and a text-only label before hiding the name.
+
 ## 0.4
 
 - Added a persistent Chinese/Spanish switch for single-language labels, controls, search results and place cards.
