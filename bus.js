@@ -18,6 +18,10 @@ export function setupBus({text, getMap, showBus, showMap}) {
   let selectedStop;
   let departuresTimer;
   let stopLive;
+  let stopLine = '';
+  let browse = 'lines';
+  const modes = document.querySelector('#busModes');
+  const collator = new Intl.Collator('es', {numeric: true});
 
   function button(label, handler, className = '') {
     const element = document.createElement('button');
@@ -76,7 +80,9 @@ export function setupBus({text, getMap, showBus, showMap}) {
     if (!data.stops[id]) return;
     if (!keepLine) selected = null;
     selectedStop = id;
+    stopLine = selected?.[0] || '';
     showBus();
+    page.scrollTop = 0;
     render();
     back.focus();
   }
@@ -84,7 +90,16 @@ export function setupBus({text, getMap, showBus, showMap}) {
   function showDepartures(id) {
     const [code, name] = data.stops[id];
     const heading = document.createElement('h3');
-    heading.textContent = name + ' · #' + code;
+    heading.textContent = name;
+    const header = document.createElement('header');
+    header.className = 'bus-stop-header';
+    const codeLabel = document.createElement('p');
+    codeLabel.className = 'bus-stop-code';
+    codeLabel.textContent = text('busStop') + ' · #' + code;
+    header.append(codeLabel, heading, button(text('busStopOnMap'), () => stopMap(id)));
+    const filters = document.createElement('nav');
+    filters.className = 'bus-stop-lines';
+    filters.setAttribute('aria-label', text('busServing'));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -97,8 +112,19 @@ export function setupBus({text, getMap, showBus, showMap}) {
     liveTitle.textContent = text('busLiveTitle');
     const live = document.createElement('div');
     live.className = 'bus-live';
-    list.append(heading, button(text('busStopOnMap'), () => stopMap(id)), liveTitle, live, arrivalTitle, output, note);
-    stopLive = watchLiveArrivals({id, code, line: selected?.[0], container: live, page, text});
+    const schedule = document.createElement('section');
+    schedule.className = 'bus-schedule';
+    schedule.append(arrivalTitle, output, note);
+    const livePanel = document.createElement('section');
+    livePanel.className = 'bus-live-panel';
+    livePanel.append(liveTitle, live);
+    list.append(header, filters, schedule, livePanel);
+    const updateLive = () => {
+      stopLive?.();
+      live.replaceChildren();
+      stopLive = watchLiveArrivals({id, code, line: stopLine, container: live, page, text});
+    };
+    updateLive();
     const metro = id.startsWith('gva:');
     if (metro) {
       const link = document.createElement('a');
@@ -112,7 +138,8 @@ export function setupBus({text, getMap, showBus, showMap}) {
       if (!output.isConnected) return;
       function update() {
         const departures = nextDepartures(timetable, id, {
-          line: selected?.[0], head: selected?.[2][direction]?.[0]
+          line: stopLine || undefined,
+          head: selected?.[0] === stopLine ? selected?.[2][direction]?.[0] : undefined
         });
         if (!departures.length) {
           output.textContent = text('busNoArrivals');
@@ -123,16 +150,30 @@ export function setupBus({text, getMap, showBus, showMap}) {
         for (const item of departures) {
           const row = document.createElement('li');
           const label = document.createElement('span');
-          label.textContent = item.number + ' · ' + item.direction;
+          label.textContent = item.direction;
           const clock = document.createElement('small');
           clock.textContent = (item.tomorrow ? text('busTomorrow') + ' ' : '') + item.clock;
           label.append(clock);
           const estimate = document.createElement('time');
           estimate.textContent = text('busMinutes').replace('{min}', Math.ceil(item.seconds / 60));
-          row.append(label, estimate);
+          const badge = document.createElement('strong');
+          badge.className = 'bus-line-chip';
+          badge.textContent = item.number;
+          row.append(badge, label, estimate);
           times.append(row);
         }
         output.replaceChildren(times);
+      }
+      const lines = [...new Set((timetable.stops[id] || []).map(row => row[0]))].sort(collator.compare);
+      for (const number of ['', ...lines]) {
+        const chip = button(number || text('busAllLines'), () => {
+          stopLine = number;
+          for (const option of filters.children) option.setAttribute('aria-pressed', String(option === chip));
+          update();
+          updateLive();
+        });
+        chip.setAttribute('aria-pressed', String(stopLine === number));
+        filters.append(chip);
       }
       update();
       departuresTimer = setInterval(() => { if (!page.hidden) update(); }, 30000);
@@ -144,6 +185,8 @@ export function setupBus({text, getMap, showBus, showMap}) {
     stopLive?.();
     back.hidden = !selected && !selectedStop;
     search.hidden = Boolean(selected || selectedStop);
+    modes.hidden = search.hidden;
+    for (const mode of modes.children) mode.setAttribute('aria-pressed', String(mode.dataset.mode === browse));
     list.replaceChildren();
     if (!data) {
       list.append(text(pending ? 'busLoading' : 'busError'));
@@ -174,17 +217,17 @@ export function setupBus({text, getMap, showBus, showMap}) {
       return;
     }
     const term = matchText(search.value.trim());
-    for (const line of data.lines) {
+    for (const line of (browse === 'lines' ? data.lines : [])) {
       if (term && !matchText(line.slice(0, 2).join(' ')).includes(term)) continue;
-      const row = button('', () => { selected = line; direction = 0; render(); back.focus(); }, 'bus-row');
+      const row = button('', () => { selected = line; direction = 0; page.scrollTop = 0; render(); back.focus(); }, 'bus-row');
       const badge = document.createElement('strong');
       badge.textContent = line[0];
       row.append(badge, document.createTextNode(line[1]));
       list.append(row);
     }
-    if (term) {
+    if (term || browse === 'stops') {
       const stops = Object.entries(data.stops).filter(([, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term));
-      for (const [id, stop] of stops.slice(0, 30)) {
+      for (const [id, stop] of (term ? stops.slice(0, 30) : stops.sort((a,b) => collator.compare(a[1][1], b[1][1])))) {
         const row = button(text('busStop') + ' #' + stop[0] + ' · ' + stop[1], () => showStop(id, false), 'bus-row');
         list.append(row);
       }
@@ -206,10 +249,16 @@ export function setupBus({text, getMap, showBus, showMap}) {
     }
     render();
   };
-  search.oninput = render;
+  for (const mode of modes.children) mode.onclick = () => {
+    browse = mode.dataset.mode;
+    page.scrollTop = 0;
+    render();
+  };
+  search.oninput = () => { page.scrollTop = 0; render(); };
   back.onclick = () => {
     if (selectedStop) selectedStop = null;
     else selected = null;
+    page.scrollTop = 0;
     render();
     (search.hidden ? list.querySelector('select') : search)?.focus();
   };

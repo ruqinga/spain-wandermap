@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.6
+
+- Split Bus browsing into Lines and Stops.
+- Added a distinct stop header, serving-line filters and a highlighted next scheduled arrival. The stop detail opens from its top and puts the live data status below the useful schedule.
+
 ## 0.4.5
 
 - Replaced navigation glyphs with drawn map, bus, favorite, search, itinerary and location icons.

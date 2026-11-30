@@ -216,3 +216,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .toplinks .ui-icon{width:19px;height:19px}
 }
 @media(max-width:360px){.toplinks button{width:28px}}
+
+#busModes,.bus-stop-lines{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#busModes button[aria-pressed=true],.bus-stop-lines button[aria-pressed=true]{background:#dceafb;border-color:#93b6e4;color:#0a4b85}
+.bus-stop-header{border:1px solid #e2d9c8;border-radius:16px;padding:14px;background:#fff8eb;margin:10px 0}
+.bus-stop-header h3{margin:3px 0 10px;line-height:1.2}
+.bus-stop-code{font-size:12px;color:#6d5d47;margin:0}
+.bus-schedule{margin:14px 0}
+.bus-schedule h4,.bus-live-panel h4{margin:0 0 8px}
+.bus-schedule .bus-next li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+.bus-schedule .bus-next li:first-child{background:#e9f1fb;border-radius:10px;padding:12px 8px}
+.bus-line-chip{display:grid;place-items:center;min-width:33px;padding:4px 5px;background:#1462ad;color:white;border-radius:7px;font-size:12px}
