@@ -1,3 +1,4 @@
+import {watchLiveArrivals} from './live-bus.js';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
@@ -16,6 +17,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
   let popup;
   let selectedStop;
   let departuresTimer;
+  let stopLive;
 
   function button(label, handler, className = '') {
     const element = document.createElement('button');
@@ -91,7 +93,12 @@ export function setupBus({text, getMap, showBus, showMap}) {
     const output = document.createElement('div');
     output.setAttribute('role', 'status');
     output.textContent = text('busLoading');
-    list.append(heading, button(text('busStopOnMap'), () => stopMap(id)), arrivalTitle, output, note);
+    const liveTitle = document.createElement('h4');
+    liveTitle.textContent = text('busLiveTitle');
+    const live = document.createElement('div');
+    live.className = 'bus-live';
+    list.append(heading, button(text('busStopOnMap'), () => stopMap(id)), liveTitle, live, arrivalTitle, output, note);
+    stopLive = watchLiveArrivals({id, code, line: selected?.[0], container: live, page, text});
     const metro = id.startsWith('gva:');
     if (metro) {
       const link = document.createElement('a');
@@ -134,6 +141,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
 
   function render() {
     clearInterval(departuresTimer);
+    stopLive?.();
     back.hidden = !selected && !selectedStop;
     search.hidden = Boolean(selected || selectedStop);
     list.replaceChildren();
@@ -212,6 +220,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
   };
 
   return {
+    pause() { stopLive?.(); },
     refresh() {
       search.placeholder = text('busSearch');
       search.setAttribute('aria-label', text('busSearch'));
