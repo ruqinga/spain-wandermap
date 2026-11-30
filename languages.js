@@ -7,6 +7,8 @@ export const copy = {
   busLiveError: ['实时数据暂不可用。', 'Datos en tiempo real no disponibles.'],
   busLiveSeconds: ['约 {sec} 秒', 'unos {sec} s'],
   busLiveUpdated: ['市政府平台 · 更新于', 'Ayuntamiento · Actualizado a las'],
+  busLines: ['线路', 'Líneas'], busStops: ['站点', 'Paradas'],
+  busServing: ['本站线路', 'Líneas en esta parada'], busAllLines: ['全部线路', 'Todas las líneas'],
   busArrivals: ['下一趟计划到站', 'Próximas llegadas programadas'],
   busScheduleNote: ['按官方时刻表估算，未计入实时延误。', 'Estimación según el horario oficial, sin retrasos en tiempo real.'],
   busNoArrivals: ['发布的时刻表内没有后续班次。请查运营方最新信息。', 'No hay más salidas en los horarios publicados. Consulta al operador.'],
