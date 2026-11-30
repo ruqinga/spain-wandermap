@@ -1,6 +1,6 @@
 import {setupBus} from './bus.js?v=2453b96';
 import {introductions} from './cities/alicante-intros.js?v=photos';
-import {photos} from './cities/alicante-photos.js';
+import {photos} from './cities/alicante-photos.js?v=local';
 import {createTrip} from './trip.js?v=poi-detail';
 import {movementHeading} from './walking.js';
 import {copy, basemapLanguage} from './languages.js?v=photos';
