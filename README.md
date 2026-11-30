@@ -7,7 +7,9 @@ A walking map with a Chinese or Spanish display of Alicante with a Mediterranean
 - Switch between 中文 and ES in the top bar. The map remembers your choice. OpenStreetMap labels use local names where a translation is missing.
 - Explore six themes, change map detail, or search for a landmark in either language.
 - Select a landmark to open its card or a Google Maps walking destination.
-- Enable or stop live location from the map. Location requires browser permission and a secure context.
+- Enable live location to see your position and movement direction when the device or GPS displacement can supply it. Select a landmark and choose **从定位处步行到此** to preview an estimated walking route.
+- Use **行程 / Itinerario** to see favorites and arrange up to 12 stops. Add places from their cards or the itinerary selector, or start with the sample coastal itinerary. Favorites and stops stay in this browser.
+- Route calculations use a bundled OpenStreetMap network for central Alicante. They run locally, including routes starting at your current position. The map displays a preview and estimated walking time. Opening the Google Maps link uses that separate service.
 
 ## Run locally
 

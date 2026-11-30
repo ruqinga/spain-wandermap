@@ -11,3 +11,11 @@
 The promenade polygon, beach outline and highlighted street segments retain their source geometry. The selected landmark supplies the destination coordinate. Google Maps computes walking directions when opened.
 
 The Santa Creu roof layer uses 250 building footprints from the [OpenStreetMap map API](https://api.openstreetmap.org/api/0.6/map?bbox=-0.4837,38.345,-0.4801,38.3485), selected within 165 m of the [mapped neighbourhood point](https://www.openstreetmap.org/node/245487748). Warm shades are illustrative. Each footprint retains its OSM way ID and is covered by the ODbL.
+
+## Central Alicante walking graph
+
+`cities/alicante-walk.json` derives from nine overlapping [OpenStreetMap map API](https://wiki.openstreetmap.org/wiki/API_v0.6#Retrieving_map_data_by_bounding_box:_GET_/api/0.6/map) XML extracts retrieved November 30, 2026. To rebuild the same coverage, request the bounding boxes below and run `python scripts/build-walk-graph.py extracts/*.osm > cities/alicante-walk.json`.
+
+The extract grid uses west edges −0.499, −0.4885 and −0.478, and south edges 38.3360, 38.3437 and 38.3514. For each west and south pair, the east edge is west + 0.0107 and the north edge is south + 0.008. The graph retains walkable way segments and shared OSM nodes, excluding known prohibited access and conditional access tags as implemented in the build script. The graph and its derived route data are © OpenStreetMap contributors under ODbL 1.0.
+
+Distance is along the mapped path between snapped points. This is a route preview and does not account for temporary closures or accessibility needs.
