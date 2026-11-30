@@ -1,3 +1,4 @@
+import {directionLabel, matchingStops} from './bus-directions.js';
 import {watchLiveArrivals} from './live-bus.js';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
@@ -18,7 +19,6 @@ export function setupBus({text, getMap, showBus, showMap}) {
   let selectedStop;
   let departuresTimer;
   let stopLive;
-  let stopLine = '';
   let browse = 'lines';
   const modes = document.querySelector('#busModes');
   const collator = new Intl.Collator('es', {numeric: true});
@@ -80,7 +80,6 @@ export function setupBus({text, getMap, showBus, showMap}) {
     if (!data.stops[id]) return;
     if (!keepLine) selected = null;
     selectedStop = id;
-    stopLine = selected?.[0] || '';
     showBus();
     page.scrollTop = 0;
     render();
@@ -97,9 +96,6 @@ export function setupBus({text, getMap, showBus, showMap}) {
     codeLabel.className = 'bus-stop-code';
     codeLabel.textContent = text('busStop') + ' · #' + code;
     header.append(codeLabel, heading, button(text('busStopOnMap'), () => stopMap(id)));
-    const filters = document.createElement('nav');
-    filters.className = 'bus-stop-lines';
-    filters.setAttribute('aria-label', text('busServing'));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -118,11 +114,11 @@ export function setupBus({text, getMap, showBus, showMap}) {
     const livePanel = document.createElement('section');
     livePanel.className = 'bus-live-panel';
     livePanel.append(liveTitle, live);
-    list.append(header, filters, schedule, livePanel);
+    list.append(header, schedule, livePanel);
     const updateLive = () => {
       stopLive?.();
       live.replaceChildren();
-      stopLive = watchLiveArrivals({id, code, line: stopLine, container: live, page, text});
+      stopLive = watchLiveArrivals({id, code, container: live, page, text});
     };
     updateLive();
     const metro = id.startsWith('gva:');
@@ -134,50 +130,61 @@ export function setupBus({text, getMap, showBus, showMap}) {
       link.textContent = text('busOfficial');
       list.append(link);
     }
-    loadTimetable(id).then(timetable => {
+    Promise.allSettled(matchingStops(id).map(async stop => [stop, await loadTimetable(stop)])).then(results => {
       if (!output.isConnected) return;
-      function update() {
-        const departures = nextDepartures(timetable, id, {
-          line: stopLine || undefined,
-          head: selected?.[0] === stopLine ? selected?.[2][direction]?.[0] : undefined
-        });
-        if (!departures.length) {
-          output.textContent = text('busNoArrivals');
-          return;
+      const feeds = results.filter(result => result.status === 'fulfilled').map(result => result.value);
+      if (!feeds.length) { output.textContent = text('busTimesError'); return; }
+      const groups = new Map();
+      for (const [stop, timetable] of feeds) {
+        for (const [number, head] of timetable.stops[stop] || []) {
+          const key = JSON.stringify([number, head]);
+          if (!groups.has(key)) groups.set(key, {number, head, sources: new Map()});
+          groups.get(key).sources.set(stop, timetable);
         }
-        const times = document.createElement('ul');
-        times.className = 'bus-next';
-        for (const item of departures) {
-          const row = document.createElement('li');
-          const label = document.createElement('span');
-          label.textContent = item.direction;
-          const clock = document.createElement('small');
-          clock.textContent = (item.tomorrow ? text('busTomorrow') + ' ' : '') + item.clock;
-          label.append(clock);
-          const estimate = document.createElement('time');
-          estimate.textContent = text('busMinutes').replace('{min}', Math.ceil(item.seconds / 60));
-          const badge = document.createElement('strong');
-          badge.className = 'bus-line-chip';
-          badge.textContent = item.number;
-          row.append(badge, label, estimate);
-          times.append(row);
-        }
-        output.replaceChildren(times);
       }
-      const lines = [...new Set((timetable.stops[id] || []).map(row => row[0]))].sort(collator.compare);
-      for (const number of ['', ...lines]) {
-        const chip = button(number || text('busAllLines'), () => {
-          stopLine = number;
-          for (const option of filters.children) option.setAttribute('aria-pressed', String(option === chip));
-          update();
-          updateLive();
+      if (!groups.size) { output.textContent = text('busNoArrivals'); return; }
+      output.replaceChildren();
+      const updates = [];
+      for (const {number, head, sources} of [...groups.values()].sort((a, b) =>
+        collator.compare(a.number, b.number) || collator.compare(a.head, b.head))) {
+        const details = document.createElement('details');
+        details.className = 'bus-trip-group';
+        const summary = document.createElement('summary');
+        const badge = document.createElement('strong');
+        badge.className = 'bus-line-chip';
+        badge.textContent = number;
+        const title = document.createElement('span');
+        title.textContent = directionLabel(number, head, text);
+        const next = document.createElement('time');
+        const times = document.createElement('ol');
+        const caption = document.createElement('p');
+        caption.textContent = text('busOpenSchedule');
+        summary.append(badge, title, next);
+        details.append(summary, caption, times);
+        updates.push(now => {
+          const departures = [...sources].flatMap(([stop, timetable]) =>
+            nextDepartures(timetable, stop, {line: number, head, now, limit: Infinity}))
+            .sort((a, b) => a.seconds - b.seconds);
+          const unique = [...new Map(departures.map(item => [item.seconds, item])).values()];
+          const first = unique[0];
+          next.textContent = first ? (first.tomorrow ? text('busTomorrow') + ' ' + first.clock :
+            text('busMinutes').replace('{min}', Math.ceil(first.seconds / 60))) : text('busNoneShort');
+          times.replaceChildren(...unique.map(item => {
+            const row = document.createElement('li');
+            row.textContent = (item.tomorrow ? text('busTomorrow') + ' ' : '') + item.clock;
+            return row;
+          }));
+          caption.textContent = text(first ? 'busOpenSchedule' : 'busNoArrivals');
         });
-        chip.setAttribute('aria-pressed', String(stopLine === number));
-        filters.append(chip);
+        output.append(details);
       }
+      const update = () => {
+        const now = new Date();
+        for (const refresh of updates) refresh(now);
+      };
       update();
       departuresTimer = setInterval(() => { if (!page.hidden) update(); }, 30000);
-    }).catch(() => { output.textContent = text('busTimesError'); });
+    });
   }
 
   function render() {
@@ -199,7 +206,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
       heading.textContent = number + ' · ' + title;
       const picker = document.createElement('select');
       picker.setAttribute('aria-label', text('busDirection'));
-      picker.replaceChildren(...directions.map(([head], i) => new Option(head || title, i)));
+      picker.replaceChildren(...directions.map(([head], i) => new Option(directionLabel(number, head || title, text), i)));
       picker.value = direction;
       picker.onchange = () => { direction = Number(picker.value); render(); };
       const option = directions[direction];

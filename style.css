@@ -227,3 +227,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .bus-schedule .bus-next li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
 .bus-schedule .bus-next li:first-child{background:#e9f1fb;border-radius:10px;padding:12px 8px}
 .bus-line-chip{display:grid;place-items:center;min-width:33px;padding:4px 5px;background:#1462ad;color:white;border-radius:7px;font-size:12px}
+
+.bus-trip-group{border:1px solid #e2d9c8;border-radius:10px;margin:6px 0;background:#fffaf1}
+.bus-trip-group summary{cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto 12px;align-items:center;gap:7px;padding:10px;min-height:42px}
+.bus-trip-group summary::-webkit-details-marker{display:none}
+.bus-trip-group summary::after{content:'›';font-size:18px}
+.bus-trip-group[open] summary::after{transform:rotate(90deg)}
+.bus-trip-group summary time{font-size:12px;color:#085ea9;font-weight:700}
+.bus-trip-group p,.bus-trip-group ol{margin:4px 10px 10px;font-size:12px}
+.bus-trip-group ol{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0}
+.bus-trip-group li{background:#edf3fa;padding:4px 7px;border-radius:6px}
