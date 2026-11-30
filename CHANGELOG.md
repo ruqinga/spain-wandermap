@@ -1,5 +1,11 @@
 # Changelog
 
+## 日常出行更新
+
+- 公交附近站点、站点与线路收藏、分批显示站点、实时与计划到站钟点。
+- 手机主屏安装、离线计划班次、自定义地点和行程编号。
+- 手机地图显示设置、可拖动景点卡片及独立定位和路线提示。
+
 ## 0.4.7
 
 - Show destination-led directions across the Bus catalog, with operator-verified Ida/Vuelta labels where matched. Lines 23 and 23N use Alicante and Mutxamel.

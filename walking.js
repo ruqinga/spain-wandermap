@@ -71,12 +71,14 @@ export async function walkingRoute(stops) {
   const nodes = stops.map(location => snap(graph.points, location));
   if (nodes.includes(-1)) return null;
   let length = 0;
+  const segments = [];
   const coordinates = [graph.points[nodes[0]]];
   for (let i = 1; i < nodes.length; i++) {
     const path = leg(graph, nodes[i - 1], nodes[i]);
     if (!path) return null;
     length += path.length;
+    segments.push(path.length);
     coordinates.push(...path.ids.slice(1).map(id => graph.points[id]));
   }
-  return coordinates.length > 1 ? {coordinates, length} : null;
+  return coordinates.length > 1 ? {coordinates, length, segments} : null;
 }

@@ -1,9 +1,9 @@
-import {setupBus} from './bus.js?v=2453b96';
+import {setupBus} from './bus.js?v=daily';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=poi-detail';
+import {createTrip} from './trip.js?v=daily';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=photos';
+import {copy, basemapLanguage} from './languages.js?v=daily';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -27,6 +27,27 @@ let gps = null;
 let language = 'zh';
 try { if (localStorage.getItem('wandermap-language') === 'es') language = 'es'; } catch {}
 const t = key => copy[key]?.[language === 'es' ? 1 : 0] || '';
+const customKey = 'wandermap-custom-places';
+const customPlaces = [];
+try {
+  const stored = JSON.parse(localStorage.getItem(customKey));
+  if (Array.isArray(stored)) for (const item of stored) {
+    if (typeof item?.name === 'string' && typeof item.id === 'string' &&
+        Array.isArray(item.point) && item.point.length === 2 && item.point.every(Number.isFinite)) customPlaces.push(item);
+  }
+} catch {}
+const customTuple = ({name, id, point}) => [name, name, 'leisure', ...point, 1, 'custom', id];
+city.places.push(...customPlaces.map(customTuple));
+
+function locateOnce() {
+  if (lastFix) return Promise.resolve(lastFix.position);
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error('unsupported')); return; }
+    navigator.geolocation.getCurrentPosition(({coords}) =>
+      resolve([coords.longitude, coords.latitude]), reject,
+    {enableHighAccuracy: true, maximumAge: 10000, timeout: 12000});
+  });
+}
 const placeName = place => place[language === 'es' ? 0 : 1];
 const categoryName = key => categories[categoryGroup(key)][language === 'es' ? 1 : 0];
 let accuracy = 0;
@@ -35,6 +56,9 @@ let mapStatus = 'loading';
 
 function announce() {
   $('status').textContent = t(locationStatus || mapStatus).replace('{m}', accuracy);
+  const active = watch !== null || $('locate').getAttribute('aria-pressed') === 'true';
+  $('locate').setAttribute('aria-label', t(active ? 'stop' : 'locate'));
+  $('locate').title = t(active ? 'stop' : 'locate');
 }
 
 function activate(button) {
@@ -67,7 +91,9 @@ function render() {
   const occupied = [$('filters'), $('detail'), $('actions'), ...document.querySelectorAll('.maplibregl-ctrl-group')]
     .map(el => el.getBoundingClientRect());
   const viewport = $('map').getBoundingClientRect();
-  const candidates = matches().filter(place => hasQuery || place === selected || theme !== 'all' || place[5] <= density);
+  const visible = matches();
+  if (selected && !visible.includes(selected)) visible.push(selected);
+  const candidates = visible.filter(place => hasQuery || place === selected || theme !== 'all' || place[5] <= density);
   candidates.sort((a, b) => Number(b === selected) - Number(a === selected) || a[5] - b[5]);
   const base = Math.max(36, Math.min(94, 66 + (zoom - 14.5) * 13));
 
@@ -80,7 +106,7 @@ function render() {
     button.dataset.theme = categoryGroup(category);
     button.dataset.art = art;
     button.style.setProperty('--art-size', base * (mobile.matches ? 0.8 : 1) * (art === 'castle' ? 1.38 : 1) + 'px');
-    button.innerHTML = illustration(art);
+    button.innerHTML = art === 'custom' ? '<i class="custom-pin" aria-hidden="true">●</i>' : illustration(art);
     const label = document.createElement('span');
     label.textContent = placeName(place);
     button.append(label);
@@ -133,12 +159,13 @@ function showPlace(place) {
   const card = $('selection');
   const picture = document.createElement('div');
   picture.className = 'art';
-  picture.innerHTML = illustration(art);
+  if (art === 'custom') picture.hidden = true;
+  else picture.innerHTML = illustration(art);
   const title = document.createElement('h2');
   title.textContent = placeName(place);
   const type = document.createElement('p');
   type.className = 'place-type';
-  type.textContent = categoryName(category);
+  type.textContent = art === 'custom' ? t('customPlace') : categoryName(category);
   const link = document.createElement('a');
   link.textContent = t('route');
   link.target = '_blank';
@@ -147,7 +174,7 @@ function showPlace(place) {
   link.href = 'https://www.google.com/maps/dir/?' + params;
   const info = document.createElement('div');
   info.append(title);
-  if (language !== 'es') {
+  if (language !== 'es' && art !== 'custom') {
     const original = document.createElement('p');
     original.className = 'place-original';
     original.lang = 'es';
@@ -155,7 +182,7 @@ function showPlace(place) {
     info.append(original);
   }
   info.append(type);
-  for (const paragraph of introductions[art][language === 'es' ? 1 : 0]) {
+  for (const paragraph of introductions[art]?.[language === 'es' ? 1 : 0] || []) {
     const intro = document.createElement('p');
     intro.className = 'place-intro';
     intro.textContent = paragraph;
@@ -191,7 +218,8 @@ function showPlace(place) {
     }
     gallery.append(grid);
   });
-  info.append(gallery, trip.controls(place), link);
+  if (photos[art]) info.append(gallery);
+  info.append(trip.controls(place), link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
 }
@@ -201,8 +229,7 @@ function choose(place) {
   const [, , category, lon, lat] = place;
   showPlace(place);
   $('detailToggle').hidden = false;
-  $('detailToggle').setAttribute('aria-expanded', 'true');
-  $('detail').classList.remove('collapsed');
+  setDetailExpanded(!mobile.matches);
   $('filters').classList.remove('search-open');
   if (theme !== 'all' && theme !== categoryGroup(category)) {
     theme = 'all';
@@ -211,7 +238,7 @@ function choose(place) {
   }
   $('search').value = '';
   $('results').hidden = true;
-  map.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15)});
+  map?.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15)});
   render();
 }
 
@@ -288,11 +315,30 @@ $('explore').onclick = () => {
   $('search').focus();
   render();
 };
-$('detailToggle').onclick = () => {
-  const collapsed = $('detail').classList.toggle('collapsed');
-  $('detailToggle').setAttribute('aria-expanded', String(!collapsed));
+function setDetailExpanded(expanded) {
+  $('detail').classList.toggle('collapsed', !expanded);
+  $('detailToggle').setAttribute('aria-expanded', String(expanded));
   render();
-};
+}
+const handle = $('detailToggle');
+handle.onclick = () => setDetailExpanded($('detail').classList.contains('collapsed'));
+let dragStart;
+let dragged = false;
+handle.addEventListener('pointerdown', event => {
+  dragStart = event.clientY;
+  dragged = false;
+  handle.setPointerCapture(event.pointerId);
+});
+handle.addEventListener('pointerup', event => {
+  const offset = event.clientY - dragStart;
+  dragged = Math.abs(offset) > 24;
+  if (dragged) setDetailExpanded(offset < 0);
+});
+handle.addEventListener('click', event => {
+  if (!dragged || !event.detail) return;
+  dragged = false;
+  event.stopImmediatePropagation();
+}, true);
 
 function activateTab(id) {
   for (const button of document.querySelectorAll('.bottom-nav button')) {
@@ -304,20 +350,20 @@ function activateTab(id) {
 function showMap() {
   $('busPage').hidden = true;
   bus.pause();
-  for (const id of ['map', 'filters', 'detail', 'actions']) $(id).inert = false;
+  for (const id of ['map', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = false;
   activateTab('mapTab');
 }
 function showBus() {
   $('busPage').hidden = false;
-  for (const id of ['map', 'filters', 'detail', 'actions']) $(id).inert = true;
+  for (const id of ['map', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = true;
   activateTab('busButton');
 }
 $('mapTab').onclick = showMap;
-const bus = setupBus({text: t, getMap: () => map, showBus, showMap});
+const bus = setupBus({text: t, getMap: () => map, showBus, showMap, locate: locateOnce});
 
 let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
-  getMap: () => map, getPosition: () => lastFix?.position, showMap});
+  getMap: () => map, locate: locateOnce, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
@@ -333,14 +379,13 @@ function updateLanguage() {
   document.documentElement.lang = language;
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
   for (const button of $('themes').children) button.querySelector('strong').textContent = categoryName(button.dataset.theme);
-  for (const [id, key] of Object.entries({map: 'map', locate: 'locate', stop: 'stop', detailToggle: 'detail',
+  for (const [id, key] of Object.entries({map: 'map', locate: 'locate', detailToggle: 'detail',
     search: 'search', home: 'home', explore: 'explore', density: 'density', tripButton: 'trips'})) {
     $(id).setAttribute('aria-label', t(key));
   }
   $('languages').setAttribute('aria-label', language === 'es' ? 'Idioma' : '语言');
   $('search').placeholder = t('search');
   $('locate').title = t('locate');
-  $('stop').title = t('stop');
   for (const [selector, key] of Object.entries({
     '.maplibregl-ctrl-zoom-in': 'zoomIn', '.maplibregl-ctrl-zoom-out': 'zoomOut',
     '.maplibregl-ctrl-compass': 'compass', '.maplibregl-ctrl-attrib-button': 'attribution'
@@ -377,16 +422,17 @@ function stopLocation(message) {
   gps = null;
   lastFix = null;
   if (selected) showPlace(selected);
-  $('stop').hidden = true;
+  $('locate').setAttribute('aria-pressed', 'false');
   locationStatus = message;
   announce();
 }
 $('locate').onclick = () => {
   if (!navigator.geolocation) return stopLocation('unsupported');
-  if (!ready || watch !== null) return;
+  if (!ready) return;
+  if (watch !== null) return stopLocation('stopped');
   let first = true;
   let bearingFix = null;
-  $('stop').hidden = false;
+  $('locate').setAttribute('aria-pressed', 'true');
   locationStatus = 'locating';
   announce();
   watch = navigator.geolocation.watchPosition(({coords}) => {
@@ -417,7 +463,6 @@ $('locate').onclick = () => {
     stopLocation(message);
   }, {enableHighAccuracy: true, maximumAge: 3000, timeout: 15000});
 };
-$('stop').onclick = () => stopLocation('stopped');
 
 async function start() {
   if (!window.maplibregl) return stopLocation('component');
@@ -426,12 +471,14 @@ async function start() {
   const style = mediterraneanStyle(await response.json());
   try {
     map = new maplibregl.Map({container: 'map', style, ...homeView(),
-      pitchWithRotate: false, maxPitch: 0});
+      pitchWithRotate: false, maxPitch: 0, attributionControl: false});
   } catch (error) {
     console.error(error);
     stopLocation('webgl');
     return;
   }
+  map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
+  installCustomPlaces();
   map.addControl(new maplibregl.NavigationControl(), 'top-right');
   map.addControl(new maplibregl.ScaleControl({maxWidth: 105, unit: 'metric'}), 'bottom-right');
   map.on('error', ({error}) => {
@@ -454,6 +501,59 @@ async function start() {
   map.on('moveend', render);
   map.on('resize', render);
 }
+
+function installCustomPlaces() {
+  const canvas = map.getCanvas();
+  const dialog = $('placeDialog');
+  let point;
+  let start;
+  let timer;
+  function cancelHold() { clearTimeout(timer); start = null; }
+  function open(pointOnMap) {
+    if (dialog.open) return;
+    const {lng, lat} = map.unproject(pointOnMap);
+    point = [lng, lat];
+    $('placeName').value = '';
+    dialog.showModal();
+  }
+  canvas.addEventListener('contextmenu', event => {
+    event.preventDefault();
+    if (!start && event.pointerType === 'touch') return;
+    open([event.offsetX, event.offsetY]);
+  });
+  canvas.addEventListener('pointerdown', event => {
+    if (start) { cancelHold(); return; }
+    if (event.pointerType !== 'touch' || !event.isPrimary) return;
+    start = [event.clientX, event.clientY];
+    timer = setTimeout(() => {
+      const box = canvas.getBoundingClientRect();
+      open([start[0] - box.left, start[1] - box.top]);
+      cancelHold();
+    }, 550);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (start && Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 12) cancelHold();
+  });
+  for (const event of ['pointerup', 'pointercancel', 'pointerleave']) canvas.addEventListener(event, cancelHold);
+  $('cancelPlace').onclick = () => dialog.close();
+  $('placeForm').onsubmit = event => {
+    event.preventDefault();
+    const name = $('placeName').value.trim();
+    if (!name || !point) return;
+    const entry = {id: 'custom:' + crypto.randomUUID(), name, point};
+    try { localStorage.setItem(customKey, JSON.stringify([...customPlaces, entry])); }
+    catch { $('placeName').setCustomValidity(t('placeStorageError')); $('placeName').reportValidity(); return; }
+    customPlaces.push(entry);
+    const place = customTuple(entry);
+    city.places.push(place);
+    dialog.close();
+    trip.refresh();
+    choose(place);
+  };
+  $('placeName').oninput = () => $('placeName').setCustomValidity('');
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 
 start().catch(error => {
   console.error(error);

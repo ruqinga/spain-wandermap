@@ -1,15 +1,28 @@
-export function watchLiveArrivals({stop, container, page, text}) {
+export function watchLiveArrivals({stop, container, page, text, compact = false, fallback}) {
   const base = document.querySelector('meta[name="bus-live-api"]').content.trim();
   const output = document.createElement('p');
-  output.setAttribute('role', 'status');
+  if (!compact) output.setAttribute('role', 'status');
   container.append(output);
   let timer;
   let busy = false;
   const controller = new AbortController();
+  function show(message) {
+    if (controller.signal.aborted) return;
+    output.textContent = message;
+    container.replaceChildren(output);
+  }
+  const otherwise = async key => {
+    try { show(fallback ? await fallback() : text(key)); }
+    catch { show(text(key)); }
+  };
+  const clock = new Intl.DateTimeFormat('es-ES', {
+    timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit'
+  });
   const render = async () => {
     if (busy || page.hidden || document.hidden || controller.signal.aborted) return;
     busy = true;
     try {
+      if (!base || !stop) return await otherwise('busLiveUnmapped');
       const response = await fetch(base.replace(/\/$/, '') + '/api/arrivals/' + stop, {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(8000)])
       });
@@ -19,7 +32,7 @@ export function watchLiveArrivals({stop, container, page, text}) {
       if (controller.signal.aborted) return;
       const arrivals = value.arrivals.filter(item => typeof item.line === 'string' &&
         typeof item.destination === 'string' && Number.isFinite(item.seconds) && item.seconds >= 0);
-      if (!arrivals.length) { output.textContent = text('busLiveEmpty'); container.replaceChildren(output); return; }
+      if (!arrivals.length) return await otherwise('busLiveEmpty');
       const list = document.createElement('ul');
       list.className = 'bus-next';
       const age = Math.max(0, (Date.now() - Date.parse(value.checkedAt)) / 1000);
@@ -37,24 +50,26 @@ export function watchLiveArrivals({stop, container, page, text}) {
         const seconds = Math.max(0, Math.ceil(item.seconds - age));
         eta.textContent = seconds < 60 ? text('busLiveSeconds').replace('{sec}', seconds) :
           text('busMinutes').replace('{min}', Math.ceil(seconds / 60));
+        eta.textContent += ' · ' + clock.format(new Date(Date.parse(value.checkedAt) + item.seconds * 1000));
+        if (compact) {
+          show(label.textContent + ' · ' + text('busLiveShort') + ' ' + eta.textContent);
+          return;
+        }
         row.append(label, eta);
         list.append(row);
       }
-      if (!list.children.length) { output.textContent = text('busLiveEmpty'); container.replaceChildren(output); return; }
+      if (!list.children.length) return await otherwise('busLiveEmpty');
       const stamp = document.createElement('small');
       stamp.textContent = text('busLiveUpdated') + ' ' + new Intl.DateTimeFormat(document.documentElement.lang,
         {timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit'}).format(new Date(value.checkedAt));
       container.replaceChildren(list, stamp);
     } catch {
-      if (!controller.signal.aborted) {
-        output.textContent = text('busLiveError');
-        container.replaceChildren(output);
-      }
+      if (!controller.signal.aborted) await otherwise('busLiveError');
     } finally {
       busy = false;
     }
   };
-  if (!base || !stop) {
+  if ((!base || !stop) && !fallback) {
     output.textContent = text(!base ? 'busLiveNotConnected' : 'busLiveUnmapped');
     return () => {};
   }

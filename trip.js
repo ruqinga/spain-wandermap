@@ -11,13 +11,13 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 
-export function createTrip({places, text, name, selectPlace, getMap, getPosition, showMap}) {
+export function createTrip({places, text, name, selectPlace, getMap, locate, showMap}) {
   const find = id => places.find(place => place[7] === id);
   const valid = id => Boolean(find(id));
   const favoriteKey = 'wandermap-favorites';
   const stopsKey = 'wandermap-stops';
   const favorites = new Set(stored(favoriteKey, valid));
-  let stops = stored(stopsKey, valid).slice(0, 12);
+  let stops = [...new Set(stored(stopsKey, valid))].slice(0, 12);
   const dialog = document.querySelector('#tripDialog');
   const panel = document.querySelector('#tripContent');
   const summary = document.querySelector('#walkSummary');
@@ -29,6 +29,8 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   dialog.onclose = showMap;
   let requestID = 0;
   let result = null;
+  let itinerarySegments = [];
+  let routeMarkers = [];
   let status = '';
   let planChanged = () => {};
   const sourceID = 'walking-route';
@@ -44,6 +46,8 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   function clear() {
     requestID++;
     result = null;
+    routeMarkers.forEach(marker => marker.remove());
+    routeMarkers = [];
     status = '';
     getMap()?.getSource(sourceID)?.setData({type: 'FeatureCollection', features: []});
     refreshSummary();
@@ -71,8 +75,10 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     for (const id of favorites) {
       const row = document.createElement('div');
       row.className = 'trip-row';
+      const add = button(text('addStop'), () => change([...stops, id]));
+      add.disabled = stops.includes(id) || stops.length >= 12;
       row.append(button(name(find(id)), () => { dialog.close(); selectPlace(find(id)); }),
-        button(text('addStop'), () => { change([...stops, id]); showMap(); openDialog(); }),
+        add,
         button(text('remove'), () => toggleFavorite(find(id))));
       favoriteList.append(row);
     }
@@ -81,7 +87,30 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     stops.forEach((id, index) => {
       const row = document.createElement('li');
       const label = document.createElement('span');
-      label.textContent = name(find(id));
+      label.textContent = (index + 1) + '. ' + name(find(id));
+      const grip = document.createElement('span');
+      grip.className = 'trip-grip';
+      grip.textContent = '⋮⋮';
+      grip.setAttribute('aria-hidden', 'true');
+      grip.onpointerdown = event => grip.setPointerCapture(event.pointerId);
+      grip.onpointerup = event => {
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('#tripStops li');
+        const position = [...stopList.children].indexOf(target);
+        if (position < 0 || position === index) return;
+        const next = stops.filter(stop => stop !== id);
+        next.splice(position, 0, id);
+        change(next);
+      };
+      let touch;
+      label.onpointerdown = event => {
+        if (event.pointerType === 'touch') touch = [event.clientX, event.clientY];
+      };
+      label.onpointerup = event => {
+        if (touch && touch[0] - event.clientX > 55 && Math.abs(touch[1] - event.clientY) < 28)
+          change(stops.filter(stop => stop !== id));
+        touch = null;
+      };
+      label.onpointercancel = () => { touch = null; };
       const move = offset => {
         const next = [...stops];
         [next[index], next[index + offset]] = [next[index + offset], next[index]];
@@ -93,18 +122,26 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
       const down = button('↓', () => move(1));
       down.setAttribute('aria-label', text('moveDown'));
       down.disabled = index === stops.length - 1;
-      row.append(label, up, down, button(text('remove'), () => change(stops.filter((_, i) => i !== index))));
+      row.append(grip, label, up, down, button(text('remove'), () => change(stops.filter((_, i) => i !== index))));
+      if (Number.isFinite(itinerarySegments[index])) {
+        const minutes = document.createElement('small');
+        minutes.textContent = text('segmentTime').replace('{min}', Math.ceil(itinerarySegments[index] / 75));
+        row.append(minutes);
+      }
       stopList.append(row);
     });
-    panel.append(stopList, favoriteList);
+    panel.append(stopList);
+    document.querySelector('#tripFavorites').replaceChildren(favoriteList);
     document.querySelector('#previewTrip').disabled = stops.length < 2 || !getMap()?.getSource(sourceID);
     document.querySelector('#addTripStop').disabled = stops.length >= 12;
     refreshSummary();
   }
 
   function change(next) {
-    if (next.length > 12) return;
-    stops = next;
+    const unique = [...new Set(next.filter(valid))];
+    if (unique.length > 12 || unique.join('|') === stops.join('|')) return;
+    stops = unique;
+    itinerarySegments = [];
     save(stopsKey, stops);
     clear();
     refresh();
@@ -120,7 +157,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     planChanged();
   }
 
-  async function preview(points) {
+  async function preview(points, itinerary = false) {
     clear();
     const id = requestID;
     const map = getMap();
@@ -137,6 +174,13 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
       return;
     }
     result = route;
+    if (itinerary) itinerarySegments = route.segments;
+    routeMarkers = points.map((point, index) => {
+      const marker = document.createElement('span');
+      marker.className = 'trip-map-number';
+      marker.textContent = index + 1;
+      return new maplibregl.Marker({element: marker}).setLngLat(point).addTo(map);
+    });
     map.getSource(sourceID).setData({type: 'Feature', properties: {},
       geometry: {type: 'LineString', coordinates: route.coordinates}});
     const bounds = route.coordinates.reduce((box, point) => [
@@ -157,10 +201,22 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
     const favorite = button(text(saved ? 'unfavorite' : 'favorite'), () => toggleFavorite(place));
     favorite.setAttribute('aria-pressed', String(saved));
     const add = button(text('addStop'), () => { change([...stops, place[7]]); openDialog(); });
-    add.disabled = stops.length >= 12;
-    const walk = button(text('walkHere'), () => {
-      const origin = getPosition();
-      if (!origin) return;
+    add.disabled = stops.length >= 12 || stops.includes(place[7]);
+    const walk = button(text('walkHere'), async () => {
+      const pending = requestID;
+      walk.disabled = true;
+      status = 'locating';
+      refreshSummary();
+      let origin;
+      try { origin = await locate(); }
+      catch (error) {
+        if (requestID === pending) {
+          status = ['unsupported', 'denied', 'unavailable', 'timeout'][error.code] || 'unavailable';
+          refreshSummary();
+        }
+        return;
+      } finally { walk.disabled = false; }
+      if (requestID !== pending) return;
       const destination = place.slice(3, 5);
       if (metres(origin, destination) < 8) {
         clear();
@@ -168,7 +224,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
         refreshSummary();
       } else preview([origin, destination]);
     });
-    walk.disabled = !getPosition();
+    walk.disabled = !getMap()?.getSource(sourceID);
     wrap.append(favorite, add, walk);
     return wrap;
   }
@@ -182,7 +238,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   document.querySelector('#clearTrip').onclick = () => change([]);
   document.querySelector('#previewTrip').onclick = () => {
     dialog.close();
-    preview(stops.map(id => find(id).slice(3, 5)));
+    preview(stops.map(id => find(id).slice(3, 5)), true);
   };
   document.querySelector('#clearWalk').onclick = clear;
 

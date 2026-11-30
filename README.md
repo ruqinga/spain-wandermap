@@ -41,3 +41,9 @@ To capture a historical revision with the same default test camera, serve its ch
 ```sh
 MAP_URL=http://localhost:8765/ CAPTURE_ONLY=v03 npm test
 ```
+
+### 日常使用
+
+- 公交页的「附近站点」在授权定位后列出最近 5 站，按直线距离排序。有实时预估时显示实时信息，否则显示计划班次。站点和线路可点星标，并在公交页的「收藏」中打开。
+- 在支持安装的手机浏览器中可将 WanderMap 加到主屏幕。首次联网打开后，页面、公交站点目录和计划时刻表会缓存到这台设备。实时到站和在线地图需要网络。
+- 在地图空白处长按，或用鼠标右键点击，可保存自己的地点。地点、收藏和行程保存在当前浏览器，步行路线覆盖现有 Alicante 市中心路网。

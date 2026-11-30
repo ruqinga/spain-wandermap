@@ -1,11 +1,17 @@
+import {metres} from './walking.js';
 import {directionLabel, matchingStops} from './bus-directions.js';
-import {watchLiveArrivals} from './live-bus.js?v=2453b96';
+import {watchLiveArrivals} from './live-bus.js?v=daily';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
+const displayName = value => value === value.toLocaleUpperCase('es')
+  ? value.toLocaleLowerCase('es').replace(/(^|[\s–-])([\p{L}])/gu,
+    (_, prefix, letter) => prefix + letter.toLocaleUpperCase('es'))
+  : value;
+const lineKey = line => JSON.stringify(line.slice(0, 2));
 const matchText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export function setupBus({text, getMap, showBus, showMap}) {
+export function setupBus({text, getMap, showBus, showMap, locate}) {
   const page = document.querySelector('#busPage');
   const list = document.querySelector('#busResults');
   const search = document.querySelector('#busSearch');
@@ -20,6 +26,84 @@ export function setupBus({text, getMap, showBus, showMap}) {
   let departuresTimer;
   let stopLive;
   let browse = 'lines';
+  let nearbyPosition;
+  let locating = false;
+  let locationError;
+  let stopLimit = 30;
+  const savedKey = 'wandermap-bus-favorites';
+  const saved = new Set();
+  try {
+    for (const key of JSON.parse(localStorage.getItem(savedKey)) || []) {
+      if (typeof key === 'string') saved.add(key);
+    }
+  } catch {}
+
+  function star(key) {
+    const control = button('', () => {
+      if (saved.has(key)) saved.delete(key);
+      else saved.add(key);
+      try { localStorage.setItem(savedKey, JSON.stringify([...saved])); } catch {}
+      if (browse === 'saved' && !selected && !selectedStop) render();
+      else update();
+    });
+    const update = () => {
+      const active = saved.has(key);
+      control.textContent = active ? '★' : '☆';
+      control.setAttribute('aria-pressed', String(active));
+      control.setAttribute('aria-label', text(active ? 'busUnsave' : 'busSave'));
+    };
+    update();
+    return control;
+  }
+
+  function liveId(id) {
+    return id.startsWith('municipal:') ? data.stops[id][0] :
+      matchingStops(id).map(stop => data.liveStops[stop]).find(Boolean);
+  }
+
+  function openLine(line) {
+    selected = line;
+    direction = 0;
+    page.scrollTop = 0;
+    render();
+    back.focus();
+  }
+
+  function compactStop(id, distance) {
+    const [code, name] = data.stops[id];
+    const row = document.createElement('article');
+    row.className = 'bus-quick';
+    row.append(button(displayName(name) + ' · #' + code +
+      (Number.isFinite(distance) ? ' · ' + Math.round(distance) + ' m' : ''),
+      () => showStop(id, false), 'bus-row'), star('stop:' + id));
+    const status = document.createElement('div');
+    status.className = 'bus-quick-status';
+    row.append(status);
+    const schedule = async () => {
+      const ids = matchingStops(id).filter(stop => !stop.startsWith('municipal:'));
+      const feeds = await Promise.allSettled(ids.map(async stop => nextDepartures(
+        await loadTimetable(stop), stop, {limit: 1})[0]));
+      const next = feeds.flatMap(result => result.value ? [result.value] : [])
+        .sort((a, b) => a.seconds - b.seconds)[0];
+      return next ? next.number + ' · ' + displayName(next.direction) + ' · ' +
+        text('busPlanned') + ' ' + (next.tomorrow ? text('busTomorrow') + ' ' : '') + next.clock :
+        text(feeds.some(feed => feed.status === 'rejected') ? 'busTimesError' : 'busNoNext');
+    };
+    const dispose = watchLiveArrivals({stop: liveId(id), container: status,
+      page, text, compact: true, fallback: schedule});
+    list.append(row);
+    return dispose;
+  }
+
+  async function findNearby() {
+    if (locating) return;
+    locating = true;
+    locationError = '';
+    render();
+    try { nearbyPosition = await locate(); }
+    catch (error) { locationError = ['unsupported', 'denied', 'unavailable', 'timeout'][error.code] || 'unavailable'; }
+    finally { locating = false; if (browse === 'nearby' && !selectedStop) render(); }
+  }
   const modes = document.querySelector('#busModes');
   const collator = new Intl.Collator('es', {numeric: true});
 
@@ -46,7 +130,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
     popup?.remove();
     const content = document.createElement('div');
     const heading = document.createElement('strong');
-    heading.textContent = name;
+    heading.textContent = displayName(name);
     const number = document.createElement('p');
     number.textContent = text('busStop') + ' ' + code;
     content.append(heading, number, button(text('busFindStop'), () => showStop(id, false)));
@@ -89,13 +173,13 @@ export function setupBus({text, getMap, showBus, showMap}) {
   function showDepartures(id) {
     const [code, name] = data.stops[id];
     const heading = document.createElement('h3');
-    heading.textContent = name;
+    heading.textContent = displayName(name);
     const header = document.createElement('header');
     header.className = 'bus-stop-header';
     const codeLabel = document.createElement('p');
     codeLabel.className = 'bus-stop-code';
     codeLabel.textContent = text('busStop') + ' · #' + code;
-    header.append(codeLabel, heading, button(text('busStopOnMap'), () => stopMap(id)));
+    header.append(codeLabel, heading, star('stop:' + id), button(text('busStopOnMap'), () => stopMap(id)));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -115,8 +199,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
     livePanel.className = 'bus-live-panel';
     livePanel.append(liveTitle, live);
     list.append(header, schedule, livePanel);
-    const municipalId = id.startsWith('municipal:') ? code :
-      matchingStops(id).map(stop => data.liveStops[stop]).find(Boolean);
+    const municipalId = liveId(id);
     stopLive = watchLiveArrivals({stop: municipalId, container: live, page, text});
     if (id.startsWith('municipal:')) {
       output.textContent = text('busScheduleUnavailable');
@@ -169,7 +252,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
           const unique = [...new Map(departures.map(item => [item.seconds, item])).values()];
           const first = unique[0];
           next.textContent = first ? (first.tomorrow ? text('busTomorrow') + ' ' + first.clock :
-            text('busMinutes').replace('{min}', Math.ceil(first.seconds / 60))) : text('busNoneShort');
+            text('busMinutes').replace('{min}', Math.ceil(first.seconds / 60)) + ' · ' + first.clock) : text('busNoneShort');
           times.replaceChildren(...unique.map(item => {
             const row = document.createElement('li');
             row.textContent = (item.tomorrow ? text('busTomorrow') + ' ' : '') + item.clock;
@@ -194,20 +277,24 @@ export function setupBus({text, getMap, showBus, showMap}) {
     back.hidden = !selected && !selectedStop;
     search.hidden = Boolean(selected || selectedStop);
     modes.hidden = search.hidden;
+    document.querySelector('#busSources').hidden = !search.hidden ? browse !== 'lines' : true;
+    back.textContent = text(selectedStop && selected ? 'busBackLine' : 'busBackList');
+    search.hidden ||= browse === 'nearby' || browse === 'saved';
     for (const mode of modes.children) mode.setAttribute('aria-pressed', String(mode.dataset.mode === browse));
     list.replaceChildren();
     if (!data) {
       list.append(text(pending ? 'busLoading' : 'busError'));
+      if (!pending) list.append(button(text('retry'), load));
       return;
     }
     if (selectedStop) { showDepartures(selectedStop); return; }
     if (selected) {
       const [number, title, directions] = selected;
       const heading = document.createElement('h3');
-      heading.textContent = number + ' · ' + title;
+      heading.textContent = number + ' · ' + displayName(title);
       const picker = document.createElement('select');
       picker.setAttribute('aria-label', text('busDirection'));
-      picker.replaceChildren(...directions.map(([head], i) => new Option(directionLabel(number, head || title, text), i)));
+      picker.replaceChildren(...directions.map(([head], i) => new Option(directionLabel(number, head || title, text).replace(head || title, displayName(head || title)), i)));
       picker.value = direction;
       picker.onchange = () => { direction = Number(picker.value); render(); };
       const option = directions[direction];
@@ -221,30 +308,68 @@ export function setupBus({text, getMap, showBus, showMap}) {
         item.append(button(stop[1] + ' · #' + stop[0], () => showStop(id, true), 'bus-row'));
         stops.append(item);
       }
-      list.append(heading, picker, mapButton, stops);
+      list.append(heading, star('line:' + lineKey(selected)), picker, mapButton, stops);
+      return;
+    }
+    if (browse === 'nearby' || browse === 'saved') {
+      const disposers = [];
+      if (browse === 'nearby') {
+        const locateButton = button(text(locating ? 'locating' : 'busFindNearby'), findNearby, 'bus-primary');
+        locateButton.disabled = locating;
+        list.append(locateButton);
+        if (locationError) list.append(document.createTextNode(text(locationError)));
+        if (nearbyPosition) {
+          const seen = new Set();
+          const nearest = Object.entries(data.stops).map(([id, stop]) =>
+            [id, metres(nearbyPosition, stop.slice(2, 4))]
+          ).sort((a, b) => a[1] - b[1]).filter(([id]) => {
+            const platform = liveId(id) || matchingStops(id).sort()[0];
+            if (seen.has(platform)) return false;
+            seen.add(platform);
+            return true;
+          }).slice(0, 5);
+          for (const [id, distance] of nearest) disposers.push(compactStop(id, distance));
+        }
+      } else {
+        for (const key of saved) {
+          const id = key.slice(5);
+          if (key.startsWith('stop:') && data.stops[id]) disposers.push(compactStop(id));
+          if (key.startsWith('line:')) {
+            const line = data.lines.find(item => lineKey(item) === id);
+            if (line) list.append(button(line[0] + ' · ' + displayName(line[1]), () => openLine(line), 'bus-row'));
+          }
+        }
+        if (!list.children.length) list.append(text('busSavedEmpty'));
+      }
+      stopLive = () => disposers.forEach(dispose => dispose());
       return;
     }
     const term = matchText(search.value.trim());
     for (const line of (browse === 'lines' ? data.lines : [])) {
       if (term && !matchText(line.slice(0, 2).join(' ')).includes(term)) continue;
-      const row = button('', () => { selected = line; direction = 0; page.scrollTop = 0; render(); back.focus(); }, 'bus-row');
+      const row = button('', () => openLine(line), 'bus-row');
       const badge = document.createElement('strong');
       badge.textContent = line[0];
-      row.append(badge, document.createTextNode(line[1]));
+      row.append(badge, document.createTextNode(displayName(line[1])));
       list.append(row);
     }
     if (term || browse === 'stops') {
-      const stops = Object.entries(data.stops).filter(([id, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term) || data.liveStops[id] === term);
-      for (const [id, stop] of (term ? stops.slice(0, 30) : stops.sort((a,b) => collator.compare(a[1][1], b[1][1])))) {
-        const row = button(text('busStop') + ' #' + stop[0] + ' · ' + stop[1], () => showStop(id, false), 'bus-row');
+      const stops = data.sortedStops.filter(([id, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term) || data.liveStops[id] === term);
+      for (const [id, stop] of stops.slice(0, stopLimit)) {
+        const row = button(text('busStop') + ' #' + stop[0] + ' · ' + displayName(stop[1]), () => showStop(id, false), 'bus-row');
         list.append(row);
       }
+      if (stops.length > stopLimit) list.append(button(text('busMore'), () => {
+        const scroll = page.scrollTop;
+        stopLimit += 30;
+        render();
+        page.scrollTop = scroll;
+      }));
     }
     if (!list.children.length) list.append(text('busEmpty'));
   }
 
-  document.querySelector('#busButton').onclick = () => {
-    showBus();
+  function load() {
     if (!data && !pending) {
       pending = Promise.all(['bus', 'metro', 'live-stops'].map(async feed => {
         const response = await fetch(new URL('./cities/alicante-' + feed + '.json', import.meta.url));
@@ -257,16 +382,21 @@ export function setupBus({text, getMap, showBus, showMap}) {
         for (const [id, stop] of Object.entries(live.stops)) {
           if (!linked.has(id)) data.stops['municipal:' + id] = [id, ...stop];
         }
+        data.sortedStops = Object.entries(data.stops).sort((a, b) => collator.compare(a[1][1], b[1][1]));
       }).catch(() => {}).finally(() => { pending = null; render(); });
     }
     render();
-  };
+  }
+  document.querySelector('#busButton').onclick = () => { showBus(); load(); };
   for (const mode of modes.children) mode.onclick = () => {
     browse = mode.dataset.mode;
+    stopLimit = 30;
+    search.value = '';
     page.scrollTop = 0;
-    render();
+    if (browse === 'nearby' && !nearbyPosition && !locationError) findNearby();
+    else render();
   };
-  search.oninput = () => { page.scrollTop = 0; render(); };
+  search.oninput = () => { stopLimit = 30; page.scrollTop = 0; render(); };
   back.onclick = () => {
     if (selectedStop) selectedStop = null;
     else selected = null;

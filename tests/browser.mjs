@@ -73,13 +73,13 @@ try {
       await settle(page);
       for (const language of ['es', 'zh']) {
         await page.locator('[data-language="' + language + '"]').click();
-        const buttons = page.locator('#themes button, .bottom-nav button');
-        assert.equal(await buttons.count(), 6);
+        const buttons = page.locator('.bottom-nav button');
+        assert.equal(await buttons.count(), 2);
         for (const button of await buttons.all()) {
           const box = await button.boundingBox();
           assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.y + box.height <= 568.5);
         }
-        assert.ok(await page.evaluate(() => document.querySelector('#themes').scrollWidth <= document.querySelector('#themes').clientWidth));
+        assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#themes')).overflowX === 'auto'));
       }
       await page.screenshot({path: out + '/small-320.png'});
       await page.setViewportSize({width, height});
@@ -105,6 +105,7 @@ try {
       assert.deepEqual(scene, layersBefore);
     }
     await page.locator('#themes [data-theme="leisure"]').click();
+    await page.locator('.densitybox summary').click();
     for (const [density, visibility] of [[1, 'none'], [2, 'none'], [3, 'visible']]) {
       const button = page.locator('[data-density="' + density + '"]');
       await button.click();
@@ -114,11 +115,13 @@ try {
       await page.screenshot({path: out + '/density-' + density + '-' + width + '.png'});
     }
 
+    await page.locator('.densitybox summary').click();
     console.log(width + ' themes and density passed');
     await page.locator('#explore').click();
     await page.locator('#search').fill('santa barbara');
     await page.locator('#results button').click();
     await settle(page);
+    if (width < 650) await page.locator('#detailToggle').click();
     const castle = city.places.find(place => place[6] === 'castle');
     const href = new URL(await page.locator('#selection a').getAttribute('href'));
     assert.equal(href.hostname, 'www.google.com');
@@ -140,9 +143,9 @@ try {
     assert.equal(await page.locator('#selection h2').textContent(), castle[1]);
     if (width < 650) {
       await page.locator('#detailToggle').click();
-      assert.equal(await page.locator('#selection a').isVisible(), false);
-      await page.locator('#detailToggle').click();
       assert.equal(await page.locator('#selection a').isVisible(), true);
+      await page.locator('#detailToggle').click();
+      assert.equal(await page.locator('#selection a').isVisible(), false);
     }
     await page.screenshot({path: out + '/detail-' + width + '.png'});
 
@@ -178,14 +181,14 @@ try {
     await page.getByRole('button', {name: '从定位处步行到此'}).click();
     await page.locator('#walkStatus').getByText(/步行约/).waitFor();
     await page.locator('#clearWalk').click();
-    await page.locator('#stop').click();
+    await page.locator('#locate').click();
     assert.equal(await page.locator('.gps').count(), 0);
     await context.clearPermissions();
     const cdp = await context.newCDPSession(page);
     await cdp.send('Browser.setPermission', {permission: {name: 'geolocation'}, setting: 'denied', origin: new URL(base).origin});
     await page.locator('#locate').click();
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('权限被拒绝'));
-    assert.equal(await page.locator('#stop').isVisible(), false);
+    assert.equal(await page.locator('#locate').getAttribute('aria-pressed'), 'false');
     await page.getByRole('button', {name: '☆ 收藏', exact: true}).click();
     assert.ok(await page.locator('.place-intro').count() >= 2);
     assert.equal(await page.locator('.place-original').textContent(), castle[0]);
@@ -197,9 +200,9 @@ try {
     await page.locator('#tripButton').click();
     await page.locator('#presetTrip').click();
     assert.equal(await page.locator('#tripStops li').count(), 5);
-    const firstStop = await page.locator('#tripStops li span').first().textContent();
+    const firstStop = await page.locator('#tripStops li span:nth-child(2)').first().textContent();
     await page.getByRole('button', {name: '下移停靠点'}).first().click();
-    assert.equal(await page.locator('#tripStops li span').nth(1).textContent(), firstStop);
+    assert.equal(await page.locator('#tripStops li span:nth-child(2)').nth(1).textContent(), firstStop.replace(/^1\./, '2.'));
     await page.getByRole('button', {name: '上移停靠点'}).nth(1).click();
     await page.locator('#previewTrip').click();
     await page.locator('#walkStatus').getByText(/步行约/).waitFor();
@@ -229,7 +232,7 @@ try {
     await page.locator('#busModes [data-mode="stops"]').click();
     await busSearch.fill('6100');
     await page.locator('#busResults button').filter({hasText: '6100'}).first().click();
-    await page.locator('.bus-stop-header').getByText('ESTACIÓN-SALAMANCA').waitFor();
+    await page.locator('.bus-stop-header').getByText('Estación-Salamanca').waitFor();
     const salamanca = page.locator('.bus-trip-group').filter({has: page.locator('strong.bus-line-chip').getByText('04', {exact: true})}).first();
     await salamanca.locator('summary').click();
     assert.match(await salamanca.locator('ol').textContent(), /14:15/);
@@ -251,6 +254,7 @@ try {
     await bus23.locator('summary').click();
     assert.match(await bus23.locator('ol').textContent(), /14:00/);
     await page.screenshot({path: out + '/bus-23-' + width + '.png'});
+    assert.equal(await page.locator('#busBack').textContent(), '返回线路');
     await page.locator('#busBack').click();
     await page.getByRole('button', {name: '在地图上显示线路'}).click();
     await settle(page);
@@ -259,6 +263,23 @@ try {
     await page.locator('#busButton').click();
     await page.locator('#mapTab').click();
     assert.equal(await page.locator('#busPage').isVisible(), false);
+    await page.locator('#busButton').click();
+    await page.locator('#busBack').click();
+    await page.locator('[data-mode="stops"]').click();
+    assert.equal(await page.locator('#busResults .bus-row').count(), 30);
+    await page.getByRole('button', {name: '再显示 30 站'}).click();
+    assert.equal(await page.locator('#busResults .bus-row').count(), 60);
+    await busSearch.fill('6100');
+    await page.locator('#busResults .bus-row').first().click();
+    await page.locator('.bus-stop-header').getByRole('button', {name: '收藏', exact: true}).click();
+    await page.locator('#busBack').click();
+    await page.locator('[data-mode="saved"]').click();
+    await page.locator('.bus-quick').getByText(/Estación-Salamanca/).waitFor();
+    await context.grantPermissions(['geolocation']);
+    await page.locator('[data-mode="nearby"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('.bus-quick').length === 5);
+    await page.waitForFunction(() => [...document.querySelectorAll('.bus-quick-status p')].every(p => !p.textContent.includes('加载')));
+    await page.locator('#mapTab').click();
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');
     await context.close();

@@ -1,0 +1,42 @@
+const cacheName = 'wandermap-daily-1';
+const scope = self.registration.scope;
+const local = [
+  './', './index.html', './style.css?v=daily', './manifest.webmanifest', './assets/app-192.png',
+  './assets/app-512.png', './app.js?v=daily', './bus.js?v=daily', './trip.js?v=daily',
+  './languages.js?v=daily', './live-bus.js?v=daily', './bus-directions.js', './bus-times.js',
+  './walking.js', './theme.js', './assets/illustrations.js',
+  './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
+  './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
+  './cities/alicante-metro.json', './cities/alicante-live-stops.json',
+  './cities/alicante-bus-times.json.gz', './cities/alicante-metro-times.json.gz',
+  './cities/alicante-walk.json'
+].map(path => new URL(path, scope).href);
+const core = new Set(local);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
+    local.map(url => new Request(url, {cache: 'reload'}))
+  )));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith('wandermap-') && key !== cacheName) await caches.delete(key);
+    }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const {request} = event;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  const home = new URL('./', scope);
+  const url = new URL(request.url);
+  if (request.mode === 'navigate' && [home.pathname, home.pathname + 'index.html'].includes(url.pathname)) {
+    event.respondWith(fetch(request).catch(() => caches.match(home.href)));
+  } else if (core.has(request.url)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      return cached || fetch(request);
+    })());
+  }
+});
