@@ -1,0 +1,18 @@
+// Original vector illustrations, stylized rather than surveyed architectural drawings.
+const wall="#e4c49a",ink="#98734f",roof="#bd8068",blue="#729b9a";
+const house=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1" fill="'+wall+'" stroke="'+ink+'"/>';
+const arch=(x,y)=>'<path d="M'+x+' '+(y+12)+'v-7q4 -7 8 0v7z" fill="'+blue+'" stroke="'+ink+'" stroke-width=".7"/>';
+const palm='<path d="M49 68Q42 46 49 26" stroke="#a17a53" stroke-width="5" fill="none"/><path d="M49 27Q15 6 13 32Q31 18 49 27Q24 37 33 48Q40 32 49 27Q73 9 84 32Q66 20 49 27Q78 37 66 47Q59 32 49 27Q54 2 40 9Z" fill="#86aa76" stroke="#66875a"/>';
+const facade=(kind)=>{let s=house(17,35,62,34);if(kind==="market")s+=house(28,24,40,45)+'<path d="M22 25L48 10 74 25Z" fill="'+roof+'" stroke="'+ink+'"/><circle cx="48" cy="26" r="5" fill="#fff4db" stroke="'+ink+'"/>';if(kind==="theatre")s+='<path d="M12 35L48 15 84 35Z" fill="#ead4b1" stroke="'+ink+'"/>'+[22,37,52,67].map(x=>house(x,36,5,30)).join("");if(kind==="museum")s+=house(12,28,72,42)+'<path d="M12 28L24 18H84V28Z" fill="'+roof+'"/><path d="M47 28V69" stroke="'+ink+'"/>';if(kind==="shop")s+='<rect x="13" y="22" width="70" height="47" rx="2" fill="#e3dfc9" stroke="'+ink+'"/><path d="M16 32H80M16 44H80M16 56H80" stroke="#94b7b6" stroke-width="6"/><rect x="30" y="60" width="36" height="9" fill="#598566"/>';else s+=[24,40,56].map(x=>arch(x,53)).join("");return s};
+const drawings={
+castle:'<path d="M5 70L25 36 45 43 66 25 91 70Z" fill="#c5b78a" stroke="#9b936f"/>'+house(28,25,39,30)+house(57,15,20,36)+'<path d="M26 25v-7h6v5h7v-5h7v5h7v-5h7v7M56 15V8h6v5h7V8h7v7" fill="#d6b283" stroke="'+ink+'"/>'+arch(45,42),
+market:facade("market"),theatre:facade("theatre"),museum:facade("museum"),shop:facade("shop"),
+beach:'<path d="M4 65Q30 51 91 54V75H4Z" fill="#99d0d6"/><path d="M4 60Q33 47 91 50L91 56Q33 53 4 67Z" fill="#f4d9a2"/><path d="M19 36Q42 7 65 36Z" fill="#d98c79" stroke="'+ink+'"/><path d="M42 19V63M20 36H65" stroke="'+ink+'" stroke-width="1.6"/><path d="M8 70q7 -3 14 0m44 -5q7 -3 14 0" stroke="#e7f6ef" fill="none"/>',
+promenade:'<path d="M8 57L88 57 79 75H17Z" fill="#f1d6ba"/><path d="M15 61q10 -6 20 0t20 0t20 0M18 68q10 -6 20 0t20 0t20 0" fill="none" stroke="#ae796b" stroke-width="2"/><g transform="translate(-19 0) scale(.85)">'+palm+'</g><g transform="translate(35 0) scale(.85)">'+palm+'</g>',
+park:'<ellipse cx="48" cy="64" rx="40" ry="12" fill="#b9c99b"/>'+palm+'<circle cx="20" cy="47" r="13" fill="#a3b987" stroke="#78956a"/><circle cx="76" cy="48" r="12" fill="#8eaa76" stroke="#78956a"/>',
+church:house(24,34,50,34)+house(58,14,16,54)+'<path d="M27 34Q42 8 57 34Z" fill="#79a3ad" stroke="'+ink+'"/><path d="M57 14L66 5 75 14Z" fill="#b78b6e"/>'+arch(42,56),
+street:'<path d="M15 70L81 70 64 38H32Z" fill="#e5d3b9"/>'+house(8,23,26,43)+house(62,19,26,47)+'<path d="M8 42H34L30 49H12ZM62 38H88L84 45H66Z" fill="#c77f70"/>'+arch(15,53)+arch(70,49),
+fountain:'<ellipse cx="48" cy="65" rx="37" ry="10" fill="#92c5cf" stroke="'+ink+'"/><path d="M41 65V39L35 34H61L55 39V65Z" fill="#e3c9a3" stroke="'+ink+'"/><path d="M48 34Q28 15 20 54M48 34Q68 15 76 54" stroke="#85b9c8" stroke-width="2" fill="none"/><ellipse cx="48" cy="33" rx="14" ry="4" fill="#e7cba2"/>',
+marq:house(11,30,74,39)+'<path d="M8 30L48 14 88 30Z" fill="#c58a73" stroke="'+ink+'"/>'+[18,34,50,66].map(x=>arch(x,45)).join("")
+};
+export function illustration(kind){return '<svg viewBox="0 0 96 80" aria-hidden="true"><ellipse cx="48" cy="72" rx="38" ry="5" fill="#ab8d65" opacity=".18"/><g stroke-linejoin="round" stroke-linecap="round">'+(drawings[kind]||drawings.market)+'</g></svg>'}
