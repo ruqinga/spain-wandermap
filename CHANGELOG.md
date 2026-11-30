@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.7
+
+- Show destination-led directions across the Bus catalog, with operator-verified Ida/Vuelta labels where matched. Lines 23 and 23N use Alicante and Mutxamel.
+- Show one expandable schedule per line and direction at the selected stop. Combine urban and interurban schedules where both datasets identify the same platform.
+
 ## 0.4.6
 
 - Split Bus browsing into Lines and Stops.

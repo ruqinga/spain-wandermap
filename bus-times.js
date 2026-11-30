@@ -3,7 +3,7 @@ const madrid = new Intl.DateTimeFormat('en-CA', {
   hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
 });
 
-export function nextDepartures(timetable, id, {line, head, now = new Date()} = {}) {
+export function nextDepartures(timetable, id, {line, head, now = new Date(), limit = 5} = {}) {
   const parts = Object.fromEntries(madrid.formatToParts(now).map(p => [p.type, Number(p.value)]));
   const base = Date.UTC(parts.year, parts.month - 1, parts.day);
   const nowSeconds = parts.hour * 3600 + parts.minute * 60 + parts.second;
@@ -28,7 +28,7 @@ export function nextDepartures(timetable, id, {line, head, now = new Date()} = {
       }
     }
   }
-  return results.sort((a, b) => a.seconds - b.seconds).slice(0, 5);
+  return results.sort((a, b) => a.seconds - b.seconds).slice(0, limit);
 }
 
 const requests = new Map();

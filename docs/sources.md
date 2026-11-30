@@ -36,3 +36,5 @@ python scripts/build-bus.py metro.zip cities/alicante-metro-times.json.gz metro 
 ```
 
 Times are scheduled estimates in Europe/Madrid, based on the service calendar and times at the selected stop. The [official 23 page](https://alicante.vectalia.es/linea/linea-23-alicante-hospital-de-sant-joan-sant-joan-mutxamel/?group-id=679) remains available for operator information. The operator website's live estimate endpoint did not advertise cross-origin access to the GitHub Pages origin.
+
+The bus direction display uses GTFS headsigns and Vectalia's published stop order to tag Ida and Vuelta where the sequence matches. The 23 and 23N terminal headsigns are displayed as Alicante and Mutxamel. Known shared platforms in `bus-directions.js` combine urban and regional timetables. Unmatched directions show their GTFS destination and unmatched platform identifiers remain separate.
