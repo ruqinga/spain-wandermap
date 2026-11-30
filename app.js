@@ -1,8 +1,8 @@
-import {setupBus} from './bus.js';
+import {setupBus} from './bus.js?v=2453b96';
 import {introductions} from './cities/alicante-intros.js';
 import {createTrip} from './trip.js';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js';
+import {copy, basemapLanguage} from './languages.js?v=2453b96';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';

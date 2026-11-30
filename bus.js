@@ -1,5 +1,5 @@
 import {directionLabel, matchingStops} from './bus-directions.js';
-import {watchLiveArrivals} from './live-bus.js';
+import {watchLiveArrivals} from './live-bus.js?v=2453b96';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
