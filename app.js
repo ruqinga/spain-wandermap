@@ -74,6 +74,7 @@ function render() {
     const button = document.createElement('button');
     button.className = 'landmark' + (place === selected ? ' selected' : '');
     button.dataset.theme = category;
+    button.dataset.art = art;
     button.style.setProperty('--art-size', base * (mobile.matches ? 0.8 : 1) * (art === 'castle' ? 1.38 : 1) + 'px');
     button.innerHTML = illustration(art);
     const label = document.createElement('span');
@@ -102,6 +103,14 @@ function render() {
       button.classList.add('side-label');
       if (!fits()) button.classList.add('side-left');
       if (!fits()) button.classList.remove('side-label', 'side-left');
+    }
+    if (!fits() && mobile.matches && !secondary) {
+      button.classList.add('small-art');
+      if (!fits()) {
+        button.classList.remove('small-art');
+        button.classList.add('label-only');
+        if (!fits()) button.classList.remove('label-only');
+      }
     }
     if (!fits() || secondary) button.classList.add('compact');
     if (!fits()) button.classList.add('pin');

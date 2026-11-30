@@ -9,3 +9,5 @@
 | [Map Styles](https://github.com/markmclaren/map-styles) | Reviewed as an example of reusable basemap styling. | No external style files or artwork imported. |
 
 The promenade polygon, beach outline and highlighted street segments retain their source geometry. The selected landmark supplies the destination coordinate. Google Maps computes walking directions when opened.
+
+The Santa Creu roof layer uses 250 building footprints from the [OpenStreetMap map API](https://api.openstreetmap.org/api/0.6/map?bbox=-0.4837,38.345,-0.4801,38.3485), selected within 165 m of the [mapped neighbourhood point](https://www.openstreetmap.org/node/245487748). Warm shades are illustrative. Each footprint retains its OSM way ID and is covered by the ODbL.

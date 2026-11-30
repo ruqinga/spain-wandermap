@@ -121,3 +121,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .languages{margin-left:0}
  .languages button{padding:5px 6px}
 }
+
+/* A smaller illustration can still carry a readable name on narrow screens. */
+.landmark.label-only svg{display:none}
+.landmark.small-art svg{width:calc(var(--art-size)*.66)}
+.landmark[data-art=beach] svg,.landmark[data-art=fountain] svg{filter:saturate(1.3) contrast(1.08)}
+.landmark[data-art=mushroom] svg{filter:saturate(1.18)}

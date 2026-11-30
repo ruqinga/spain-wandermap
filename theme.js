@@ -1,3 +1,5 @@
+import {oldTownRoofs} from './cities/santa-creu.js';
+
 // OpenFreeMap Liberty layers and OpenMapTiles source schema.
 export const styleURL = 'https://tiles.openfreemap.org/styles/liberty';
 
@@ -44,16 +46,16 @@ function inkWash(map) {
     for (let x = 0; x < size; x++) {
       const i = (y * size + x) * 4;
       const wave = Math.PI / 128;
-      const wash = Math.sin(wave * (3 * x + 5 * y)) * 5 +
+      const wash = Math.sin(wave * (x + 2 * y) + Math.sin(wave * (2 * x - y))) * 9 +
         Math.sin(wave * (7 * x - 3 * y) + Math.sin(wave * (2 * x + 4 * y))) * 3 +
-        Math.sin(wave * (2 * x - 6 * y)) * 8;
+        Math.sin(wave * (13 * x + 9 * y)) * 2;
       const grain = (x * 73 ^ y * 127 ^ x * y * 11) & 7;
       pixel.data.set([wash > 0 ? 223 : 0, wash > 0 ? 253 : 126, wash > 0 ? 249 : 159,
         Math.round(Math.abs(wash) + grain)], i);
     }
   }
   brush.putImageData(pixel, 0, 0);
-  brush.strokeStyle = '#f4fcf660';
+  brush.strokeStyle = '#f4fcf67a';
   brush.lineWidth = 1.3;
   brush.lineCap = 'round';
   for (const [x, y] of [[13, 55], [102, 25], [199, 75], [74, 111], [230, 156], [21, 190], [139, 212]]) {
@@ -71,6 +73,35 @@ function inkWash(map) {
       filter: ['==', ['get', 'class'], 'ocean'],
       paint: {'fill-pattern': 'med-watercolor', 'fill-opacity': 0.75}
     }, before);
+  }
+}
+
+function addPaperGrain(map) {
+  const size = 256;
+  const data = new Uint8Array(size * size * 4);
+  const angle = Math.PI * 2 / size;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const fiber = (x * 73 ^ y * 127 ^ x * y * 11) & 7;
+      const wash = Math.sin(angle * (x + y) + Math.sin(angle * (x - 2 * y))) +
+        0.55 * Math.sin(angle * (3 * x - 4 * y));
+      data.set(wash > 0 ? [255, 248, 222, Math.round(wash * 28 + fiber)] :
+        [158, 91, 46, Math.round(-wash * 19 + fiber)], (y * size + x) * 4);
+    }
+  }
+  map.addImage('med-paper-grain', {width: size, height: size, data});
+  for (const id of ['building', 'park', 'landcover_wood', 'landcover_sand']) {
+    const layers = map.getStyle().layers;
+    const index = layers.findIndex(layer => layer.id === id);
+    if (index < 0) continue;
+    const original = layers[index];
+    map.addLayer({
+      id: 'med-grain-' + id, type: 'fill', source: original.source,
+      'source-layer': original['source-layer'],
+      ...(original.filter ? {filter: original.filter} : {}),
+      minzoom: Math.max(12, original.minzoom || 0),
+      paint: {'fill-pattern': 'med-paper-grain', 'fill-opacity': 0.75}
+    }, layers[index + 1]?.id);
   }
 }
 
@@ -127,9 +158,16 @@ export function mediterraneanStyle(style) {
 
 export function addCityScenery(map, scenery) {
   inkWash(map);
+  addPaperGrain(map);
   map.addSource('city-scenes', {type: 'geojson', data: scenery});
   const layers = map.getStyle().layers;
   const roadsStart = layers.find(layer => layer.id === 'road_area_pattern')?.id;
+  map.addSource('santa-creu-roofs', {type: 'geojson', data: oldTownRoofs});
+  map.addLayer({
+    id: 'med-old-town-roofs', source: 'santa-creu-roofs', type: 'fill', minzoom: 13.4,
+    paint: {'fill-color': ['match', ['get', 'tone'], 0, '#bf743f', 1, '#d69155', 2, '#d8a067', '#c38057'],
+      'fill-opacity': ['get', 'strength']}
+  }, map.getLayer('med-grain-building') ? 'med-grain-building' : undefined);
   const labelsStart = layers.find(layer => layer.type === 'symbol' && layer.layout?.['text-field'])?.id;
   map.addLayer({
     id: 'med-city-areas', source: 'city-scenes', type: 'fill', minzoom: 12,
