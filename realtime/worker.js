@@ -77,7 +77,7 @@ async function read(id) {
   const startedAt = Date.now();
   try {
     const response = await fetch(upstream + id, {
-      signal: AbortSignal.timeout(6000), redirect: 'error', headers: {Accept: 'application/json'}
+      signal: AbortSignal.timeout(6000), redirect: 'manual', headers: {Accept: 'application/json'}
     });
     upstreamStatus = response.status;
     phase = 'http';
