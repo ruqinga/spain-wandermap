@@ -1,3 +1,5 @@
+import {createTrip} from './trip.js';
+import {movementHeading} from './walking.js';
 import {copy, basemapLanguage} from './languages.js';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
@@ -142,7 +144,7 @@ function showPlace(place) {
   const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
   link.href = 'https://www.google.com/maps/dir/?' + params;
   const info = document.createElement('div');
-  info.append(title, type, link);
+  info.append(title, type, trip.controls(place), link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
 }
@@ -237,12 +239,26 @@ $('detailToggle').onclick = () => {
   render();
 };
 
+let lastFix = null;
+const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
+  getMap: () => map, getPosition: () => lastFix?.position});
+trip.onChange(() => { if (selected) showPlace(selected); render(); });
+const mapChrome = document.querySelector('.shell');
+const detailLayout = new ResizeObserver(() => {
+  const detail = $('detail');
+  mapChrome.style.setProperty('--detail-top-offset', detail.offsetHeight + parseFloat(getComputedStyle(detail).bottom) + 'px');
+  mapChrome.style.setProperty('--map-actions-height', $('actions').offsetHeight + 'px');
+  render();
+});
+detailLayout.observe($('detail'));
+detailLayout.observe($('actions'));
+
 function updateLanguage() {
   document.documentElement.lang = language;
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
   for (const button of $('themes').children) button.querySelector('strong').textContent = categoryName(button.dataset.theme);
   for (const [id, key] of Object.entries({map: 'map', locate: 'locate', stop: 'stop', detailToggle: 'detail',
-    search: 'search', home: 'home', explore: 'explore', density: 'density'})) {
+    search: 'search', home: 'home', explore: 'explore', density: 'density', tripButton: 'trips'})) {
     $(id).setAttribute('aria-label', t(key));
   }
   $('languages').setAttribute('aria-label', language === 'es' ? 'Idioma' : '语言');
@@ -261,6 +277,7 @@ function updateLanguage() {
   }
   activate($('languages').querySelector('[data-language="' + language + '"]'));
   if (ready) basemapLanguage(map, language);
+  trip.refresh();
   if (selected) showPlace(selected);
   if (!$('results').hidden) updateSearch();
   else render();
@@ -281,6 +298,8 @@ function stopLocation(message) {
   watch = null;
   gps?.remove();
   gps = null;
+  lastFix = null;
+  if (selected) showPlace(selected);
   $('stop').hidden = true;
   locationStatus = message;
   announce();
@@ -289,11 +308,15 @@ $('locate').onclick = () => {
   if (!navigator.geolocation) return stopLocation('unsupported');
   if (!ready || watch !== null) return;
   let first = true;
+  let bearingFix = null;
   $('stop').hidden = false;
   locationStatus = 'locating';
   announce();
   watch = navigator.geolocation.watchPosition(({coords}) => {
     const position = [coords.longitude, coords.latitude];
+    const heading = movementHeading(bearingFix, coords);
+    lastFix = {position, accuracy: coords.accuracy};
+    if (!bearingFix || heading !== null || coords.accuracy < bearingFix.accuracy / 2) bearingFix = lastFix;
     if (!gps) {
       const element = document.createElement('div');
       element.className = 'gps';
@@ -302,9 +325,12 @@ $('locate').onclick = () => {
     }
     gps.setLngLat(position);
     const arrow = gps.getElement().firstChild;
-    arrow.hidden = !Number.isFinite(coords.heading);
-    if (!arrow.hidden) arrow.style.transform = 'rotate(' + coords.heading + 'deg)';
-    if (first) map.easeTo({center: position, zoom: 16});
+    arrow.hidden = heading === null;
+    if (heading !== null) gps.setRotation(heading);
+    if (first) {
+      map.easeTo({center: position, zoom: 16});
+      if (selected) showPlace(selected);
+    }
     first = false;
     accuracy = Math.round(coords.accuracy);
     locationStatus = 'accuracy';
@@ -339,6 +365,7 @@ async function start() {
   map.on('load', () => {
     addCityScenery(map, scenery);
     emphasizeTheme(map, theme);
+    trip.install(map);
     ready = true;
     $('locate').disabled = false;
     refreshDensity();

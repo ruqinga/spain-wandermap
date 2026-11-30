@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Added on-map walking routes from the current location and between ordered itinerary stops.
+- Added persistent favorites and a customizable multi-stop itinerary with a sample coastal walk.
+- Added movement heading estimation from GPS displacement when device heading is unavailable.
+
 ## 0.4.1
 
 - Added paper grain to building, park, woodland and sand polygons, and varied roof tones on mapped Santa Creu buildings.

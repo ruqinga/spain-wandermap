@@ -105,13 +105,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .landmark small{font-size:9px}
 }
 @media(max-width:650px){
- .shell:has(.placecard):not(:has(.collapsed)) .mapactions{bottom:174px}
- .shell:has(.placecard):not(:has(.collapsed)) .maplibregl-ctrl-top-right{bottom:222px}
+ .mapactions{bottom:calc(var(--detail-top-offset, 106px) + 13px)}
+ .maplibregl-ctrl-top-right{bottom:calc(var(--detail-top-offset, 106px) + var(--map-actions-height, 43px) + 19px)}
 }
 @media(max-width:650px){
  .landmark.side-label span{max-width:92px}
- .maplibregl-ctrl-scale{position:fixed;right:13px;bottom:95px;margin:0}
- .shell:has(.placecard):not(:has(.collapsed)) .maplibregl-ctrl-scale{bottom:145px}
+ .maplibregl-ctrl-scale{position:fixed;right:13px;bottom:calc(var(--detail-top-offset, 106px) + 5px);margin:0}
  #detail{bottom:27px}
 }
 .languages{display:flex;flex:none;gap:3px;margin-left:auto;padding:3px;border:1px solid #e4dacb;border-radius:12px;background:#f7f2e9}
@@ -127,3 +126,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .landmark.small-art svg{width:calc(var(--art-size)*.66)}
 .landmark[data-art=beach] svg,.landmark[data-art=fountain] svg{filter:saturate(1.3) contrast(1.08)}
 .landmark[data-art=mushroom] svg{filter:saturate(1.18)}
+
+#tripDialog{width:min(520px,calc(100% - 28px));max-height:85dvh;overflow:auto;border:1px solid #e6dbcb;border-radius:18px;background:var(--paper);color:var(--ink);padding:16px;box-shadow:var(--shadow)}
+#tripDialog::backdrop{background:#20353d70}
+.trip-heading,.trip-row,.trip-form,.trip-actions,.place-actions,#walkSummary{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trip-heading{justify-content:space-between}
+.trip-heading h2,.trip-note{margin:0}
+#tripDialog button,.place-actions button,#clearWalk{border:1px solid #ded8ce;border-radius:8px;background:#fffaf0;padding:5px 8px;font-size:12px}
+#tripDialog button:disabled,.place-actions button:disabled{opacity:.55;cursor:default}
+#tripDialog #previewTrip{background:#086ad0;color:white}
+.trip-form{margin:12px 0}
+.trip-form select{min-width:0;max-width:100%;height:34px}
+.trip-note{font-size:12px;color:#655849;margin-top:10px}
+.trip-row{margin:4px 0}
+#tripStops{padding-left:25px}
+#tripStops li{margin:4px 0}
+#tripStops li button{margin-left:4px}
+#walkSummary{margin-top:5px}
+#walkSummary p{color:#772753;font-weight:650}
+@media(max-width:650px){
+ .toplinks{gap:1px}
+ .toplinks button{width:30px}
+ .toplinks #tripButton::before{content:'☷'}
+ #detail.collapsed .place-actions{display:none}
+}
