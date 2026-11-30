@@ -1,20 +1,11 @@
-// These stop associations were checked against the municipal stop title and operator code.
-const cityStopIds = {
-  '3102': '2018', '6100': '1892', '2503': '1638', '2507': '1652',
-  '4025': '1906', '2508': '2347', '2574': '2346', '4903': '1490',
-  'gva:5025230110': '1906'
-};
-
-export function watchLiveArrivals({id, code, line, container, page, text}) {
+export function watchLiveArrivals({stop, container, page, text}) {
   const base = document.querySelector('meta[name="bus-live-api"]').content.trim();
-  const stop = cityStopIds[id] || cityStopIds[code];
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
   container.append(output);
   let timer;
   let busy = false;
   const controller = new AbortController();
-  const normalize = value => value.toUpperCase().replace(/^0+(?=\d)/, '');
   const render = async () => {
     if (busy || page.hidden || document.hidden || controller.signal.aborted) return;
     busy = true;
@@ -27,15 +18,18 @@ export function watchLiveArrivals({id, code, line, container, page, text}) {
       if (!Array.isArray(value.arrivals) || !Number.isFinite(Date.parse(value.checkedAt))) throw new Error('Invalid arrivals');
       if (controller.signal.aborted) return;
       const arrivals = value.arrivals.filter(item => typeof item.line === 'string' &&
-        typeof item.destination === 'string' && Number.isFinite(item.seconds) && item.seconds >= 0 &&
-        (!line || normalize(line) === normalize(item.line)));
+        typeof item.destination === 'string' && Number.isFinite(item.seconds) && item.seconds >= 0);
       if (!arrivals.length) { output.textContent = text('busLiveEmpty'); container.replaceChildren(output); return; }
       const list = document.createElement('ul');
       list.className = 'bus-next';
       const age = Math.max(0, (Date.now() - Date.parse(value.checkedAt)) / 1000);
       if (age > 90) throw new Error('Expired arrivals');
-      for (const item of arrivals.slice(0, 5)) {
+      const displayed = new Set();
+      for (const item of arrivals.sort((a, b) => a.seconds - b.seconds)) {
         if (item.seconds + 30 < age) continue;
+        const key = JSON.stringify([item.line, item.destination]);
+        if (displayed.has(key)) continue;
+        displayed.add(key);
         const row = document.createElement('li');
         const label = document.createElement('span');
         label.textContent = item.line + ' · ' + item.destination;

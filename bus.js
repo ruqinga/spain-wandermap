@@ -115,12 +115,13 @@ export function setupBus({text, getMap, showBus, showMap}) {
     livePanel.className = 'bus-live-panel';
     livePanel.append(liveTitle, live);
     list.append(header, schedule, livePanel);
-    const updateLive = () => {
-      stopLive?.();
-      live.replaceChildren();
-      stopLive = watchLiveArrivals({id, code, container: live, page, text});
-    };
-    updateLive();
+    const municipalId = id.startsWith('municipal:') ? code :
+      matchingStops(id).map(stop => data.liveStops[stop]).find(Boolean);
+    stopLive = watchLiveArrivals({stop: municipalId, container: live, page, text});
+    if (id.startsWith('municipal:')) {
+      output.textContent = text('busScheduleUnavailable');
+      return;
+    }
     const metro = id.startsWith('gva:');
     if (metro) {
       const link = document.createElement('a');
@@ -233,7 +234,7 @@ export function setupBus({text, getMap, showBus, showMap}) {
       list.append(row);
     }
     if (term || browse === 'stops') {
-      const stops = Object.entries(data.stops).filter(([, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term));
+      const stops = Object.entries(data.stops).filter(([id, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term) || data.liveStops[id] === term);
       for (const [id, stop] of (term ? stops.slice(0, 30) : stops.sort((a,b) => collator.compare(a[1][1], b[1][1])))) {
         const row = button(text('busStop') + ' #' + stop[0] + ' · ' + stop[1], () => showStop(id, false), 'bus-row');
         list.append(row);
@@ -245,13 +246,17 @@ export function setupBus({text, getMap, showBus, showMap}) {
   document.querySelector('#busButton').onclick = () => {
     showBus();
     if (!data && !pending) {
-      pending = Promise.all(['bus', 'metro'].map(async feed => {
+      pending = Promise.all(['bus', 'metro', 'live-stops'].map(async feed => {
         const response = await fetch(new URL('./cities/alicante-' + feed + '.json', import.meta.url));
         if (!response.ok) throw new Error('Bus data HTTP ' + response.status);
         return response.json();
-      })).then(([urban, metro]) => {
+      })).then(([urban, metro, live]) => {
         data = {lines: [...urban.lines, ...metro.lines].sort((a, b) => a[0].localeCompare(b[0], 'es', {numeric: true})),
-          stops: {...urban.stops, ...metro.stops}};
+          stops: {...urban.stops, ...metro.stops}, liveStops: live.urban};
+        const linked = new Set(Object.values(live.urban));
+        for (const [id, stop] of Object.entries(live.stops)) {
+          if (!linked.has(id)) data.stops['municipal:' + id] = [id, ...stop];
+        }
       }).catch(() => {}).finally(() => { pending = null; render(); });
     }
     render();
