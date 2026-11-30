@@ -1,0 +1,36 @@
+export const copy = {
+  brand: ['漫游', 'Paseos'], home: ['▧ 地图', '▧ Mapa'], explore: ['◇ 探索', '◇ Explorar'],
+  map: ['阿利坎特地图', 'Mapa de Alicante'],
+  categories: ['探索主题', 'Categorías'], density: ['地图信息密度', 'Densidad del mapa'],
+  simple: ['简洁', 'Baja'], balanced: ['均衡', 'Media'], rich: ['丰富', 'Alta'],
+  search: ['搜索地标', 'Buscar lugares'], empty: ['没有匹配的地标', 'No se encontraron lugares'],
+  locate: ['实时定位', 'Mi ubicación'], stop: ['停止定位', 'Detener ubicación'],
+  detail: ['展开或收起地标信息', 'Mostrar u ocultar información'],
+  welcome: ['探索地中海', 'Explora el Mediterráneo'],
+  intro: ['点击地图地标，开始城市漫游。', 'Toca un lugar del mapa para empezar a explorar.'],
+  route: ['Google Maps 步行路线 ↗', 'Ruta a pie en Google Maps ↗'],
+  loading: ['正在加载地图…', 'Cargando el mapa…'],
+  locating: ['正在定位…', 'Buscando tu ubicación…'],
+  accuracy: ['GPS 精度约 {m} 米', 'Precisión GPS de unos {m} m'],
+  denied: ['定位权限被拒绝', 'Permiso de ubicación denegado'],
+  unavailable: ['无法读取当前位置', 'No se pudo obtener tu ubicación'],
+  timeout: ['定位超时', 'Se agotó el tiempo para obtener la ubicación'],
+  stopped: ['已停止定位', 'Ubicación desactivada'],
+  unsupported: ['浏览器不支持定位', 'El navegador no admite la geolocalización'],
+  component: ['地图组件加载失败，请重新打开页面。', 'No se pudo cargar el mapa. Vuelve a abrir la página.'],
+  webgl: ['此浏览器无法启动 WebGL 地图。', 'Este navegador no puede iniciar el mapa WebGL.'],
+  partial: ['部分地图资源无法加载，请检查网络。', 'Algunos recursos del mapa no se cargaron. Comprueba la conexión.'],
+  offline: ['地图底图加载失败，请检查网络后重试。', 'No se pudo cargar el mapa. Comprueba la conexión y vuelve a intentarlo.'],
+  zoomIn: ['放大', 'Acercar'], zoomOut: ['缩小', 'Alejar'], compass: ['重置方位', 'Restablecer orientación'],
+  attribution: ['地图署名', 'Créditos del mapa']
+};
+
+export function basemapLanguage(map, language) {
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== 'symbol' || !layer.layout?.['text-field'] ||
+        (layer['source-layer'] === 'transportation_name' && !layer.id.startsWith('highway-name-')) ||
+        !['place', 'park', 'poi', 'water_name', 'waterway', 'transportation_name', 'aerodrome_label'].includes(layer['source-layer'])) continue;
+    const fields = language === 'zh' ? ['name:zh-Hans', 'name:zh', 'name:es', 'name'] : ['name:es', 'name'];
+    map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ...fields.map(field => ['get', field]), '']);
+  }
+}

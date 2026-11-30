@@ -1,21 +1,40 @@
-# Spain WanderMap · 西班牙漫游地图
+# Spain WanderMap
 
-V0.1 — Alicante. 地中海手绘风格城市地图。
+A walking map with a Chinese or Spanish display of Alicante with a Mediterranean illustration layer. MapLibre GL JS renders real OpenStreetMap geography via OpenFreeMap Liberty. The app runs as a static GitHub Pages site without an API key.
 
-## 运行
-无需 Google API Key。使用 `python -m http.server 8000`，打开 http://localhost:8000 。需要互联网访问 MapLibre CDN 和 OpenFreeMap。GPS 需要 HTTPS 或 localhost 以及浏览器授权。
+[Open the stable map](https://ruqinga.github.io/spain-wandermap/)
 
-## 部署
-GitHub Settings → Pages → Deploy from a branch → main → / (root) → Save。预期地址 https://ruqinga.github.io/spain-wandermap/ 。
+- Switch between 中文 and ES in the top bar. The map remembers your choice. OpenStreetMap labels use local names where a translation is missing.
+- Explore six themes, change map detail, or search for a landmark in either language.
+- Select a landmark to open its card or a Google Maps walking destination.
+- Enable or stop live location from the map. Location requires browser permission and a secure context.
 
-## 功能
-真实矢量底图、自定义配色、12 个近似坐标地标、原创简化 SVG 图标、主题筛选、地标搜索、三档密度、GPS watchPosition、Google Maps 步行路线外链。
+## Run locally
 
-## 架构
-`cities/alicante.js` 城市数据；`theme.js` 样式；`app.js` 交互；`style.css` 界面；`docs/design.md` 设计规范。参考 https://github.com/markmclaren/map-styles 的样式管理理念。底图 MapLibre GL JS + OpenFreeMap / OpenStreetMap，保留地图归属标记。
+```sh
+python -m http.server 8765
+```
 
-## 局限
-未进行浏览器端与实地验收；地标坐标需核验，图标为简化版而非最终水彩资产。网页内路线规划尚未实现，当前仅跳转 Google Maps。无可用 GPS heading 时不显示方向箭头。公共地图服务可用性依赖网络与供应商。
+Open http://localhost:8765/. The map needs WebGL and network access to OpenFreeMap and unpkg.
 
-## 下一步
-独立地标插画、准确坐标、步行路线引擎、城市切换、多语言。
+## Run browser checks
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Keep the server running while testing. Set `MAP_URL` to test another deployment or `CHROMIUM_BIN` to use an existing browser. Screenshots default to `test-results/`. The test uses simulated coordinates and checks both permission outcomes. The Google Maps popup is intercepted to verify the destination without relying on the third-party application.
+
+`theme.js` defines Mediterranean colors, scene layers and label density. `cities/alicante.js` holds OSM-backed features and camera presets. `assets/illustrations.js` holds original illustrations.
+
+- [Pre-release visual review](docs/visual-review.md)
+- [Data and artwork sources](docs/sources.md)
+- [Changelog](CHANGELOG.md)
+
+To capture a historical revision with the same default test camera, serve its checkout as a separate website and run the candidate's test script against it.
+
+```sh
+MAP_URL=http://localhost:8765/ CAPTURE_ONLY=v03 npm test
+```
