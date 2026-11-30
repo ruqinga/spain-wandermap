@@ -1,9 +1,9 @@
-import {setupBus} from './bus.js?v=daily';
+import {setupBus} from './bus.js?v=map-options';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=daily';
+import {createTrip} from './trip.js?v=map-options';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=daily';
+import {copy, basemapLanguage} from './languages.js?v=map-options';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -24,8 +24,7 @@ let selected = null;
 let markers = [];
 let watch = null;
 let gps = null;
-let language = 'zh';
-try { if (localStorage.getItem('wandermap-language') === 'es') language = 'es'; } catch {}
+const language = 'zh';
 const t = key => copy[key]?.[language === 'es' ? 1 : 0] || '';
 const customKey = 'wandermap-custom-places';
 const customPlaces = [];
@@ -88,8 +87,8 @@ function render() {
   const focused = document.activeElement?.closest('.landmark')?.getAttribute('aria-label');
   markers.forEach(marker => marker.remove());
   markers = [];
-  const occupied = [$('filters'), $('detail'), $('actions'), ...document.querySelectorAll('.maplibregl-ctrl-group')]
-    .map(el => el.getBoundingClientRect());
+  const occupied = [$('filters'), ...($('mapOptions').open ? [document.querySelector('.map-options-panel')] : []), $('detail'), $('actions'), ...document.querySelectorAll('.maplibregl-ctrl-group')]
+    .filter(el => getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());
   const viewport = $('map').getBoundingClientRect();
   const visible = matches();
   if (selected && !visible.includes(selected)) visible.push(selected);
@@ -285,6 +284,16 @@ for (const [key, [, , symbol]] of Object.entries(categories)) {
   $('themes').append(button);
 }
 setCategory('all');
+$('mapOptions').addEventListener('toggle', render);
+document.addEventListener('pointerdown', event => {
+  if (!$('mapOptions').contains(event.target)) $('mapOptions').open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && $('mapOptions').open) {
+    $('mapOptions').open = false;
+    $('mapOptions').querySelector('summary').focus();
+  }
+});
 
 function refreshDensity() {
   if (!ready) return;
@@ -355,6 +364,7 @@ function showMap() {
 }
 function showBus() {
   $('busPage').hidden = false;
+  $('mapOptions').open = false;
   for (const id of ['map', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = true;
   activateTab('busButton');
 }
@@ -383,7 +393,6 @@ function updateLanguage() {
     search: 'search', home: 'home', explore: 'explore', density: 'density', tripButton: 'trips'})) {
     $(id).setAttribute('aria-label', t(key));
   }
-  $('languages').setAttribute('aria-label', language === 'es' ? 'Idioma' : '语言');
   $('search').placeholder = t('search');
   $('locate').title = t('locate');
   for (const [selector, key] of Object.entries({
@@ -396,7 +405,6 @@ function updateLanguage() {
       control.setAttribute('aria-label', t(key));
     }
   }
-  activate($('languages').querySelector('[data-language="' + language + '"]'));
   if (ready) basemapLanguage(map, language);
   trip.refresh();
   bus.refresh();
@@ -406,13 +414,6 @@ function updateLanguage() {
   announce();
 }
 
-for (const button of $('languages').children) {
-  button.onclick = () => {
-    language = button.dataset.language;
-    try { localStorage.setItem('wandermap-language', language); } catch {}
-    updateLanguage();
-  };
-}
 updateLanguage();
 
 function stopLocation(message) {

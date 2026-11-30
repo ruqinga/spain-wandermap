@@ -32,7 +32,7 @@ export function watchLiveArrivals({stop, container, page, text, compact = false,
       if (controller.signal.aborted) return;
       const arrivals = value.arrivals.filter(item => typeof item.line === 'string' &&
         typeof item.destination === 'string' && Number.isFinite(item.seconds) && item.seconds >= 0);
-      if (!arrivals.length) return await otherwise('busLiveEmpty');
+      if (!arrivals.length) return await otherwise('busNoPredictions');
       const list = document.createElement('ul');
       list.className = 'bus-next';
       const age = Math.max(0, (Date.now() - Date.parse(value.checkedAt)) / 1000);
@@ -58,7 +58,7 @@ export function watchLiveArrivals({stop, container, page, text, compact = false,
         row.append(label, eta);
         list.append(row);
       }
-      if (!list.children.length) return await otherwise('busLiveEmpty');
+      if (!list.children.length) return await otherwise('busNoPredictions');
       const stamp = document.createElement('small');
       stamp.textContent = text('busLiveUpdated') + ' ' + new Intl.DateTimeFormat(document.documentElement.lang,
         {timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit'}).format(new Date(value.checkedAt));

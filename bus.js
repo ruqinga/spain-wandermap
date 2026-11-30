@@ -1,6 +1,6 @@
 import {metres} from './walking.js';
 import {directionLabel, matchingStops} from './bus-directions.js';
-import {watchLiveArrivals} from './live-bus.js?v=daily';
+import {watchLiveArrivals} from './live-bus.js?v=map-options';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
@@ -161,7 +161,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
   }
 
   function showStop(id, keepLine) {
-    if (!data.stops[id]) return;
+    if (!data.stops[id] || !liveId(id)) return;
     if (!keepLine) selected = null;
     selectedStop = id;
     showBus();
@@ -320,7 +320,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
         if (locationError) list.append(document.createTextNode(text(locationError)));
         if (nearbyPosition) {
           const seen = new Set();
-          const nearest = Object.entries(data.stops).map(([id, stop]) =>
+          const nearest = data.sortedStops.map(([id, stop]) =>
             [id, metres(nearbyPosition, stop.slice(2, 4))]
           ).sort((a, b) => a[1] - b[1]).filter(([id]) => {
             const platform = liveId(id) || matchingStops(id).sort()[0];
@@ -333,7 +333,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
       } else {
         for (const key of saved) {
           const id = key.slice(5);
-          if (key.startsWith('stop:') && data.stops[id]) disposers.push(compactStop(id));
+          if (key.startsWith('stop:') && data.stops[id] && liveId(id)) disposers.push(compactStop(id));
           if (key.startsWith('line:')) {
             const line = data.lines.find(item => lineKey(item) === id);
             if (line) list.append(button(line[0] + ' · ' + displayName(line[1]), () => openLine(line), 'bus-row'));
@@ -382,7 +382,11 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
         for (const [id, stop] of Object.entries(live.stops)) {
           if (!linked.has(id)) data.stops['municipal:' + id] = [id, ...stop];
         }
-        data.sortedStops = Object.entries(data.stops).sort((a, b) => collator.compare(a[1][1], b[1][1]));
+        data.lines = data.lines.map(([number, title, directions]) =>
+          [number, title, directions.map(([head, ids, shape]) =>
+            [head, ids.filter(id => liveId(id)), shape]).filter(([, ids]) => ids.length)]
+        ).filter(([, , directions]) => directions.length);
+        data.sortedStops = Object.entries(data.stops).filter(([id]) => liveId(id)).sort((a, b) => collator.compare(a[1][1], b[1][1]));
       }).catch(() => {}).finally(() => { pending = null; render(); });
     }
     render();

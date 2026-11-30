@@ -293,3 +293,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  #mapNotices{bottom:calc(var(--detail-top-offset, 115px) + 12px);right:10px}
  .maplibregl-ctrl-bottom-right{bottom:calc(var(--detail-top-offset, 115px) + 5px - var(--bottom-nav))}
 }
+
+#mapOptions{position:relative;margin-left:auto;flex:none}
+#mapOptions>summary,#locate{display:grid;place-items:center;padding:0}
+#locate>.ui-icon{display:block}
+#mapOptions>summary{list-style:none;width:40px;height:40px;cursor:pointer;border:1px solid #e4dacb;border-radius:12px;background:var(--paper)}
+#mapOptions>summary::-webkit-details-marker{display:none}
+#mapOptions circle{fill:var(--paper)}
+.map-options-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(230px,calc(100vw - 24px));padding:12px;background:var(--paper);border:1px solid #e4dacb;border-radius:14px;box-shadow:var(--shadow)}
+#mapOptions #themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+#mapOptions #themes button{justify-content:flex-start;padding:6px}
+.shell:has(#busPage:not([hidden])) #mapOptions{visibility:hidden}
+@media(max-width:650px){#filters:not(.search-open):has(#results[hidden]){visibility:hidden}}

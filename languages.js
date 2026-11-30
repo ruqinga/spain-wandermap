@@ -1,4 +1,5 @@
 export const copy = {
+  busNoPredictions: ['实时平台当前未发布到站预估。', 'La plataforma no ofrece previsiones ahora.'],
   busSourceLabel: ['数据来源', 'Fuentes de datos'],
   busTab: ['公交', 'Autobús'],
   busNearby: ['附近站点', 'Cerca de mí'],
