@@ -1,7 +1,6 @@
 const origin = 'https://ruqinga.github.io';
 const upstream = 'https://movilidad.alicante.es/ajax/asm-map/popup/bus-stop/';
 const ttl = 25;
-const pending = new Map();
 // Municipal bus-stop IDs from Alicante se mueve /asmpois, 2026-11-30.
 const stopCatalog = new Set(`
 1490 1491 1492 1493 1494 1495 1496 1497 1498 1499 1500 1501 1502 1503 1504 1505 1506 1507 1508
@@ -73,12 +72,27 @@ function json(value, status = 200, maxAge = 0) {
 }
 
 async function read(id) {
-  const response = await fetch(upstream + id, {
-    signal: AbortSignal.timeout(6000), redirect: 'error', headers: {Accept: 'application/json'}
-  });
-  if (!response.ok) throw new Error('Upstream HTTP ' + response.status);
-  const payload = await response.json();
-  return {checkedAt: new Date().toISOString(), arrivals: parseArrivals(payload.content)};
+  let phase = 'fetch';
+  let upstreamStatus;
+  const startedAt = Date.now();
+  try {
+    const response = await fetch(upstream + id, {
+      signal: AbortSignal.timeout(6000), redirect: 'error', headers: {Accept: 'application/json'}
+    });
+    upstreamStatus = response.status;
+    phase = 'http';
+    if (!response.ok) throw new Error('Upstream HTTP ' + response.status);
+    phase = 'json';
+    const payload = await response.json();
+    phase = 'parse';
+    return {checkedAt: new Date().toISOString(), arrivals: parseArrivals(payload.content)};
+  } catch (error) {
+    console.error('bus_upstream_failed', {
+      stopId: id, phase, upstreamStatus, elapsedMs: Date.now() - startedAt,
+      errorName: error.name, errorMessage: error.message
+    });
+    throw error;
+  }
 }
 
 export default {
@@ -92,9 +106,8 @@ export default {
     const cached = await cache?.match(key);
     if (cached) return cached;
 
-    if (!pending.has(id)) pending.set(id, read(id).finally(() => pending.delete(id)));
     try {
-      const result = await pending.get(id);
+      const result = await read(id);
       const response = json(result, 200, ttl);
       if (cache && context) context.waitUntil(cache.put(key, response.clone()));
       return response;
