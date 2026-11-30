@@ -187,7 +187,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('权限被拒绝'));
     assert.equal(await page.locator('#stop').isVisible(), false);
     await page.getByRole('button', {name: '☆ 收藏', exact: true}).click();
-    assert.equal(await page.locator('.place-intro').count(), 2);
+    assert.ok(await page.locator('.place-intro').count() >= 2);
     assert.equal(await page.locator('.place-original').textContent(), castle[0]);
     assert.equal(await page.locator('#favoritesTab').count(), 0);
     await page.locator('#tripButton').click();

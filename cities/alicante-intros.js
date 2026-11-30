@@ -42,3 +42,14 @@ const highlights = {
 for (const [art, details] of Object.entries(highlights)) {
   introductions[art] = introductions[art].map((intro, index) => [intro, details[index]]);
 }
+
+const travelNotes = {
+  castle: ['想省力，可从波斯蒂格特海滩对面的 Juan Bautista Lafora 大道乘电梯。官方普通票价为 2.70 欧元，出发前可查末班电梯。喜欢散步的话，从圣十字区上山，沿途经过花盆点缀的白墙小巷。', 'El ascensor sale de la avenida Juan Bautista Lafora, frente al Postiguet. La tarifa general publicada es de 2,70 €. Consulta la hora de la última subida. A pie, puedes subir por las callejuelas con macetas de Santa Cruz.'],
+  promenade: ['棕榈树之间的波浪由红、白和深色马赛克拼成。可沿码头慢走到海门广场，再去波斯蒂格特海滩看城堡和海。', 'El mosaico dibuja ondas rojas, blancas y oscuras entre las palmeras. Sigue hacia la Puerta del Mar para continuar al Postiguet.'],
+  market: ['这座带有现代主义风格的市场适合上午逛。市旅游局公布的常规营业时间为周一至周五 07:00–14:30，周六 07:00–15:00。周日和节假日出发前请核对。', 'El mercado de aire modernista se disfruta por la mañana. Turismo publica de lunes a viernes de 07:00 a 14:30 y sábados de 07:00 a 15:00. Comprueba los horarios festivos.'],
+  mushroom: ['地图上用正式街名 Calle San Francisco，游记里也常叫 Calle de las Setas 或 Calle de los Hongos。雕塑集中在一小段，很适合路过时拍照。', 'La calle San Francisco también se conoce como calle de las Setas o de los Hongos. Las esculturas se concentran en un tramo corto.'],
+  marq: ['展览把考古遗物与场景展示放在一起，适合想了解这一区域如何从早期聚落发展成城市的游客。可以和城堡安排在同一天，一个看室内展陈，一个看城市地形。', 'Las piezas arqueológicas se presentan con recreaciones de contexto. Se puede combinar con el castillo para relacionar lo visto en las salas con el paisaje urbano.']
+};
+for (const [art, notes] of Object.entries(travelNotes)) {
+  notes.forEach((note, index) => introductions[art][index].push(note));
+}

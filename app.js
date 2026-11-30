@@ -1,8 +1,9 @@
 import {setupBus} from './bus.js?v=2453b96';
-import {introductions} from './cities/alicante-intros.js?v=poi-detail';
+import {introductions} from './cities/alicante-intros.js?v=photos';
+import {photos} from './cities/alicante-photos.js';
 import {createTrip} from './trip.js?v=poi-detail';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=2453b96';
+import {copy, basemapLanguage} from './languages.js?v=photos';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -160,7 +161,37 @@ function showPlace(place) {
     intro.textContent = paragraph;
     info.append(intro);
   }
-  info.append(trip.controls(place), link);
+  const gallery = document.createElement('details');
+  gallery.className = 'place-gallery';
+  const summary = document.createElement('summary');
+  summary.textContent = language === 'es' ? 'Fotos del lugar' : '景点实拍';
+  gallery.append(summary);
+  gallery.addEventListener('toggle', () => {
+    if (!gallery.open || gallery.children.length > 1) return;
+    const grid = document.createElement('div');
+    for (const [caption, src, source, author, license, licenseUrl] of photos[art]) {
+      const figure = document.createElement('figure');
+      const photo = document.createElement('img');
+      photo.src = src;
+      photo.alt = caption;
+      const credit = document.createElement('figcaption');
+      const fileLink = document.createElement('a');
+      fileLink.href = source;
+      fileLink.target = '_blank';
+      fileLink.rel = 'noopener noreferrer';
+      fileLink.textContent = author;
+      const licenseLink = document.createElement('a');
+      licenseLink.href = licenseUrl || source;
+      licenseLink.target = '_blank';
+      licenseLink.rel = 'noopener noreferrer';
+      licenseLink.textContent = license;
+      credit.append(fileLink, ' · ', licenseLink);
+      figure.append(photo, credit);
+      grid.append(figure);
+    }
+    gallery.append(grid);
+  });
+  info.append(gallery, trip.controls(place), link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
 }

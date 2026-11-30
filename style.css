@@ -239,3 +239,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .bus-trip-group li{background:#edf3fa;padding:4px 7px;border-radius:6px}
 
 #detail .place-original{color:#5c5148;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+
+#detail:has(.place-gallery[open]){max-height:48dvh;overflow:auto}
+.placecard>div:last-child{min-width:0}
+.place-gallery{margin:8px 0;font-size:12px}
+.place-gallery summary{cursor:pointer;font-weight:650}
+.place-gallery>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.place-gallery figure{margin:0;min-width:0}
+.place-gallery img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f4eadc;border-radius:6px}
+#detail .place-gallery a{background:none;padding:0;color:#164d74;border-radius:0;font-size:10px;overflow-wrap:anywhere}
+#detail.collapsed .place-gallery{display:none}
