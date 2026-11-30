@@ -11,7 +11,7 @@ function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
 }
 
-export function createTrip({places, text, name, selectPlace, getMap, getPosition, activateTab, showMap}) {
+export function createTrip({places, text, name, selectPlace, getMap, getPosition, showMap}) {
   const find = id => places.find(place => place[7] === id);
   const valid = id => Boolean(find(id));
   const favoriteKey = 'wandermap-favorites';
@@ -22,12 +22,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   const panel = document.querySelector('#tripContent');
   const summary = document.querySelector('#walkSummary');
   const select = document.querySelector('#tripPlace');
-  let favoritesOnly = false;
-  function openDialog(saved = false) {
-    favoritesOnly = saved;
-    document.querySelector('#tripHeading').dataset.copy = saved ? 'favoritesTab' : 'trips';
-    document.querySelector('#tripHeading').textContent = text(saved ? 'favoritesTab' : 'trips');
-    if (saved) activateTab('favoritesTab');
+  function openDialog() {
     refresh();
     if (!dialog.open) dialog.showModal();
   }
@@ -101,9 +96,7 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
       row.append(label, up, down, button(text('remove'), () => change(stops.filter((_, i) => i !== index))));
       stopList.append(row);
     });
-    if (favoritesOnly) panel.append(favoriteList);
-    else panel.append(stopList);
-    document.querySelector('#itineraryTools').hidden = favoritesOnly;
+    panel.append(stopList, favoriteList);
     document.querySelector('#previewTrip').disabled = stops.length < 2 || !getMap()?.getSource(sourceID);
     document.querySelector('#addTripStop').disabled = stops.length >= 12;
     refreshSummary();
@@ -181,7 +174,6 @@ export function createTrip({places, text, name, selectPlace, getMap, getPosition
   }
 
   document.querySelector('#tripButton').onclick = () => openDialog();
-  document.querySelector('#favoritesTab').onclick = () => openDialog(true);
   document.querySelector('#addTripStop').onclick = () => change([...stops, select.value]);
   document.querySelector('#presetTrip').onclick = () => {
     if (stops.length) return;

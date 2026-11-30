@@ -74,7 +74,7 @@ try {
       for (const language of ['es', 'zh']) {
         await page.locator('[data-language="' + language + '"]').click();
         const buttons = page.locator('#themes button, .bottom-nav button');
-        assert.equal(await buttons.count(), 7);
+        assert.equal(await buttons.count(), 6);
         for (const button of await buttons.all()) {
           const box = await button.boundingBox();
           assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.y + box.height <= 568.5);
@@ -187,10 +187,12 @@ try {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('权限被拒绝'));
     assert.equal(await page.locator('#stop').isVisible(), false);
     await page.getByRole('button', {name: '☆ 收藏', exact: true}).click();
-    assert.ok(await page.locator('.place-intro').textContent());
-    await page.locator('#favoritesTab').click();
+    assert.equal(await page.locator('.place-intro').count(), 2);
+    assert.equal(await page.locator('.place-original').textContent(), castle[0]);
+    assert.equal(await page.locator('#favoritesTab').count(), 0);
+    await page.locator('#tripButton').click();
     await page.locator('#tripDialog').getByRole('button', {name: castle[1], exact: true}).waitFor();
-    assert.equal(await page.locator('#itineraryTools').isVisible(), false);
+    assert.equal(await page.locator('#itineraryTools').isVisible(), true);
     await page.keyboard.press('Escape');
     await page.locator('#tripButton').click();
     await page.locator('#presetTrip').click();

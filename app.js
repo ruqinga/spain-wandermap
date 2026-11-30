@@ -1,6 +1,6 @@
 import {setupBus} from './bus.js?v=2453b96';
-import {introductions} from './cities/alicante-intros.js';
-import {createTrip} from './trip.js';
+import {introductions} from './cities/alicante-intros.js?v=poi-detail';
+import {createTrip} from './trip.js?v=poi-detail';
 import {movementHeading} from './walking.js';
 import {copy, basemapLanguage} from './languages.js?v=2453b96';
 import {city, scenery} from './cities/alicante.js';
@@ -128,7 +128,7 @@ function render() {
 }
 
 function showPlace(place) {
-  const [, , category, lon, lat, , art] = place;
+  const [spanish, , category, lon, lat, , art] = place;
   const card = $('selection');
   const picture = document.createElement('div');
   picture.className = 'art';
@@ -145,10 +145,22 @@ function showPlace(place) {
   const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
   link.href = 'https://www.google.com/maps/dir/?' + params;
   const info = document.createElement('div');
-  const intro = document.createElement('p');
-  intro.className = 'place-intro';
-  intro.textContent = introductions[art][language === 'es' ? 1 : 0];
-  info.append(title, type, intro, trip.controls(place), link);
+  info.append(title);
+  if (language !== 'es') {
+    const original = document.createElement('p');
+    original.className = 'place-original';
+    original.lang = 'es';
+    original.textContent = spanish;
+    info.append(original);
+  }
+  info.append(type);
+  for (const paragraph of introductions[art][language === 'es' ? 1 : 0]) {
+    const intro = document.createElement('p');
+    intro.className = 'place-intro';
+    intro.textContent = paragraph;
+    info.append(intro);
+  }
+  info.append(trip.controls(place), link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
 }
@@ -274,7 +286,7 @@ const bus = setupBus({text: t, getMap: () => map, showBus, showMap});
 
 let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
-  getMap: () => map, getPosition: () => lastFix?.position, activateTab: id => { showMap(); activateTab(id); }, showMap});
+  getMap: () => map, getPosition: () => lastFix?.position, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
