@@ -1,6 +1,3 @@
 name = "wandermap-alicante-arrivals"
 main = "worker.js"
 compatibility_date = "2026-11-30"
-
-[vars]
-STOP_IDS = "2018,1892,1638,1652,1906,2347,2346,1490"
