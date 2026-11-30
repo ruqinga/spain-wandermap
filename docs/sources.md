@@ -19,3 +19,7 @@ The Santa Creu roof layer uses 250 building footprints from the [OpenStreetMap m
 The extract grid uses west edges −0.499, −0.4885 and −0.478, and south edges 38.3360, 38.3437 and 38.3514. For each west and south pair, the east edge is west + 0.0107 and the north edge is south + 0.008. The graph retains walkable way segments and shared OSM nodes, excluding known prohibited access and conditional access tags as implemented in the build script. The graph and its derived route data are © OpenStreetMap contributors under ODbL 1.0.
 
 Distance is along the mapped path between snapped points. This is a route preview and does not account for temporary closures or accessibility needs.
+
+## Alicante urban bus
+
+`cities/alicante-bus.json` is a derived snapshot of Vectalia Movilidad / UTE MIA's [Autobuses urbanos de Alicante](https://nap.transportes.gob.es/ConjuntoDato/Detail/1392), updated 2026-11-28, under the [NAP data licence](https://nap.transportes.gob.es/licencia-datos). The source ZIP is mirrored by [Mobility Database](https://files.mobilitydatabase.org/mdb-2822/latest.zip). Rebuild with `python scripts/build-bus.py feed.zip > cities/alicante-bus.json`. The extract retains the most common shape and a representative ordered stop sequence per headsign, with simplified map geometry. Check [Vectalia](https://alicante.vectalia.es/) for current schedules, operational exceptions and arrivals.

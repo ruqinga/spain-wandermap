@@ -150,3 +150,44 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  .toplinks #tripButton::before{content:'☷'}
  #detail.collapsed .place-actions{display:none}
 }
+
+:root{--bottom-nav:calc(52px + env(safe-area-inset-bottom))}
+#map{bottom:var(--bottom-nav)}
+#detail{bottom:calc(var(--bottom-nav) + 15px)}
+.bottom-nav{position:absolute;z-index:5;inset:auto 0 0;height:var(--bottom-nav);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 max(10px,calc((100% - 440px)/2)) env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid #e6dbcb}
+.bottom-nav button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:0;background:transparent;font-size:13px;color:var(--ink)}
+.bottom-nav button span{font-size:20px}
+.bottom-nav button[aria-current=page]{color:#086ad0;background:#e7f1ff}
+#detail .place-intro{font-size:12px;line-height:1.42;margin:4px 0 8px}
+#clearBus{width:auto;min-height:35px;max-width:118px;border-radius:9px;padding:6px 9px;font-size:12px;white-space:normal;color:#0c539a}
+#busDialog{width:min(520px,calc(100% - 28px));max-height:82dvh;overflow:auto;border:1px solid #e6dbcb;border-radius:18px;background:var(--paper);color:var(--ink);padding:16px;box-shadow:var(--shadow)}
+#busDialog::backdrop{background:#20353d70}
+#busSearch{width:100%;padding:10px;margin:12px 0;border:1px solid #d8d3c6;border-radius:8px;background:white}
+#busDialog button,#busDialog select{color:var(--ink);border:1px solid #ded8ce;background:#fffaf0;border-radius:8px;padding:7px;font-size:13px;max-width:100%}
+#busDialog .bus-primary{background:#086ad0;color:white;margin:6px 0 6px 4px}
+#busDialog .bus-row{display:flex;align-items:center;gap:8px;min-height:40px;width:100%;text-align:left;margin:4px 0;font-size:12px}
+.bus-row strong{display:grid;place-items:center;flex:0 0 37px;min-height:26px;background:#1766bf;color:white;border-radius:7px}
+.bus-links{display:flex;gap:8px 15px;flex-wrap:wrap;margin:8px 0;font-size:12px}
+.bus-links a{color:#085ea9}
+.bus-stops{padding-left:25px}
+#busResults{margin-top:12px}
+@media(max-width:650px){
+ #themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;overflow:visible}
+ #themes button{min-width:0;min-height:34px;justify-content:center;padding:4px 1px;gap:2px;white-space:normal;overflow-wrap:anywhere}
+ #themes button i{font-size:13px}
+ #detail.collapsed .place-intro{display:none}
+ #detail{max-height:38dvh;overflow:auto}
+ .maplibregl-ctrl-top-right{bottom:max(0px,calc(var(--detail-top-offset, 106px) + var(--map-actions-height, 43px) + 19px - var(--bottom-nav)))}
+ .masthead{gap:3px;padding-inline:8px}
+ .toplinks button{width:27px}
+ .languages button{padding-inline:4px}
+}
+@media(max-width:360px){
+ .brand strong{font-size:19px}
+ .brand small{font-size:13px}
+ .brand-icon{font-size:18px}
+ .toplinks button{width:24px}
+}
+@media(max-width:650px){
+ .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{position:fixed;left:8px;right:auto;bottom:calc(var(--detail-top-offset, 106px) + 5px);margin:0}
+}

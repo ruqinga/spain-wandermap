@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+
+- Grouped landmarks under shopping, food, art and leisure, with all four controls visible on small phones.
+- Added Chinese and Spanish introductions for every illustrated landmark.
+- Added bottom Map, Bus and Favorites navigation. The Bus view searches Vectalia lines and stops, browses directions, and plots selected service on the map.
+
 ## 0.4.2
 
 - Added on-map walking routes from the current location and between ordered itinerary stops.

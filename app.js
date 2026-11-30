@@ -1,3 +1,5 @@
+import {setupBus} from './bus.js';
+import {introductions} from './cities/alicante-intros.js';
 import {createTrip} from './trip.js';
 import {movementHeading} from './walking.js';
 import {copy, basemapLanguage} from './languages.js';
@@ -7,11 +9,10 @@ import {illustration} from './assets/illustrations.js';
 
 const $ = id => document.getElementById(id);
 const categories = {
-  all: ['全部', 'Todo', '🧭'], shopping: ['购物', 'Compras', '🛍'],
-  food: ['美食', 'Gastronomía', '🍴'], art: ['艺术·文化', 'Arte y cultura', '🎭'],
-  history: ['历史地标', 'Patrimonio', '🏰'], leisure: ['休闲·海滨', 'Ocio y playa', '⛱'],
-  nature: ['公园·自然', 'Parques', '🌳']
+  shopping: ['购物', 'Compras', '🛍'], food: ['美食', 'Comida', '🍴'],
+  art: ['艺术', 'Arte', '🎭'], leisure: ['休闲', 'Ocio', '⛱']
 };
+const categoryGroup = key => ({history: 'art', nature: 'leisure'})[key] || key;
 const mobile = matchMedia('(max-width: 650px)');
 const normalize = text => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const homeView = () => mobile.matches ? city.views.mobile : city.views.desktop;
@@ -26,7 +27,7 @@ let language = 'zh';
 try { if (localStorage.getItem('wandermap-language') === 'es') language = 'es'; } catch {}
 const t = key => copy[key]?.[language === 'es' ? 1 : 0] || '';
 const placeName = place => place[language === 'es' ? 0 : 1];
-const categoryName = key => categories[key][language === 'es' ? 1 : 0];
+const categoryName = key => categories[categoryGroup(key)][language === 'es' ? 1 : 0];
 let accuracy = 0;
 let locationStatus = '';
 let mapStatus = 'loading';
@@ -46,7 +47,7 @@ function matches() {
   const query = normalize($('search').value.trim());
   return city.places.filter(place => query
     ? normalize(place.slice(0, 2).join(' ')).includes(query)
-    : theme === 'all' || place[2] === theme);
+    : theme === 'all' || categoryGroup(place[2]) === theme);
 }
 
 function intersects(a, b, margin) {
@@ -75,7 +76,7 @@ function render() {
     if (!map.getBounds().contains([lon, lat]) || point.y < 14) continue;
     const button = document.createElement('button');
     button.className = 'landmark' + (place === selected ? ' selected' : '');
-    button.dataset.theme = category;
+    button.dataset.theme = categoryGroup(category);
     button.dataset.art = art;
     button.style.setProperty('--art-size', base * (mobile.matches ? 0.8 : 1) * (art === 'castle' ? 1.38 : 1) + 'px');
     button.innerHTML = illustration(art);
@@ -144,7 +145,10 @@ function showPlace(place) {
   const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
   link.href = 'https://www.google.com/maps/dir/?' + params;
   const info = document.createElement('div');
-  info.append(title, type, trip.controls(place), link);
+  const intro = document.createElement('p');
+  intro.className = 'place-intro';
+  intro.textContent = introductions[art][language === 'es' ? 1 : 0];
+  info.append(title, type, intro, trip.controls(place), link);
   card.className = 'placecard';
   card.replaceChildren(picture, info);
 }
@@ -157,9 +161,9 @@ function choose(place) {
   $('detailToggle').setAttribute('aria-expanded', 'true');
   $('detail').classList.remove('collapsed');
   $('filters').classList.remove('search-open');
-  if (theme !== 'all' && theme !== category) {
+  if (theme !== 'all' && theme !== categoryGroup(category)) {
     theme = 'all';
-    activate($('themes').firstElementChild);
+    setCategory('all');
     emphasizeTheme(map, theme);
   }
   $('search').value = '';
@@ -185,6 +189,16 @@ function updateSearch() {
   render();
 }
 
+function setCategory(next) {
+  theme = next;
+  for (const button of $('themes').children) {
+    const active = button.dataset.theme === next;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  }
+  if (ready) emphasizeTheme(map, theme);
+}
+
 for (const [key, [, , symbol]] of Object.entries(categories)) {
   const button = document.createElement('button');
   button.dataset.theme = key;
@@ -194,15 +208,13 @@ for (const [key, [, , symbol]] of Object.entries(categories)) {
   const title = document.createElement('strong');
   button.append(icon, title);
   button.onclick = () => {
-    theme = key;
-    activate(button);
+    setCategory(theme === key ? 'all' : key);
     $('search').value = '';
-    if (ready) emphasizeTheme(map, theme);
     updateSearch();
   };
   $('themes').append(button);
 }
-activate($('themes').firstElementChild);
+setCategory('all');
 
 function refreshDensity() {
   if (!ready) return;
@@ -239,9 +251,20 @@ $('detailToggle').onclick = () => {
   render();
 };
 
+function activateTab(id) {
+  for (const button of document.querySelectorAll('.bottom-nav button')) {
+    if (button.id === id) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+}
+
+const showMap = () => activateTab('mapTab');
+$('mapTab').onclick = showMap;
+const bus = setupBus({text: t, getMap: () => map, activate: activateTab, showMap});
+
 let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
-  getMap: () => map, getPosition: () => lastFix?.position});
+  getMap: () => map, getPosition: () => lastFix?.position, activateTab, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
@@ -278,6 +301,7 @@ function updateLanguage() {
   activate($('languages').querySelector('[data-language="' + language + '"]'));
   if (ready) basemapLanguage(map, language);
   trip.refresh();
+  bus.refresh();
   if (selected) showPlace(selected);
   if (!$('results').hidden) updateSearch();
   else render();
@@ -366,6 +390,7 @@ async function start() {
     addCityScenery(map, scenery);
     emphasizeTheme(map, theme);
     trip.install(map);
+    bus.install(map);
     ready = true;
     $('locate').disabled = false;
     refreshDensity();

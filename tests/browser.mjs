@@ -68,6 +68,23 @@ try {
     }
     assert.ok(await page.locator('.landmark').count() > 4);
     await page.screenshot({path: out + '/after-' + width + '.png'});
+    if (width === 390) {
+      await page.setViewportSize({width: 320, height: 568});
+      await settle(page);
+      for (const language of ['es', 'zh']) {
+        await page.locator('[data-language="' + language + '"]').click();
+        const buttons = page.locator('#themes button, .bottom-nav button');
+        assert.equal(await buttons.count(), 7);
+        for (const button of await buttons.all()) {
+          const box = await button.boundingBox();
+          assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.y + box.height <= 568.5);
+        }
+        assert.ok(await page.evaluate(() => document.querySelector('#themes').scrollWidth <= document.querySelector('#themes').clientWidth));
+      }
+      await page.screenshot({path: out + '/small-320.png'});
+      await page.setViewportSize({width, height});
+      await settle(page);
+    }
 
     await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
     await settle(page);
@@ -77,7 +94,7 @@ try {
 
     const layersBefore = await page.evaluate(() => ['water', 'building', 'park', 'landcover_sand', 'road_minor']
       .map(id => window.testMap.getPaintProperty(id, id === 'road_minor' ? 'line-color' : 'fill-color')));
-    for (const category of ['shopping', 'food', 'art', 'history', 'leisure', 'nature']) {
+    for (const category of ['shopping', 'food', 'art', 'leisure']) {
       const button = page.locator('#themes [data-theme="' + category + '"]');
       await button.click();
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
@@ -87,7 +104,7 @@ try {
         .map(id => window.testMap.getPaintProperty(id, id === 'road_minor' ? 'line-color' : 'fill-color')));
       assert.deepEqual(scene, layersBefore);
     }
-    await page.locator('#themes [data-theme="all"]').click();
+    await page.locator('#themes [data-theme="leisure"]').click();
     for (const [density, visibility] of [[1, 'none'], [2, 'none'], [3, 'visible']]) {
       const button = page.locator('[data-density="' + density + '"]');
       await button.click();
@@ -170,8 +187,12 @@ try {
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('权限被拒绝'));
     assert.equal(await page.locator('#stop').isVisible(), false);
     await page.getByRole('button', {name: '☆ 收藏', exact: true}).click();
-    await page.locator('#tripButton').click();
+    assert.ok(await page.locator('.place-intro').textContent());
+    await page.locator('#favoritesTab').click();
     await page.locator('#tripDialog').getByRole('button', {name: castle[1], exact: true}).waitFor();
+    assert.equal(await page.locator('#itineraryTools').isVisible(), false);
+    await page.keyboard.press('Escape');
+    await page.locator('#tripButton').click();
     await page.locator('#presetTrip').click();
     assert.equal(await page.locator('#tripStops li').count(), 5);
     const firstStop = await page.locator('#tripStops li span').first().textContent();
@@ -187,9 +208,23 @@ try {
     await settle(page);
     await page.locator('#tripButton').click();
     assert.equal(await page.locator('#tripStops li').count(), 5);
-    await page.locator('#tripDialog').getByRole('button', {name: castle[1], exact: true}).waitFor();
     await page.locator('#clearTrip').click();
     assert.equal(await page.locator('#tripStops li').count(), 0);
+    await page.keyboard.press('Escape');
+    await page.locator('#busButton').click();
+    const busSearch = page.locator('#busSearch');
+    await busSearch.fill('3100');
+    await page.locator('#busResults button').filter({hasText: '3100'}).first().click();
+    await page.locator('.maplibregl-popup').getByText(/3100/).waitFor();
+    await page.locator('#busButton').click();
+    await busSearch.fill('22');
+    await page.locator('#busResults button').filter({hasText: 'PLAYA SAN JUAN'}).first().click();
+    assert.ok(await page.locator('.bus-stops li').count());
+    await page.screenshot({path: out + '/bus-' + width + '.png'});
+    await page.getByRole('button', {name: '在地图上显示线路'}).click();
+    await settle(page);
+    assert.ok(await page.evaluate(() => window.testMap.queryRenderedFeatures({layers: ['bus-line']}).length));
+    await page.locator('#clearBus').click();
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');
     await context.close();
