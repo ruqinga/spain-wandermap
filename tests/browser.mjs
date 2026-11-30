@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {city} from '../cities/alicante.js';
+
+const base = process.env.MAP_URL || 'http://localhost:8765/';
+const out = process.env.SCREENSHOTS || 'test-results';
+const captureOnly = process.env.CAPTURE_ONLY;
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_BIN || undefined,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+});
+const settle = page => page.waitForFunction(() => {
+  const map = window.testMap;
+  return map?.loaded() && map.areTilesLoaded() && !map.isMoving();
+}, null, {timeout: 90_000});
+
+await mkdir(out, {recursive: true});
+try {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const context = await browser.newContext({viewport: {width, height},
+      geolocation: {longitude: -0.484, latitude: 38.346, accuracy: 12}});
+    const page = await context.newPage();
+    page.setDefaultTimeout(15000);
+    const errors = [];
+    const track = (kind, message) => errors.push(kind + ': ' + message);
+    page.on('pageerror', error => track('JavaScript', error.message));
+    page.on('console', message => {
+      if (message.type() === 'error') track('Console', message.text());
+    });
+    page.on('requestfailed', request => {
+      if (request.failure()?.errorText !== 'net::ERR_ABORTED') track('Request', request.url());
+    });
+    page.on('response', response => {
+      if (response.status() >= 400) track(String(response.status()), response.url());
+    });
+    if (process.env.TEST_NETWORK_ADAPTER) {
+      const {attach} = await import(process.env.TEST_NETWORK_ADAPTER);
+      await attach(page);
+    }
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'maplibregl', {
+        configurable: true,
+        set(library) {
+          this._maplibre = library;
+          const Map = library.Map;
+          library.Map = class extends Map {
+            constructor(options) {
+              super(options);
+              window.testMap = this;
+            }
+          };
+        },
+        get() { return this._maplibre; }
+      });
+    });
+    await page.goto(base, {waitUntil: 'domcontentloaded'});
+    await settle(page);
+    await page.evaluate(() => document.fonts.ready);
+    if (captureOnly) {
+      await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
+      await settle(page);
+      assert.ok(await page.locator('.landmark').count() > 0);
+      assert.deepEqual([...new Set(errors)], []);
+      await page.screenshot({path: out + '/' + captureOnly + '-' + width + '.png'});
+      await context.close();
+      continue;
+    }
+    assert.ok(await page.locator('.landmark').count() > 4);
+    await page.screenshot({path: out + '/after-' + width + '.png'});
+
+    await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
+    await settle(page);
+    await page.screenshot({path: out + '/same-camera-' + width + '.png'});
+    await page.locator('#home').click();
+    await settle(page);
+
+    const layersBefore = await page.evaluate(() => ['water', 'building', 'park', 'landcover_sand', 'road_minor']
+      .map(id => window.testMap.getPaintProperty(id, id === 'road_minor' ? 'line-color' : 'fill-color')));
+    for (const category of ['shopping', 'food', 'art', 'history', 'leisure', 'nature']) {
+      const button = page.locator('#themes [data-theme="' + category + '"]');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      assert.ok(await page.locator('.landmark[data-theme="' + category + '"]').count());
+      assert.equal(await page.locator('.landmark:not([data-theme="' + category + '"])').count(), 0);
+      const scene = await page.evaluate(() => ['water', 'building', 'park', 'landcover_sand', 'road_minor']
+        .map(id => window.testMap.getPaintProperty(id, id === 'road_minor' ? 'line-color' : 'fill-color')));
+      assert.deepEqual(scene, layersBefore);
+    }
+    await page.locator('#themes [data-theme="all"]').click();
+    for (const [density, visibility] of [[1, 'none'], [2, 'none'], [3, 'visible']]) {
+      const button = page.locator('[data-density="' + density + '"]');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.evaluate(() => window.testMap.getLayoutProperty('poi_r20', 'visibility')), visibility);
+      await settle(page);
+      await page.screenshot({path: out + '/density-' + density + '-' + width + '.png'});
+    }
+
+    console.log(width + ' themes and density passed');
+    await page.locator('#explore').click();
+    await page.locator('#search').fill('santa barbara');
+    await page.locator('#results button').click();
+    await settle(page);
+    const castle = city.places.find(place => place[6] === 'castle');
+    const href = new URL(await page.locator('#selection a').getAttribute('href'));
+    assert.equal(href.hostname, 'www.google.com');
+    assert.equal(href.searchParams.get('travelmode'), 'walking');
+    assert.equal(href.searchParams.get('destination'), castle[4] + ',' + castle[3]);
+    assert.equal(await page.locator('#selection a').getAttribute('target'), '_blank');
+    await context.route('https://www.google.com/maps/dir/**', async route => {
+      await route.fulfill({body: 'Navigation URL captured by the test'});
+    });
+    const popupPromise = page.waitForEvent('popup');
+    await page.locator('#selection a').click();
+    const popup = await popupPromise;
+    await popup.waitForLoadState('domcontentloaded');
+    assert.equal(popup.url(), href.href);
+    await popup.close();
+    const marker = page.getByRole('button', {name: castle[0], exact: true});
+    await marker.click();
+    await settle(page);
+    assert.equal(await page.locator('#selection h2').textContent(), castle[1]);
+    if (width < 650) {
+      await page.locator('#detailToggle').click();
+      assert.equal(await page.locator('#selection a').isVisible(), false);
+      await page.locator('#detailToggle').click();
+      assert.equal(await page.locator('#selection a').isVisible(), true);
+    }
+    await page.screenshot({path: out + '/detail-' + width + '.png'});
+
+    console.log(width + ' search, marker and navigation passed');
+    const initial = await page.evaluate(() => window.testMap.getZoom());
+    await page.locator('.maplibregl-ctrl-zoom-in').click();
+    await settle(page);
+    assert.ok(await page.evaluate(() => window.testMap.getZoom()) > initial);
+    await page.screenshot({path: out + '/zoom-' + width + '.png'});
+    const center = await page.evaluate(() => window.testMap.getCenter().toArray());
+    await page.mouse.move(width * 0.53, height * 0.61);
+    await page.mouse.down();
+    await page.mouse.move(width * 0.34, height * 0.55, {steps: 9});
+    await page.mouse.up();
+    await settle(page);
+    assert.notDeepEqual(await page.evaluate(() => window.testMap.getCenter().toArray()), center);
+
+    await context.grantPermissions(['geolocation']);
+    await page.locator('#locate').click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('GPS 精度约 12'));
+    assert.ok(await page.locator('.gps').count());
+    await page.locator('#stop').click();
+    assert.equal(await page.locator('.gps').count(), 0);
+    await context.clearPermissions();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Browser.setPermission', {permission: {name: 'geolocation'}, setting: 'denied', origin: new URL(base).origin});
+    await page.locator('#locate').click();
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('权限被拒绝'));
+    assert.equal(await page.locator('#stop').isVisible(), false);
+    assert.deepEqual([...new Set(errors)], []);
+    console.log(width + '×' + height + ' passed');
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -1,0 +1,18 @@
+# Changelog
+
+## 0.4 candidate
+
+- Added a Mediterranean style based on exact Liberty layer IDs and the OpenMapTiles schema. Restored warm 2D buildings at walking zooms and preserved transport line widths and rail styling.
+- Verified 17 landmark anchors against OpenStreetMap. Added sourced streets, beach, hill park and square geometry, plus watercolor sea and decorative palms along the mapped promenade.
+- Illustrated the castle, market, theatre, department store, Mushroom Street, Gabriel Miró square, Maisonnave and Rambla with distinct artwork.
+- Added responsive map framing, three label densities, label-to-icon-to-pin collision fallback, global bilingual landmark search and a collapsible mobile place card.
+- Added accurate coordinate destinations for Google Maps and recoverable geolocation errors.
+- Added browser regression tests and desktop and mobile visual evidence.
+
+## 0.3
+
+- Floating category panel, bilingual labels and detail cards, density segments and scale control.
+
+## 0.2
+
+- Original landmark illustrations and priority-based marker collision avoidance.
