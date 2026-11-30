@@ -1,5 +1,6 @@
 """Extract representative line directions from the Vectalia GTFS archive."""
 import csv
+import gzip
 import io
 import json
 import math
@@ -27,34 +28,69 @@ def simplify(points):
         return [a, b]
     return simplify(points[:split+1])[:-1] + simplify(points[split:])
 
-routes = {row['route_id']: row for row in rows('routes')}
-stops = {r['stop_id']: [r['stop_code'] or r['stop_id'], r['stop_name'], float(r['stop_lon']), float(r['stop_lat'])]
+metro = len(sys.argv) > 3 and sys.argv[3] == 'metro'
+routes = {row['route_id']: row for row in rows('routes')
+          if not metro or row['route_id'] in {'2083379801', '2083379804'}}
+stops = {r['stop_id']: [r.get('stop_code') or r['stop_id'], r['stop_name'], float(r['stop_lon']), float(r['stop_lat'])]
          for r in rows('stops')}
-groups = defaultdict(Counter)
-examples = {}
-for trip in rows('trips'):
-    group = trip['route_id'], trip['trip_headsign']
-    groups[group][trip['shape_id']] += 1
-    examples.setdefault((*group, trip['shape_id']), trip['trip_id'])
-picked = {group: (shape, examples[(*group, shape)]) for group, counts in groups.items()
-          for shape, _ in counts.most_common(1)}
-used_trips = {trip for _, trip in picked.values()}
-used_shapes = {shape for shape, _ in picked.values()}
+if metro:
+    stops = {'gva:' + key: value for key, value in stops.items()}
+trips = {r['trip_id']: r for r in rows('trips') if r['route_id'] in routes}
 sequences, shapes = defaultdict(list), defaultdict(list)
 for row in rows('stop_times'):
-    if row['trip_id'] in used_trips and row['stop_id'] in stops:
-        sequences[row['trip_id']].append((int(row['stop_sequence']), row['stop_id']))
+    if metro:
+        row['stop_id'] = 'gva:' + row['stop_id']
+    if row['trip_id'] in trips and row['stop_id'] in stops:
+        clock = row['departure_time'] or row['arrival_time']
+        h, m, sec = map(int, clock.split(':'))
+        sequences[row['trip_id']].append((int(row['stop_sequence']), row['stop_id'], h*3600+m*60+sec))
+groups = defaultdict(Counter)
+examples, schedules = {}, defaultdict(lambda: defaultdict(set))
+services = defaultdict(set)
+for row in rows('calendar_dates'):
+    if row['exception_type'] == '1':
+        services[row['service_id']].add(row['date'])
+    elif row['exception_type'] == '2':
+        services[row['service_id']].discard(row['date'])
+for trip_id, sequence in sequences.items():
+    sequence.sort()
+    trip = trips[trip_id]
+    route = routes[trip['route_id']]
+    number = route['route_short_name'].removeprefix('L') if metro else route['route_short_name']
+    head = trip.get('trip_headsign') or stops[sequence[-1][1]][1]
+    group = trip['route_id'], head
+    shape = trip['shape_id']
+    groups[group][shape] += 1
+    examples.setdefault((*group, shape), trip_id)
+    for _, stop, time in sequence:
+        schedules[stop][(number, head, trip['service_id'])].add(time)
+picked = {group: (shape, examples[(*group, shape)]) for group, counts in groups.items()
+          for shape, _ in counts.most_common(1)}
+used_shapes = {shape for shape, _ in picked.values()}
 for row in rows('shapes'):
     if row['shape_id'] in used_shapes:
         shapes[row['shape_id']].append((int(row['shape_pt_sequence']),
                                        [round(float(row['shape_pt_lon']), 5), round(float(row['shape_pt_lat']), 5)]))
 output = []
 for id, route in routes.items():
-    directions = [[head, [stop for _, stop in sorted(sequences[trip])],
+    directions = [[head, [stop for _, stop, _ in sequences[trip]],
                    simplify([point for _, point in sorted(shapes[shape])])]
                   for (route_id, head), (shape, trip) in picked.items() if route_id == id and sequences[trip]]
     if directions:
-        output.append([route['route_short_name'], route['route_long_name'], directions])
+        number = route['route_short_name'].removeprefix('L') if metro else route['route_short_name']
+        title = route['route_long_name'].split('_', 1)[-1]
+        output.append([number, title, directions])
 used_stops = {stop for _, _, directions in output for _, stop_ids, _ in directions for stop in stop_ids}
 print(json.dumps({'lines': output, 'stops': {id: stops[id] for id in sorted(used_stops)}},
                  ensure_ascii=False, separators=(',', ':')))
+
+if len(sys.argv) > 2:
+    used_services = {service for stop in used_stops for _, _, service in schedules[stop]}
+    timetable = {
+        'services': {service: sorted(services[service]) for service in sorted(used_services)},
+        'stops': {stop: [[*key, sorted(times)] for key, times in sorted(schedules[stop].items())]
+                  for stop in sorted(used_stops)},
+    }
+    payload = json.dumps(timetable, ensure_ascii=False, separators=(',', ':')).encode()
+    with open(sys.argv[2], 'wb') as out:
+        out.write(gzip.compress(payload, mtime=0))

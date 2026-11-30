@@ -23,3 +23,16 @@ Distance is along the mapped path between snapped points. This is a route previe
 ## Alicante urban bus
 
 `cities/alicante-bus.json` is a derived snapshot of Vectalia Movilidad / UTE MIA's [Autobuses urbanos de Alicante](https://nap.transportes.gob.es/ConjuntoDato/Detail/1392), updated 2026-11-28, under the [NAP data licence](https://nap.transportes.gob.es/licencia-datos). The source ZIP is mirrored by [Mobility Database](https://files.mobilitydatabase.org/mdb-2822/latest.zip). Rebuild with `python scripts/build-bus.py feed.zip > cities/alicante-bus.json`. The extract retains the most common shape and a representative ordered stop sequence per headsign, with simplified map geometry. Check [Vectalia](https://alicante.vectalia.es/) for current schedules, operational exceptions and arrivals.
+
+### Published stop times and metropolitan lines
+
+The urban feed produces `alicante-bus-times.json.gz` with service dates through 2027-05-27. The [Generalitat Valenciana interurban GTFS](https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes) adds 23 and 23N, with this snapshot covering 2026-11-29 through 2026-12-13. That feed is republished by Generalitat Valenciana, not operated by this app. The metro dataset identifiers are kept separate from urban operator stop codes.
+
+Rebuild the datasets by downloading the current urban and interurban feed ZIPs and running these commands:
+
+```sh
+python scripts/build-bus.py urban.zip cities/alicante-bus-times.json.gz > cities/alicante-bus.json
+python scripts/build-bus.py metro.zip cities/alicante-metro-times.json.gz metro > cities/alicante-metro.json
+```
+
+Times are scheduled estimates in Europe/Madrid, based on the service calendar and times at the selected stop. The [official 23 page](https://alicante.vectalia.es/linea/linea-23-alicante-hospital-de-sant-joan-sant-joan-mutxamel/?group-id=679) remains available for operator information. The operator website's live estimate endpoint did not advertise cross-origin access to the GitHub Pages origin.
