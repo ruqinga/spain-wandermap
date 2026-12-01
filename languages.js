@@ -52,6 +52,7 @@ export const copy = {
   busSearch: ['搜索线路、站名或站号', 'Buscar línea, parada o código'],
   busBack: ['返回所有线路', 'Volver a las líneas'],
   busOfficial: ['官方班次与临时变更 ↗', 'Horarios y avisos oficiales ↗'],
+  busVectaliaLive: ['在 Vectalia 查看本站实时到站 ↗', 'Tiempos de paso en Vectalia ↗'],
   busAirport: ['机场 C‑6 ↗', 'Aeropuerto C‑6 ↗'],
   busNote: ['线路和计划班次来自 Vectalia 与瓦伦西亚自治区公布的 GTFS。实时到站来自 Alicante 市政府平台。', 'Líneas y horarios de Vectalia y Generalitat Valenciana (GTFS). Llegadas en tiempo real del Ayuntamiento de Alicante.'],
   busEmpty: ['没有找到线路或站点。', 'No se encontraron líneas ni paradas.'],

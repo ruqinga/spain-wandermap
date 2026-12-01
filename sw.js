@@ -1,4 +1,4 @@
-const cacheName = 'wandermap-map-options-1';
+const cacheName = 'wandermap-map-options-2';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=map-options', './manifest.webmanifest', './assets/app-192.png',
@@ -7,7 +7,7 @@ const local = [
   './walking.js', './theme.js', './assets/illustrations.js',
   './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
   './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
-  './cities/alicante-metro.json', './cities/alicante-live-stops.json',
+  './cities/alicante-metro.json', './cities/alicante-live-stops.json', './cities/alicante-vectalia-codes.json',
   './cities/alicante-bus-times.json.gz', './cities/alicante-metro-times.json.gz',
   './cities/alicante-walk.json'
 ].map(path => new URL(path, scope).href);

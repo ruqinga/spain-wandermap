@@ -4,6 +4,9 @@ import {watchLiveArrivals} from './live-bus.js?v=map-options';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
+// Vectalia's stop QR board; p is the 4-digit pole code: the urban GTFS stop_id, or
+// cities/alicante-vectalia-codes.json for regional stops.
+const vectaliaBoard = 'https://qr.vectalia.es/Alicante/consulta.aspx?p=';
 const displayName = value => value === value.toLocaleUpperCase('es')
   ? value.toLocaleLowerCase('es').replace(/(^|[\s–-])([\p{L}])/gu,
     (_, prefix, letter) => prefix + letter.toLocaleUpperCase('es'))
@@ -61,6 +64,14 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
       matchingStops(id).map(stop => data.liveStops[stop]).find(Boolean);
   }
 
+  // 4-digit Vectalia pole code for the stop QR board, if known.
+  function poleCode(id) {
+    return matchingStops(id).map(stop => /^\d{4}$/.test(stop) ? stop : data.vectaliaCodes[stop]).find(Boolean);
+  }
+
+  // Stops are listed when some live source exists: municipal predictions or the Vectalia board.
+  const listed = id => liveId(id) || poleCode(id);
+
   function openLine(line) {
     selected = line;
     direction = 0;
@@ -73,7 +84,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     const [code, name] = data.stops[id];
     const row = document.createElement('article');
     row.className = 'bus-quick';
-    row.append(button(displayName(name) + ' · #' + code +
+    row.append(button(displayName(name) + ' · #' + (poleCode(id) || code) +
       (Number.isFinite(distance) ? ' · ' + Math.round(distance) + ' m' : ''),
       () => showStop(id, false), 'bus-row'), star('stop:' + id));
     const status = document.createElement('div');
@@ -161,7 +172,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
   }
 
   function showStop(id, keepLine) {
-    if (!data.stops[id] || !liveId(id)) return;
+    if (!data.stops[id] || !listed(id)) return;
     if (!keepLine) selected = null;
     selectedStop = id;
     showBus();
@@ -178,7 +189,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     header.className = 'bus-stop-header';
     const codeLabel = document.createElement('p');
     codeLabel.className = 'bus-stop-code';
-    codeLabel.textContent = text('busStop') + ' · #' + code;
+    codeLabel.textContent = text('busStop') + ' · #' + (poleCode(id) || code);
     header.append(codeLabel, heading, star('stop:' + id), button(text('busStopOnMap'), () => stopMap(id)));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
@@ -198,9 +209,19 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     const livePanel = document.createElement('section');
     livePanel.className = 'bus-live-panel';
     livePanel.append(liveTitle, live);
+    const pole = poleCode(id);
+    if (pole) {
+      const vectalia = document.createElement('a');
+      vectalia.className = 'bus-vectalia';
+      vectalia.href = vectaliaBoard + encodeURIComponent(pole);
+      vectalia.target = '_blank';
+      vectalia.rel = 'noopener noreferrer';
+      vectalia.textContent = text('busVectaliaLive');
+      livePanel.append(vectalia);
+    }
     list.append(header, schedule, livePanel);
     const municipalId = liveId(id);
-    stopLive = watchLiveArrivals({stop: municipalId, container: live, page, text});
+    stopLive = municipalId ? watchLiveArrivals({stop: municipalId, container: live, page, text}) : null;
     if (id.startsWith('municipal:')) {
       output.textContent = text('busScheduleUnavailable');
       return;
@@ -305,7 +326,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
       for (const id of option[1]) {
         const stop = data.stops[id];
         const item = document.createElement('li');
-        item.append(button(stop[1] + ' · #' + stop[0], () => showStop(id, true), 'bus-row'));
+        item.append(button(stop[1] + ' · #' + (poleCode(id) || stop[0]), () => showStop(id, true), 'bus-row'));
         stops.append(item);
       }
       list.append(heading, star('line:' + lineKey(selected)), picker, mapButton, stops);
@@ -333,7 +354,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
       } else {
         for (const key of saved) {
           const id = key.slice(5);
-          if (key.startsWith('stop:') && data.stops[id] && liveId(id)) disposers.push(compactStop(id));
+          if (key.startsWith('stop:') && data.stops[id] && listed(id)) disposers.push(compactStop(id));
           if (key.startsWith('line:')) {
             const line = data.lines.find(item => lineKey(item) === id);
             if (line) list.append(button(line[0] + ' · ' + displayName(line[1]), () => openLine(line), 'bus-row'));
@@ -354,9 +375,9 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
       list.append(row);
     }
     if (term || browse === 'stops') {
-      const stops = data.sortedStops.filter(([id, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term) || data.liveStops[id] === term);
+      const stops = data.sortedStops.filter(([id, stop]) => matchText(stop.slice(0, 2).join(' ')).includes(term) || data.liveStops[id] === term || poleCode(id) === term);
       for (const [id, stop] of stops.slice(0, stopLimit)) {
-        const row = button(text('busStop') + ' #' + stop[0] + ' · ' + displayName(stop[1]), () => showStop(id, false), 'bus-row');
+        const row = button(text('busStop') + ' #' + (poleCode(id) || stop[0]) + ' · ' + displayName(stop[1]), () => showStop(id, false), 'bus-row');
         list.append(row);
       }
       if (stops.length > stopLimit) list.append(button(text('busMore'), () => {
@@ -371,22 +392,22 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
 
   function load() {
     if (!data && !pending) {
-      pending = Promise.all(['bus', 'metro', 'live-stops'].map(async feed => {
+      pending = Promise.all(['bus', 'metro', 'live-stops', 'vectalia-codes'].map(async feed => {
         const response = await fetch(new URL('./cities/alicante-' + feed + '.json', import.meta.url));
         if (!response.ok) throw new Error('Bus data HTTP ' + response.status);
         return response.json();
-      })).then(([urban, metro, live]) => {
+      })).then(([urban, metro, live, vectaliaCodes]) => {
         data = {lines: [...urban.lines, ...metro.lines].sort((a, b) => a[0].localeCompare(b[0], 'es', {numeric: true})),
-          stops: {...urban.stops, ...metro.stops}, liveStops: live.urban};
+          stops: {...urban.stops, ...metro.stops}, liveStops: live.urban, vectaliaCodes};
         const linked = new Set(Object.values(live.urban));
         for (const [id, stop] of Object.entries(live.stops)) {
           if (!linked.has(id)) data.stops['municipal:' + id] = [id, ...stop];
         }
         data.lines = data.lines.map(([number, title, directions]) =>
           [number, title, directions.map(([head, ids, shape]) =>
-            [head, ids.filter(id => liveId(id)), shape]).filter(([, ids]) => ids.length)]
+            [head, ids.filter(listed), shape]).filter(([, ids]) => ids.length)]
         ).filter(([, , directions]) => directions.length);
-        data.sortedStops = Object.entries(data.stops).filter(([id]) => liveId(id)).sort((a, b) => collator.compare(a[1][1], b[1][1]));
+        data.sortedStops = Object.entries(data.stops).filter(([id]) => listed(id)).sort((a, b) => collator.compare(a[1][1], b[1][1]));
       }).catch(() => {}).finally(() => { pending = null; render(); });
     }
     render();
