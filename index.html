@@ -5,12 +5,15 @@
 <div class="mapactions" id="actions"><button id="clearBus" type="button" hidden></button><button id="locate" aria-pressed="false" disabled title="实时定位" aria-label="实时定位"><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-locate"/></svg></button></div>
 <aside id="detail"><button id="detailToggle" class="handle" aria-label="展开或收起地标信息" aria-controls="selection" hidden></button><div id="selection"><div class="welcome"><span class="welcomeIcon">☀</span><div><h2 data-copy="welcome">探索地中海</h2><p data-copy="intro">点击地图地标，开始城市漫游。</p><a href="./guide.html" data-copy="photoGuide">景点与周边攻略</a><p data-copy="customHint">长按地图空白处添加地点。</p></div></div></div></aside><div id="mapNotices"><div id="walkSummary" hidden><p id="walkStatus" role="status"></p><button id="clearWalk" type="button"></button></div><p id="status" role="status">正在加载地图…</p></div>
 <section id="busPage" aria-labelledby="busHeading" hidden><div class="bus-content">
- <div class="trip-heading"><h2 id="busHeading">Bus Alicante</h2></div>
+ <div class="trip-heading"><h2 id="busHeading"></h2><select id="busArea"></select></div>
  <div id="busModes" role="group"><button type="button" data-mode="lines" data-copy="busLines">线路</button><button type="button" data-mode="stops" data-copy="busStops">站点</button><button type="button" data-mode="nearby" data-copy="busNearby">附近站点</button><button type="button" data-mode="saved" data-copy="busSaved">收藏</button></div>
  <input type="search" id="busSearch">
  <button id="busBack" type="button" data-copy="busBack" hidden>返回所有线路</button>
- <details id="busSources"><summary data-copy="busSourceLabel">数据来源</summary><div class="bus-links"><a id="busOfficial" target="_blank" rel="noopener noreferrer" data-copy="busOfficial"></a>
- <a href="https://alicante.vectalia.es/linea/linea-c-6alicante-aeropuerto/" target="_blank" rel="noopener noreferrer" data-copy="busAirport"></a></div>
+ <details id="busSources"><summary data-copy="busSourceLabel">数据来源</summary><div class="bus-links"><a id="busOfficial" data-bus-source="city" target="_blank" rel="noopener noreferrer" data-copy="busOfficial"></a>
+ <a href="https://alicante.vectalia.es/linea/linea-c-6alicante-aeropuerto/" data-bus-source="city" target="_blank" rel="noopener noreferrer" data-copy="busAirport"></a>
+ <a href="https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes" data-bus-source="gva" target="_blank" rel="noopener noreferrer" data-copy="busSourceGva"></a>
+ <a href="https://mobilitydatabase.org/feeds/gtfs/mdb-2829" data-bus-source="tram" target="_blank" rel="noopener noreferrer" data-copy="busSourceTram"></a>
+ <a href="https://www.transportes.gob.es/" data-bus-source="nap" target="_blank" rel="noopener noreferrer" data-copy="busSourceNap"></a></div>
  <p class="trip-note" data-copy="busNote"></p></details>
  <div id="busResults"></div>
 </div></section>
