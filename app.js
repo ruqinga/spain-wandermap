@@ -1,9 +1,9 @@
-import {setupBus, stopName} from './bus.js?v=load-1';
+import {setupBus, stopName} from './bus.js?v=load-2';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=load-1';
+import {createTrip} from './trip.js?v=load-2';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=load-1';
+import {copy, basemapLanguage} from './languages.js?v=load-2';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -425,18 +425,21 @@ mapPanel.addEventListener('toggle', () => {
 $('mapArea').onchange = () => chooseArea($('mapArea').value);
 loadAreas().catch(console.warn);
 
+// Bus stops on the map belong to the rich density only.
+const stopsDensity = 3;
 function refreshDensity() {
   if (!ready) return;
-  densityStyle(map, Number($('density').value));
+  const density = Number($('density').value);
+  densityStyle(map, density);
+  if (map.getLayer('bus-all-stops')) map.setLayoutProperty('bus-all-stops', 'visibility', density >= stopsDensity ? 'visible' : 'none');
   render();
 }
-for (const button of $('densityButtons').children) {
-  button.onclick = () => {
-    $('density').value = button.dataset.density;
-    activate(button);
-    refreshDensity();
-  };
+function setDensity(value) {
+  $('density').value = value;
+  activate($('densityButtons').querySelector(`[data-density="${value}"]`));
+  refreshDensity();
 }
+for (const button of $('densityButtons').children) button.onclick = () => setDensity(button.dataset.density);
 activate($('densityButtons').querySelector('[data-density="2"]'));
 $('density').onchange = refreshDensity;
 $('search').oninput = () => {
@@ -501,7 +504,8 @@ function showBus() {
   activateTab('busButton');
 }
 $('mapTab').onclick = showMap;
-const bus = setupBus({text: t, getMap: () => map, showBus, showMap, locate: locateOnce});
+const bus = setupBus({text: t, getMap: () => map, showBus, showMap, locate: locateOnce,
+  showAllStops: () => setDensity(3)});
 
 let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
