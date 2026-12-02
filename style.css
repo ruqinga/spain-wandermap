@@ -352,7 +352,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 
 #mapPanel .filtertitle{display:block;margin:8px 0 4px}
 #mapPanel .densitybox{margin-top:5px}
-@media(max-width:650px){#mapPanel .filtertitle{font-size:var(--fs-meta);margin:2px 0} #mapPanel>summary{height:24px}}
+@media(max-width:650px){#mapPanel .filtertitle{font-size:var(--fs-meta);margin:2px 0}}
 
 /* Shared alignment: every floating card and control on the map sits on one gutter, and the Bus page uses the same one on phones. */
 :root{--gutter:20px}
@@ -397,10 +397,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .bus-live-panel h4{display:block;margin:0 0 8px}
 .bus-live-panel .bus-live{display:block;margin:0}
 /* Collapsed settings button matches the zoom and locate buttons. */
-#mapPanel:not([open]){border-radius:12px}
-#mapPanel:not([open])>summary{width:38px;height:38px}
 /* Map credit stays in the bottom-right corner, quiet until opened. */
 .maplibregl-ctrl-attrib.maplibregl-compact{background:#fffdf8b3;color:#6b6155}
 .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show){opacity:.7}
 .bus-content{padding-top:var(--gutter)}
 #busFavorites{margin-top:0}
+/* The toggle keeps one size open and closed, so it never moves. */
+#mapPanel>summary{width:30px;height:30px;font-size:16px;line-height:1}
+#mapPanel:not([open]){border-radius:10px}
+/* Collapsed settings button matches the zoom buttons below it: same box, radius and glyph weight. */
+#mapPanel>summary{width:38px;height:34px;font-size:20px;font-weight:600;color:#333;line-height:1}
+#mapPanel:not([open]){border-radius:12px}
+@media(max-width:650px){#mapPanel>summary{height:32px}}
