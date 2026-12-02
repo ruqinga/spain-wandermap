@@ -1,61 +1,4 @@
-// The operator route sequence is the source for explicit Ida/Vuelta tags.
-const operatorDirection = {
-  "01": {
-    "CIUDAD ELEGIDA": "outward",
-    "SAN GABRIEL": "return"
-  },
-  "02": {
-    "LA FLORIDA": "return"
-  },
-  "04": {
-    "Tanatorio": "return",
-    "TÓMBOLA": "outward",
-    "CEMENTERIO": "return"
-  },
-  "06": {
-    "ESTACIÓN DE AUTOBUSES": "return"
-  },
-  "08": {
-    "RAMBLA": "return",
-    "VIRGEN DEL REMEDIO": "outward"
-  },
-  "09": {
-    "PLAYA SAN JUAN": "outward",
-    "AV. OSCAR ESPLA": "return"
-  },
-  "16": {
-    "MERCADILLO TEULADA": "outward",
-    "PLAZA DE ESPAÑA": "return"
-  },
-  "22": {
-    "ÓSCAR ESPLÁ": "return",
-    "PLAYA SAN JUAN": "outward"
-  },
-  "28": {
-    "CABO HUERTAS": "circular"
-  },
-  "14": {
-    "GRAN VIA SUR": "return",
-    "AV.DENIA (JESUITAS)": "outward"
-  },
-  "22N": {
-    "PUERTA DEL MAR": "return",
-    "PLAYA SAN JUAN": "outward"
-  },
-  "192": {
-    "ESTADIO RICO PÉREZ": "outward",
-    "CIUDAD DE ASIS": "return"
-  },
-  "23": {
-    "C. Jaume II - IES L Allusser": "outward",
-    "Av. Óscar Esplá, 27": "return"
-  },
-  "23N": {
-    "C. Jaume II - IES L Allusser": "outward",
-    "Pl. Puerta de la Mar, s.n": "return"
-  }
-};
-
+// GTFS gives street names for these 23/23N termini. Show the destination city.
 const directionNames = {
   'C. Jaume II - IES L Allusser': 'Mutxamel',
   'Av. Óscar Esplá, 27': 'Alicante',
@@ -86,6 +29,7 @@ export function installPlatforms(platforms) {
 }
 
 export function destination(number, head) {
+  if (number === '14' && head === 'GRAN VIA SUR') return 'Gran Vía Sur';
   return (number === '23' || number === '23N') && directionNames[head] || head;
 }
 
@@ -94,11 +38,3 @@ export function matchingStops(id) {
 }
 
 export const platformKey = id => keysByStop.get(id) || id;
-
-export function directionLabel(number, head, text, city = true) {
-  const direction = city && operatorDirection[number]?.[head];
-  const key = direction === 'outward' ? 'busOutward' : direction === 'return' ? 'busReturn' :
-    direction === 'circular' || (city && number === 'TURI') ? 'busCircular' : 'busTowards';
-  return text(key)
-    .replace('{destination}', city ? destination(number, head) : head);
-}

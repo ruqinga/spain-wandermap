@@ -1,4 +1,4 @@
-const cacheName = 'wandermap-province-places-1';
+const cacheName = 'wandermap-map-bus-1';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=map-options', './manifest.webmanifest', './assets/app-192.png',

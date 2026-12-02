@@ -37,7 +37,8 @@ export const places = [
   ["Catedral del Salvador y Santa María","奥里韦拉救主与圣玛丽亚主教座堂","history",-0.94599,38.0858683,1,"church","relation/15396000","vega-baja","Orihuela","ori-cat"],
   ["Colegio Diocesano Santo Domingo","奥里韦拉圣多明各学院","history",-0.9414857,38.0892399,2,"church","relation/8474606","vega-baja","Orihuela","ori-santo"],
   ["Laguna de Torrevieja · Laguna Rosa","托雷维耶哈粉红盐湖","nature",-0.6920766,37.9791516,1,"park","relation/14660913","vega-baja","Torrevieja","rosa"],
-  ["Museo del Turrón","希霍纳牛轧糖博物馆","food",-0.4857496,38.5143184,2,"museum","node/3595089528","alicante-metro","Xixona / Jijona","xixona"]
+  ["Museo del Turrón","希霍纳牛轧糖博物馆","food",-0.4857496,38.5143184,2,"museum","node/3595089528","alicante-metro","Xixona / Jijona","xixona"],
+  ["Mercat de Sant Mateu","圣马特乌市场","shopping",-0.47398,38.6952,1,"market","way/957733886","alcoi-interurban","Alcoi / Alcoy","mercat-sant-mateu"]
 ];
 
 // Official or managing-body page for each place.
@@ -78,7 +79,8 @@ export const sources = {
   "ori-cat": "https://www.comunitatvalenciana.com/es/alacant-alicante/orihuela/monumentos/iglesia-catedral-del-salvador-y-santa-maria",
   "ori-santo": "https://www.comunitatvalenciana.com/es/alacant-alicante/orihuela/monumentos/convento-de-santo-domingo",
   "rosa": "https://www.visitasalinasdetorrevieja.com/es/tren-turistico/",
-  "xixona": "https://museodelturron.com/web/"
+  "xixona": "https://museodelturron.com/web/",
+  "mercat-sant-mateu": "https://www.comunitatvalenciana.com/es/alacant-alicante/alcoi-alcoy/donde-ir-de-compras/mercado-de-san-mateo-de-alcoy"
 };
 
 // Up to three platforms within 600 m (straight line): [stop id, name, metres, ["bus 10", "TRAM 9", ...]].
@@ -98,7 +100,7 @@ export const nearbyStops = {
   "denia": [["tram:50","Dénia",594,["TRAM 9"]]],
   "nau": [],
   "montgo": [["tram:49","Bosc de Diana",300,["TRAM 9"]],["tram:50","Dénia",518,["TRAM 9"]]],
-  "san-juan": [["tram:109","Londres",196,["TRAM 4","TRAM 5"]],["alicante-metro:5025210120","Av. Costa Blanca, 144",208,["bus 21","bus 21N","bus 22","bus 22N","bus 38A"]],["alicante-metro:5025210226","Av. Costa Blanca, 121",208,["bus 21","bus 21N","bus 22","bus 22N","bus 38A"]]],
+  "san-juan": [["tram:109","Londres",196,["TRAM 4","TRAM 5"]],["alicante-metro:5025210120","Av. Costa Blanca, 144",208,["bus 21","bus 21N","bus 22","bus 22N","bus 38A"]],["alicante-metro:5025210119","Av. Costa Blanca, 136",273,["bus 21","bus 21N","bus 22","bus 22N","bus 38A"]]],
   "tabarca": [],
   "huertas": [["alicante-metro:5025380108","Av. Costa Blanca, 66",272,["bus 28","bus 38A"]],["alicante-metro:5025380239","Av. Costa Blanca, 51",297,["bus 38A"]],["2717","PARQUE DEL CABO",344,["bus 22","bus 22N"]]],
   "canelobre": [],
@@ -107,17 +109,18 @@ export const nearbyStops = {
   "font-roja": [],
   "banyeres": [["alcoi-interurban:5015090110","Pl. Juan Bta. Domenech",272,["bus 3","bus 5","bus 9","bus 482*"]]],
   "ibi": [["alcoi-interurban:5015020104","Av. Juan Carlos I, 46",199,["bus 2","bus 3","bus 6"]],["alcoi-interurban:5015020211","Av. Juan Carlos I, 39",226,["bus 2","bus 3","bus 6","bus 717"]]],
-  "castalla": [["alcoi-interurban:60150220206","Av. Onil, 60 front",454,["bus 2"]],["alcoi-interurban:5015060109","Av. Onil, 60",473,["bus 2","bus 6"]]],
+  "castalla": [["alcoi-interurban:60150220206","Av. Onil, 60 front",454,["bus 2","bus 6"]]],
   "cocentaina": [["alcoi-interurban:5402010211","Av. País Valencià, 82",237,["bus 1","bus 2","bus 717","bus 718"]],["alcoi-interurban:5402010105","Av. País Valencià, 79",256,["bus 1","bus 2","bus 717","bus 718"]],["alcoi-interurban:5018010206","Av. País Valencià, 2 front",524,["bus 1","bus 2"]]],
   "agres": [["alcoi-interurban:5018020105","C. Mare de Déu d Agres",525,["bus 5"]]],
-  "planes": [["alcoi-interurban:5018030201","C. Dega Mengual, 2 front",371,["bus 6A","bus 6B","bus 6C"]],["alcoi-interurban:5018030106","C. Dega Mengual, 2",371,["bus 6A","bus 6B","bus 6C"]]],
-  "atalaya": [["alcoi-interurban:5015060112","C. Corredera, 2",245,["bus 6"]],["alcoi-interurban:5701020108","C. Joaquín M. López, 2",279,["bus 6"]],["alcoi-interurban:5701020203","C. Joaquín M. López, 2 front",297,["bus 6"]]],
+  "planes": [["alcoi-interurban:5018030201","C. Dega Mengual, 2 front",371,["bus 6A","bus 6B","bus 6C"]]],
+  "atalaya": [["alcoi-interurban:5015060112","C. Corredera, 2",245,["bus 6"]],["alcoi-interurban:5701020108","C. Joaquín M. López, 2",279,["bus 6"]],["alcoi-interurban:5701020204","C. Compositor Maestro Manuel Carrascosa, 2",444,["bus 6","bus 9"]]],
   "biar": [["alcoi-interurban:5701020106","Av. Alacant, 5",415,["bus 6","bus 9"]],["alcoi-interurban:5015060203","Av. Alacant, 14",417,["bus 6"]]],
   "petrer": [["vinalopo:5023280101","Col. Foia",163,["bus M1"]],["vinalopo:5023280102","Hisp. 16",356,["bus M1"]],["vinalopo:5023280220","Explanada 1",360,["bus M1"]]],
-  "novelda-casa": [["vinalopo:60230100213","Av. Rio Vinalopó",312,["bus 1B","bus 4","bus 6A","bus 6B"]],["vinalopo:60230100108","Av. Rio Vinalopó front",332,["bus 1B","bus 4","bus 6A","bus 6B"]],["vinalopo:5023200209","Bar Manila - Nove",524,["bus 6A","bus 6B"]]],
+  "novelda-casa": [["vinalopo:60230100213","Av. Rio Vinalopó",312,["bus 1B","bus 4","bus 6A","bus 6B"]],["vinalopo:5023200209","Bar Manila - Nove",524,["bus 6A","bus 6B"]],["vinalopo:60230100106","Av. Constitución",541,["bus 6A","bus 6B"]]],
   "pinoso": [["vinalopo:5023110201","C. Jumilla, 9",331,["bus 4","bus 5","bus 8"]]],
   "ori-cat": [],
   "ori-santo": [["vega-baja:5003010108","Av. Príncipe de Asturias, front 10 - Puente del Rey",420,["bus 1"]],["vega-baja:5003010202","Av. Príncipe de Asturias (Barrio de San Pedro) - Puente del Rey",477,["bus 1"]]],
   "rosa": [],
-  "xixona": []
+  "xixona": [],
+  "mercat-sant-mateu": [["alcoi-interurban:5015020213","Ps. Cervantes s.n",495,["bus 3"]]]
 };

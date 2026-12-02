@@ -1,4 +1,4 @@
-export function watchLiveArrivals({stop, container, page, text, compact = false, fallback}) {
+export function watchLiveArrivals({stop, container, page, text, labelDirection, compact = false, fallback}) {
   const base = document.querySelector('meta[name="bus-live-api"]').content.trim();
   const output = document.createElement('p');
   if (!compact) output.setAttribute('role', 'status');
@@ -44,17 +44,22 @@ export function watchLiveArrivals({stop, container, page, text, compact = false,
         if (displayed.has(key)) continue;
         displayed.add(key);
         const row = document.createElement('li');
-        const label = document.createElement('span');
-        label.textContent = item.line + ' · ' + item.destination;
+        const destination = labelDirection(item.line, item.destination);
         const eta = document.createElement('strong');
         const seconds = Math.max(0, Math.ceil(item.seconds - age));
         eta.textContent = seconds < 60 ? text('busLiveSeconds').replace('{sec}', seconds) :
           text('busMinutes').replace('{min}', Math.ceil(seconds / 60));
         eta.textContent += ' · ' + clock.format(new Date(Date.parse(value.checkedAt) + item.seconds * 1000));
         if (compact) {
-          show(label.textContent + ' · ' + text('busLiveShort') + ' ' + eta.textContent);
+          show(item.line + ' ' + destination + ' · ' + text('busLiveShort') + ' ' + eta.textContent);
           return;
         }
+        const label = document.createElement('span');
+        label.className = 'bus-live-direction';
+        const badge = document.createElement('strong');
+        badge.className = 'bus-line-chip';
+        badge.textContent = item.line;
+        label.append(badge, destination);
         row.append(label, eta);
         list.append(row);
       }

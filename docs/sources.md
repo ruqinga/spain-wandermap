@@ -41,7 +41,7 @@ python scripts/build-bus-live.py
 
 Times are scheduled estimates in Europe/Madrid, based on the service calendar and times at the selected stop. The [official 23 page](https://alicante.vectalia.es/linea/linea-23-alicante-hospital-de-sant-joan-sant-joan-mutxamel/?group-id=679) remains available for operator information. The operator website's live estimate endpoint did not advertise cross-origin access to the GitHub Pages origin.
 
-The bus direction display uses GTFS headsigns and Vectalia's published stop order to tag Ida and Vuelta where the sequence matches. The 23 and 23N terminal headsigns are displayed as Alicante and Mutxamel. The platform build uses printed pole codes, reviewed overrides in `bus-directions.js` and shared official identifiers between subsets of the same GVA feed. It keeps opposite poles separate. The municipal stop builder downloads the [Ayuntamiento de Alicante stop catalogue](https://movilidad.alicante.es/asmpois) and checks its stop IDs against the Worker catalogue before rebuilding its exact links.
+The bus direction display uses a line badge and the GTFS destination. The 23 and 23N terminal headsigns are displayed as Alicante and Mutxamel. The platform build uses printed pole codes, reviewed overrides in `bus-directions.js` and shared official identifiers between subsets of the same GVA feed. It groups same-area stops within 80 m when their names match after removing the whole word `front` and normalizing case and whitespace. Reviewed exclusions take precedence. Same-name pairs beyond 80 m are logged for review. Each confirmed pole retains its own board link. The municipal stop builder downloads the [Ayuntamiento de Alicante stop catalogue](https://movilidad.alicante.es/asmpois) and checks its stop IDs against the Worker catalogue before rebuilding its exact links.
 
 ### Vectalia stop QR board links
 
@@ -55,7 +55,7 @@ curl -fL 'https://alibus.es/data/line-details/elxRodalia.9c390b711599.json' -o .
 python scripts/build-vectalia-codes.py .cache/alibus-stops.json .cache/alicante.958fc346ba4c.json
 ```
 
-For later snapshots, use the `alicante` and `elxRodalia` paths in the downloaded manifest and save each file under its manifest filename. Run `python scripts/build-platforms.py` after the city and province pole files are ready. It checks the reviewed overrides and writes `cities/alicante-platforms.json`. The map uses the Alicante board for platforms with confirmed codes on both boards. Different platforms may reuse four-digit numbers in different board networks, so those keys carry a board qualifier where needed.
+For later snapshots, use the `alicante` and `elxRodalia` paths in the downloaded manifest and save each file under its manifest filename. Run `python scripts/build-platforms.py` after the city and province pole files are ready. It checks the reviewed overrides and writes `cities/alicante-platforms.json`. A platform can expose multiple confirmed pole codes for the corresponding boards. Different platforms may reuse four-digit numbers in different board networks, so those keys carry a board qualifier where needed.
 
 ## Alicante province boundary
 

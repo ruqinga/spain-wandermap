@@ -37,5 +37,6 @@ export const introductions = {
   "ori-cat": [["这座哥特式主教座堂很适合作为奥里韦拉老城散步的一站。绕着教堂走一段，可以从不同街口看入口和钟楼。"],["La catedral gótica es una parada del paseo por el casco histórico de Orihuela. Rodéala para ver las portadas y el campanario desde distintas calles."]],
   "ori-santo": [["这座建筑群曾是修道院和大学，里面有不同年代的回廊。可以从看临街门面开始，再查官方介绍里的参观安排。"],["El conjunto fue convento y universidad, y reúne claustros de distintas épocas. Empieza por la fachada a la calle y consulta la ficha oficial si quieres organizar la visita al interior."]],
   "rosa": [["粉红盐湖也是托雷维耶哈制盐区的一部分。想近看盐田，可以先到盐田运营方网站查正式参观线路和集合地点。"],["La laguna rosada forma parte de la zona salinera de Torrevieja. Para ver las salinas de cerca, consulta en la web de las salinas los recorridos de visita y su punto de salida."]],
-  "xixona": [["在镇外的牛轧糖博物馆，可以了解杏仁等原料怎样做成希霍纳的糖果。出发前查旅游页面上的地址和参观链接，方便安排往返。"],["El museo explica cómo se transforma la almendra y otros ingredientes en turrón de Xixona. Como queda fuera del casco urbano, revisa la dirección y el enlace de visita antes de organizar la ida y la vuelta."]]
+  "xixona": [["在镇外的牛轧糖博物馆，可以了解杏仁等原料怎样做成希霍纳的糖果。出发前查旅游页面上的地址和参观链接，方便安排往返。"],["El museo explica cómo se transforma la almendra y otros ingredientes en turrón de Xixona. Como queda fuera del casco urbano, revisa la dirección y el enlace de visita antes de organizar la ida y la vuelta."]],
+  "mercat-sant-mateu": [["在阿尔科伊老城的圣马特乌市场逛逛，买些水果、熟食或当地食材。"],["El mercado de Sant Mateu está en el casco antiguo de Alcoi y ofrece fruta, productos preparados y otros alimentos en sus puestos."]]
 };

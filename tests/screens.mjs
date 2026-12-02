@@ -12,37 +12,64 @@ const browser = await chromium.launch({executablePath: process.env.CHROMIUM_BIN 
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const settle = page => page.waitForFunction(() => {
   const map = window.testMap;
-  return !map || (map.loaded() && map.areTilesLoaded() && !map.isMoving());
-}, null, {timeout: 60_000}).catch(() => {});
+  return map && (map.loaded() && map.areTilesLoaded() && !map.isMoving());
+}, null, {timeout: 60_000});
 try {
   for (const [name, width, height] of [['desktop', 1280, 800], ['mobile', 390, 844]]) {
     const context = await browser.newContext({viewport: {width, height},
       geolocation: {longitude: -0.484, latitude: 38.346, accuracy: 12}, permissions: ['geolocation']});
+    await context.route(new URL('favicon.ico', base).href, route => route.fulfill({status: 204}));
+    await context.route('https://wandermap-bus.2207997703.workers.dev/api/arrivals/*', route =>
+      route.fulfill({json: {arrivals: [], checkedAt: '2026-11-30T13:00:00Z'},
+        headers: {'Access-Control-Allow-Origin': '*'}}));
     const page = await context.newPage();
-    page.on('pageerror', error => console.log('pageerror', name, error.message));
-    page.on('console', message => { if (message.type() === 'error') console.log('console', name, message.text()); });
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'maplibregl', {
+        configurable: true,
+        set(library) {
+          this._maplibre = library;
+          const Map = library.Map;
+          library.Map = class extends Map {
+            constructor(options) {
+              super(options);
+              window.testMap = this;
+            }
+          };
+        },
+        get() { return this._maplibre; }
+      });
+    });
+    const screenshot = state => page.screenshot({path: `${out}/${prefix}-${name}-${state}.png`});
+    await page.clock.setFixedTime(new Date('2026-11-30T13:00:00Z'));
     await page.goto(base, {waitUntil: 'load'});
-    await page.waitForTimeout(4000);
     await settle(page);
-    await page.screenshot({path: `${out}/${prefix}-${name}-map.png`});
+    await page.locator('#mapArea option[value=province]').waitFor({state: 'attached'});
+    await page.evaluate(() => document.fonts.ready);
+    await screenshot('map');
+    const toggle = page.locator('#mapPanel > summary');
+    await toggle.click();
+    await screenshot('map-collapsed');
+    await toggle.click();
+    await page.locator('#mapArea').selectOption('province');
+    await settle(page);
+    await screenshot('province');
+    await page.locator('#mapArea').selectOption('alicante');
+    await settle(page);
     await page.click('#busButton');
-    await page.waitForTimeout(2500);
-    await page.screenshot({path: `${out}/${prefix}-${name}-bus.png`});
-    const stops = page.locator('#busModes [data-mode=stops]');
-    if (await stops.count()) {
-      await stops.click();
-      await page.waitForTimeout(1500);
-      await page.screenshot({path: `${out}/${prefix}-${name}-stops.png`});
-      await page.locator('#busResults .bus-row').first().click().catch(() => {});
-      await page.waitForTimeout(2000);
-      await page.screenshot({path: `${out}/${prefix}-${name}-stop.png`});
-      const onMap = page.getByText(/在地图上显示站点|Ver la parada en el mapa/).first();
-      if (await onMap.count()) {
-        await onMap.click();
-        await page.waitForTimeout(2500);
-        await page.screenshot({path: `${out}/${prefix}-${name}-stopmap.png`});
-      }
-    }
+    await page.locator('#busResults .bus-row').first().waitFor();
+    await screenshot('bus');
+    await page.locator('#busModes [data-mode=stops]').click();
+    await page.locator('#busSearch').fill('Av. Hospital, s.n');
+    const hospital = page.locator('#busResults .bus-row').filter({hasText: /Av. Hospital, s.n - Av. Alicante/});
+    await hospital.waitFor();
+    await screenshot('stops');
+    await hospital.click();
+    await page.locator('.bus-trip-group').first().waitFor();
+    await screenshot('stop');
+    await page.getByText(/在地图上显示站点|Ver la parada en el mapa/).click();
+    await page.locator('.bus-stop-pin').waitFor();
+    await settle(page);
+    await screenshot('stopmap');
     await context.close();
   }
 } finally {

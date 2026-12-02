@@ -7,7 +7,7 @@ A walking map with a Chinese or Spanish display of Alicante with a Mediterranean
 - Switch between 中文 and ES in the top bar. The map remembers your choice. OpenStreetMap labels use local names where a translation is missing.
 - Explore four categories, change map detail, or search for a landmark in either language.
 - Select an illustrated landmark for an introduction, or open its walking destination in Google Maps.
-- Use the bottom **Bus** tab to search urban routes or stops and show a line on the map. Choose a stop to see the next scheduled arrivals for the selected direction. Vectalia links provide live information and service changes. Open the **收藏 / Favoritos** tab for saved places.
+- Use the bottom **Bus** tab to search urban routes or stops and show a line on the map. Choose a stop to see the next scheduled arrivals for the selected direction. Vectalia links provide live information and service changes. Find saved stops and routes in the **收藏 / Favoritos** card above the Bus tabs.
 - Enable live location to see your position and movement direction when the device or GPS displacement can supply it. Select a landmark and choose **从定位处步行到此** to preview an estimated walking route.
 - Use **行程 / Itinerario** to see favorites and arrange up to 12 stops. Add places from their cards or the itinerary selector, or start with the sample coastal itinerary. Favorites and stops stay in this browser.
 - Route calculations use a bundled OpenStreetMap network for central Alicante. They run locally, including routes starting at your current position. The map displays a preview and estimated walking time. Opening the Google Maps link uses that separate service.
@@ -43,6 +43,9 @@ MAP_URL=http://localhost:8765/ CAPTURE_ONLY=v03 npm test
 ```
 
 ### 日常使用
+
+- 地图默认打开阿利坎特市区。右上角的设置面板可切换区域、探索主题和信息密度，点「«」收起。顶部栏的「地图」按钮已移除，可从底部「地图」标签返回地图，在区域菜单切回市区。
+- 公交页顶部的「收藏」卡片集中显示常用站点和线路。相邻的同名双向站合并显示，班次按「线路 → 目的地」区分。放大地图可点击蓝边站点，站点详情中的「在地图上显示站点」会突出显示该站。
 
 - 公交页默认显示阿利坎特市区，可切换到全省、各城际区域或 TRAM 有轨电车。站点详情合并同一月台的线路与计划班次。有站牌代码的 Vectalia 站点可打开官方实时到站页面。
 - 公交页的「附近站点」在授权定位后列出最近 5 站，按直线距离排序。有实时预估时显示实时信息，否则显示计划班次。站点和线路可点星标，并在公交页的「收藏」中打开。
