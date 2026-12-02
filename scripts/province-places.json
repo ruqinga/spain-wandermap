@@ -1,0 +1,1284 @@
+[
+ {
+  "id": "hort",
+  "es": "Huerto del Cura · Palmeral de Elche",
+  "zh": "埃尔切棕榈林·神父花园",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Elx / Elche",
+  "area": "elx-rodalia",
+  "category": "nature",
+  "art": "park",
+  "osm": "node/4228167657",
+  "anchor": "node/4228167657",
+  "lon": -0.6915879,
+  "lat": 38.2639717,
+  "minDensity": 1,
+  "source": "https://huertodelcura.com/",
+  "intro": {
+   "zh": [
+    "在这座植物园里，可以沿园路近看棕榈树和仙人掌。留意从同一树干分出多枝的帝王棕榈，出发前可在园方网站查参观安排。"
+   ],
+   "es": [
+    "Los caminos de este jardín botánico pasan entre palmeras y cactus. Busca la Palmera Imperial, cuyos brazos nacen de un mismo tronco, y consulta la visita en la web del jardín."
+   ]
+  },
+  "photos": [
+   [
+    "Huerto del Cura, Elche, España, 2014-07-05, DD 35.JPG",
+    "./assets/places/province/hort-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Huerto_del_Cura,_Elche,_Espa%C3%B1a,_2014-07-05,_DD_35.JPG",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "basilica",
+  "es": "Basílica de Santa María",
+  "zh": "圣玛丽亚圣殿",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Elx / Elche",
+  "area": "elx-rodalia",
+  "category": "history",
+  "art": "church",
+  "osm": "relation/9839127",
+  "anchor": "relation/9839127",
+  "lon": -0.6974635,
+  "lat": 38.2671266,
+  "minDensity": 1,
+  "source": "https://basilicasantamariaelche.es/conoce-la-basilica/",
+  "intro": {
+   "zh": [
+    "先在广场上看看圣殿的巴洛克式门面，再绕到另一侧看蓝色穹顶。这里也是埃尔切圣母升天剧的演出场所，可先查教堂网站了解参观安排。"
+   ],
+   "es": [
+    "Desde la plaza puedes detenerte ante la portada barroca y rodear el templo para ver la cúpula azul. La basílica acoge el Misteri d’Elx. Consulta su web para organizar la visita."
+   ]
+  },
+  "photos": [
+   [
+    "Basílica de Santa María, Elche, España, 2014-07-05, DD 03.JPG",
+    "./assets/places/province/basilica-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_de_Santa_Mar%C3%ADa,_Elche,_Espa%C3%B1a,_2014-07-05,_DD_03.JPG",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "mahe",
+  "es": "Museu Arqueològic i d’Història d’Elx · MAHE",
+  "zh": "埃尔切考古与历史博物馆",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Elx / Elche",
+  "area": "elx-rodalia",
+  "category": "history",
+  "art": "museum",
+  "osm": "way/75379502",
+  "anchor": "way/75379502",
+  "lon": -0.6976462,
+  "lat": 38.2681595,
+  "minDensity": 2,
+  "source": "https://www.elche.es/museos/mahe/",
+  "intro": {
+   "zh": [
+    "这座博物馆分考古和城市历史两部分，历史展区设在阿尔塔米拉宫。可以和附近的圣玛丽亚圣殿安排在同一次老城散步中。"
+   ],
+   "es": [
+    "El museo separa el recorrido arqueológico del dedicado a la historia de Elche, que ocupa el palacio de Altamira. Su ubicación en el casco histórico permite combinarlo con la basílica en el mismo paseo."
+   ]
+  },
+  "photos": [
+   [
+    "Palacio de Altamira, Elche, España, 2014-07-05, DD 01.JPG",
+    "./assets/places/province/mahe-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Palacio_de_Altamira,_Elche,_Espa%C3%B1a,_2014-07-05,_DD_01.JPG",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "elx-park",
+  "es": "Parc Municipal",
+  "zh": "埃尔切市政公园",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Elx / Elche",
+  "area": "elx-rodalia",
+  "category": "nature",
+  "art": "park",
+  "osm": "way/28520777",
+  "anchor": "way/28520777",
+  "lon": -0.69809,
+  "lat": 38.2695648,
+  "minDensity": 2,
+  "source": "https://www.visitelche.com/wp-content/uploads/sites/8/2020/06/Parque-Municipal-castellano.pdf#page=2",
+  "intro": {
+   "zh": [
+    "公园把几片棕榈园连在一起，适合在逛老城时找个地方歇歇脚。顺着园路找一找过去借灌溉渠水力运转的皇家磨坊。"
+   ],
+   "es": [
+    "El parque reúne varios huertos de palmeras y queda a mano para hacer una pausa durante un paseo por el centro. Entre sus caminos puedes buscar el Molí del Real, un antiguo molino movido por el agua de la acequia."
+   ]
+  },
+  "photos": [
+   [
+    "Parque municipal, Elche, España, 2014-07-05, DD 20.JPG",
+    "./assets/places/province/elx-park-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Parque_municipal,_Elche,_Espa%C3%B1a,_2014-07-05,_DD_20.JPG",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "pola-castle",
+  "es": "Castillo-Fortaleza de Santa Pola",
+  "zh": "圣波拉城堡要塞",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Santa Pola",
+  "area": "elx-rodalia",
+  "category": "history",
+  "art": "castle",
+  "osm": "relation/174305",
+  "anchor": "relation/174305",
+  "lon": -0.5549616,
+  "lat": 38.1921815,
+  "minDensity": 1,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/santa-pola/monumentos/castillo-fortaleza",
+  "intro": {
+   "zh": [
+    "这座要塞原本用来守卫海岸。到城堡广场时，可以先沿外墙走一圈，再按官方页面安排参观。"
+   ],
+   "es": [
+    "La fortaleza se construyó para defender la costa. Empieza por la plaza del Castillo para apreciar los muros y consulta la ficha oficial antes de organizar la visita."
+   ]
+  },
+  "photos": [
+   [
+    "Santa Pola Castillo-Fortaleza.JPG",
+    "./assets/places/province/pola-castle-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Santa_Pola_Castillo-Fortaleza.JPG",
+    "Zeisterre",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "pola-salt",
+  "es": "Salines de Santa Pola · Museu de la Sal",
+  "zh": "圣波拉盐田·盐业博物馆",
+  "comarca": "Baix Vinalopó",
+  "municipality": "Santa Pola (access) / Elx",
+  "area": "elx-rodalia",
+  "category": "nature",
+  "art": "park",
+  "osm": "relation/10293945",
+  "anchor": "node/3015407501",
+  "lon": -0.5711472,
+  "lat": 38.1974361,
+  "minDensity": 2,
+  "source": "https://parquesnaturales.gva.es/estatico/parques/guias/SantaPola.pdf",
+  "intro": {
+   "zh": [
+    "盐池和湿地紧挨着，能看到制盐如何利用不同的水池。可以从盐业博物馆开始，按公园指南选一段步道或观鸟点。"
+   ],
+   "es": [
+    "Las balsas de evaporación forman parte de un humedal donde se puede observar cómo conviven la sal y las aves. Empieza por el Museo de la Sal y elige un itinerario o un punto de observación con el plano del parque."
+   ]
+  },
+  "photos": [
+   [
+    "Museo de la Sal en el Parque Natural de las Salinas de Santa Pola.jpg",
+    "./assets/places/province/pola-salt-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museo_de_la_Sal_en_el_Parque_Natural_de_las_Salinas_de_Santa_Pola.jpg",
+    "Vanbasten 23",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "llevant",
+  "es": "Platja de Llevant",
+  "zh": "贝尼多姆莱万特海滩",
+  "comarca": "Marina Baixa",
+  "municipality": "Benidorm",
+  "area": "marina-baixa",
+  "category": "leisure",
+  "art": "beach",
+  "osm": "way/59061057",
+  "anchor": "way/59061057",
+  "lon": -0.1113253,
+  "lat": 38.5341494,
+  "minDensity": 1,
+  "source": "https://benidorm.org/es/filmoffice/localizaciones/paseos-maritimos-playas-urbanas-y-calas/playa-y-paseo-de-levante",
+  "intro": {
+   "zh": [
+    "海滩沿着贝尼多姆城区展开，沙滩旁有一条长步道。想在同一趟散步里看海和城市天际线，可以沿步道走一段。"
+   ],
+   "es": [
+    "La playa se abre frente al perfil urbano de Benidorm y tiene un paseo paralelo a la arena. Recorre un tramo del paseo si quieres ver juntos el mar y los edificios de la primera línea."
+   ]
+  },
+  "photos": [
+   [
+    "Playa de Levante, Benidorm, España, 2014-07-02, DD 86.JPG",
+    "./assets/places/province/llevant-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Playa_de_Levante,_Benidorm,_Espa%C3%B1a,_2014-07-02,_DD_86.JPG",
+    "Diego Delso",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "altea",
+  "es": "Casco antiguo de Altea · Plaça de l’Església",
+  "zh": "阿尔特阿老城·教堂广场",
+  "comarca": "Marina Baixa",
+  "municipality": "Altea",
+  "area": "marina-baixa",
+  "category": "history",
+  "art": "street",
+  "osm": "way/114707287",
+  "anchor": "way/114707287",
+  "lon": -0.0515784,
+  "lat": 38.5987185,
+  "minDensity": 1,
+  "source": "https://www.spain.info/es/destino/altea/",
+  "intro": {
+   "zh": [
+    "沿着白墙老街往坡顶走，可以看到蓝瓦教堂和朝向地中海的观景台。想少爬一段坡，也可沿海边散步。由阿利坎特出发，通常要在贝尼多姆一带换乘，建议预留半天以上并查当天班次。"
+   ],
+   "es": [
+    "Las calles blancas del casco antiguo suben hacia la iglesia de cúpulas azules y los miradores al Mediterráneo. Desde Alicante consulta en TRAM la conexión en el entorno de Benidorm."
+   ]
+  },
+  "photos": [
+   [
+    "Altea old town.jpg",
+    "./assets/places/altea-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Altea_old_town.jpg",
+    "Astronautilus",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0"
+   ],
+   [
+    "Altea (33363090614).jpg",
+    "./assets/places/altea-1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Altea_(33363090614).jpg",
+    "Jason Boldero from UK",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0"
+   ]
+  ]
+ },
+ {
+  "id": "guadalest",
+  "es": "Castell de Guadalest",
+  "zh": "瓜达莱斯特城堡",
+  "comarca": "Marina Baixa",
+  "municipality": "El Castell de Guadalest",
+  "area": "marina-baixa",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/1427774020",
+  "anchor": "way/1427774020",
+  "lon": -0.1971821,
+  "lat": 38.6771235,
+  "minDensity": 1,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/el-castell-de-guadalest/monumentos/castillo-de-san-jose",
+  "intro": {
+   "zh": [
+    "圣何塞城堡的遗迹立在老村上方的岩石上。可以先找岩壁上的城堡轮廓，再查看官方页面了解参观方式。"
+   ],
+   "es": [
+    "Los restos del castillo de San José ocupan la peña que domina el núcleo antiguo. Desde el pueblo puedes buscar la silueta de la fortificación y consultar la ficha oficial para preparar la subida."
+   ]
+  },
+  "photos": [
+   [
+    "Casa Orduña, castell de l'Alcoçaiba i campanar.JPG",
+    "./assets/places/province/guadalest-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Casa_Ordu%C3%B1a,_castell_de_l%27Alco%C3%A7aiba_i_campanar.JPG",
+    "Joanbanjo",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "algar",
+  "es": "Fonts de l’Algar",
+  "zh": "阿尔加尔泉瀑",
+  "comarca": "Marina Baixa",
+  "municipality": "Callosa d’en Sarrià",
+  "area": "marina-baixa",
+  "category": "nature",
+  "art": "park",
+  "osm": "way/78814701",
+  "anchor": "way/78814701",
+  "lon": -0.0973581,
+  "lat": 38.6604489,
+  "minDensity": 2,
+  "source": "https://lasfuentesdelalgar.com/info_general/",
+  "intro": {
+   "zh": [
+    "阿尔加尔河沿途有瀑布和天然水潭，可以沿步道慢慢看。水边的路可能湿滑，出发前请查景区官网上的参观提示。"
+   ],
+   "es": [
+    "El sendero junto al Algar pasa por cascadas y pozas naturales. Lleva calzado adecuado para los tramos húmedos y consulta las indicaciones del paraje antes de salir."
+   ]
+  },
+  "photos": [
+   [
+    "Fuentes del Algar, Callosa de Ensarriá, Alicante, España, 2022-08-14, DD 17.jpg",
+    "./assets/places/province/algar-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Fuentes_del_Algar,_Callosa_de_Ensarri%C3%A1,_Alicante,_Espa%C3%B1a,_2022-08-14,_DD_17.jpg",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "vila",
+  "es": "Casas de colores de La Vila Joiosa",
+  "zh": "比利亚霍约萨彩色房屋",
+  "comarca": "Marina Baixa",
+  "municipality": "La Vila Joiosa / Villajoyosa",
+  "area": "marina-baixa",
+  "category": "history",
+  "art": "street",
+  "osm": "way/625654930",
+  "anchor": "way/625654930",
+  "lon": -0.2323177,
+  "lat": 38.5033662,
+  "minDensity": 2,
+  "source": "https://www.turismolavilajoiosa.com/localizaciones/casco-historico-y-casas-de-colores/",
+  "intro": {
+   "zh": [
+    "从海边步道看过去，一排排彩色房屋就在老城区边缘。可以沿阿尔塞纳尔街看临海的街景，拍照时记得给住户留出通道。"
+   ],
+   "es": [
+    "Desde el paseo marítimo se ven las fachadas pintadas que bordean el casco histórico. Recorre el carrer de l’Arsenal para acercarte al frente marítimo y deja libres las entradas de las viviendas."
+   ]
+  },
+  "photos": [
+   [
+    "Gekleurde huizen La Vila Joiosa.JPG",
+    "./assets/places/province/vila-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Gekleurde_huizen_La_Vila_Joiosa.JPG",
+    "Bic",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "ifac",
+  "es": "Penyal d’Ifac",
+  "zh": "伊法克岩山",
+  "comarca": "Marina Alta",
+  "municipality": "Calp / Calpe",
+  "area": "marina-alta",
+  "category": "nature",
+  "art": "hill",
+  "osm": "relation/2172136",
+  "anchor": "way/26330271",
+  "lon": 0.0735204,
+  "lat": 38.6375907,
+  "minDensity": 1,
+  "source": "https://www.calpe.es/es/descubre-calpe/espacios-naturales/pe%C3%B1on-de-ifach",
+  "intro": {
+   "zh": [
+    "石灰岩山从海里拔起，在卡尔佩海岸很容易认出。若打算登山，先看旅游局页面上的线路和公园提示。"
+   ],
+   "es": [
+    "La mole de roca caliza sobresale del litoral de Calp y se reconoce desde la costa. Si quieres subir, revisa antes la información de rutas y del parque que enlaza la oficina de turismo."
+   ]
+  },
+  "photos": [
+   [
+    "Peñón de Ifach, Calpe, España, 2014-07-01, DD 14.JPG",
+    "./assets/places/province/ifac-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pe%C3%B1%C3%B3n_de_Ifach,_Calpe,_Espa%C3%B1a,_2014-07-01,_DD_14.JPG",
+    "Diego Delso",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "denia",
+  "es": "Castell de Dénia",
+  "zh": "德尼亚城堡",
+  "comarca": "Marina Alta",
+  "municipality": "Dénia",
+  "area": "marina-alta",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/686347962",
+  "anchor": "way/686347962",
+  "lon": 0.1074895,
+  "lat": 38.842999,
+  "minDensity": 1,
+  "source": "https://denia.net/que-visitar/castillo-de-denia/",
+  "intro": {
+   "zh": [
+    "城堡在老城的山丘上，从高处可以往下看港口。走访时可以留意城墙和塔楼，出发前查旅游局的参观页面。"
+   ],
+   "es": [
+    "El castillo ocupa una colina del casco antiguo con vistas hacia el puerto. Fíjate en las murallas y las torres durante el recorrido y consulta la ficha de turismo antes de subir."
+   ]
+  },
+  "photos": [
+   [
+    "Dénia castillo.jpg",
+    "./assets/places/province/denia-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:D%C3%A9nia_castillo.jpg",
+    "Txo",
+    "CC0",
+    "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "nau",
+  "es": "Cap de la Nau",
+  "zh": "拉瑙角",
+  "comarca": "Marina Alta",
+  "municipality": "Xàbia / Jávea",
+  "area": "marina-alta",
+  "category": "nature",
+  "art": "hill",
+  "osm": "node/4843241558",
+  "anchor": "node/4843241558",
+  "lon": 0.2310518,
+  "lat": 38.7319029,
+  "minDensity": 2,
+  "source": "https://www.comunitatvalenciana.com/es/itinerarios/miradores-de-javea",
+  "intro": {
+   "zh": [
+    "拉瑙角是哈维亚海岸观景路线上的一站。从这里看悬崖和开阔海面，可以和同一条路线上的其他观景点一起安排。"
+   ],
+   "es": [
+    "El cabo forma parte de la ruta de miradores de Xàbia. Acércate por las vistas de los acantilados y el mar abierto, y consulta el itinerario si quieres enlazarlo con otro mirador."
+   ]
+  },
+  "photos": [
+   [
+    "Cap de la Nau.jpg",
+    "./assets/places/province/nau-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Cap_de_la_Nau.jpg",
+    "Dan4708",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "montgo",
+  "es": "Parc Natural del Montgó · Centre d’Interpretació",
+  "zh": "蒙特戈自然公园·解说中心",
+  "comarca": "Marina Alta",
+  "municipality": "Dénia (access) / Xàbia",
+  "area": "marina-alta",
+  "category": "nature",
+  "art": "hill",
+  "osm": "relation/1201541",
+  "anchor": "way/178181243",
+  "lon": 0.1105599,
+  "lat": 38.8351876,
+  "minDensity": 2,
+  "source": "https://parquesnaturales.gva.es/estatico/parques/guias/Montgo.pdf#page=2",
+  "intro": {
+   "zh": [
+    "蒙特戈山横在德尼亚和哈维亚之间。可以先到德尼亚的公园解说中心，再用园方指南挑一条适合自己体力的路线。"
+   ],
+   "es": [
+    "El Montgó se levanta entre Dénia y Xàbia. Puedes empezar por el centro de interpretación de Dénia y usar la guía del parque para elegir un sendero adecuado al esfuerzo que quieras hacer."
+   ]
+  },
+  "photos": [
+   [
+    "Montgo.jpg",
+    "./assets/places/province/montgo-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Montgo.jpg",
+    "Echiner",
+    "CC BY-SA 3.0",
+    "http://creativecommons.org/licenses/by-sa/3.0/"
+   ]
+  ]
+ },
+ {
+  "id": "san-juan",
+  "es": "Platja de Sant Joan",
+  "zh": "圣胡安海滩",
+  "comarca": "L’Alacantí",
+  "municipality": "Alacant / Alicante",
+  "area": "alicante-metro",
+  "category": "leisure",
+  "art": "beach",
+  "osm": "way/19563217",
+  "anchor": "way/19563217",
+  "lon": -0.4097663,
+  "lat": 38.3703033,
+  "minDensity": 1,
+  "source": "https://alicanteturismo.com/playas/playa-de-san-juan/",
+  "intro": {
+   "zh": [
+    "比市中心的波斯蒂格特海滩更开阔，细沙海岸旁是长长的海滨步道。可以从市区搭有轨电车，再沿尼萨大道找一处坐下来晒太阳。周末和夏季也会热闹，出发前查当日电车时刻。"
+   ],
+   "es": [
+    "Playa amplia de arena fina, junto al paseo de la avenida de Niza. Desde el centro se puede llegar en TRAM. Consulta horarios y cuenta con más afluencia en verano."
+   ]
+  },
+  "photos": [
+   [
+    "Playa de San Juan desde el Cabo de la Huerta, Alicante.jpg",
+    "./assets/places/sanjuan-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Playa_de_San_Juan_desde_el_Cabo_de_la_Huerta,_Alicante.jpg",
+    "JPOK",
+    "CC0",
+    "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   ],
+   [
+    "Playa de San Juan, Alicante.jpg",
+    "./assets/places/sanjuan-1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Playa_de_San_Juan,_Alicante.jpg",
+    "JPOK",
+    "CC0",
+    "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "tabarca",
+  "es": "Illa de Tabarca",
+  "zh": "塔巴尔卡岛",
+  "comarca": "L’Alacantí",
+  "municipality": "Alacant / Alicante",
+  "area": "alicante-metro",
+  "category": "history",
+  "art": "street",
+  "osm": "way/157809764",
+  "anchor": "way/505256432",
+  "lon": -0.4784248,
+  "lat": 38.1669625,
+  "minDensity": 1,
+  "source": "https://alicanteturismo.com/isla-de-tabarca/",
+  "intro": {
+   "zh": [
+    "瓦伦西亚自治区唯一有人居住的岛屿。可从阿利坎特港搭船，逛岛西侧的城墙、巷子和海滩。天气和海况合适时，可在允许的区域浮潜。半天适合简逛，出发前先确认回程船班。"
+   ],
+   "es": [
+    "Única isla habitada de la Comunitat Valenciana. Desde el puerto de Alicante salen barcos para visitar el recinto amurallado y la playa. Consulta el regreso y las condiciones del mar antes de hacer snorkel."
+   ]
+  },
+  "photos": [
+   [
+    "Playa Tabarca.jpg",
+    "./assets/places/tabarca-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Playa_Tabarca.jpg",
+    "benidormone",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0"
+   ],
+   [
+    "Tabarca Island-Alicante (Spain) - 48502230586.jpg",
+    "./assets/places/tabarca-1.jpg",
+    "https://commons.wikimedia.org/wiki/File:Tabarca_Island-Alicante_(Spain)_-_48502230586.jpg",
+    "Jose A.",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0"
+   ]
+  ]
+ },
+ {
+  "id": "huertas",
+  "es": "Cap de l’Horta · calas",
+  "zh": "韦尔塔斯角海湾",
+  "comarca": "L’Alacantí",
+  "municipality": "Alacant / Alicante",
+  "area": "alicante-metro",
+  "category": "nature",
+  "art": "hill",
+  "osm": "way/34091813",
+  "anchor": "way/34091813",
+  "lon": -0.4194052,
+  "lat": 38.3550939,
+  "minDensity": 2,
+  "source": "https://alicanteturismo.com/sendero/cabo-de-las-huertas/",
+  "intro": {
+   "zh": [
+    "沿海小路串起几处岩石海湾，可以边走边看海。路面有碎石和岩面，穿一双适合走不平路面的鞋。"
+   ],
+   "es": [
+    "El sendero costero enlaza pequeñas calas rocosas con vistas al mar. Calza zapatos que agarren bien para caminar por los tramos de piedra."
+   ]
+  },
+  "photos": [
+   [
+    "Faro del Cabo de las Huertas.JPG",
+    "./assets/places/province/huertas-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Faro_del_Cabo_de_las_Huertas.JPG",
+    "Antonio Gómez~commonswiki",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "canelobre",
+  "es": "Cuevas del Canelobre",
+  "zh": "卡内洛夫雷洞穴",
+  "comarca": "L’Alacantí",
+  "municipality": "Busot",
+  "area": "alicante-metro",
+  "category": "nature",
+  "art": "hill",
+  "osm": "node/391257456",
+  "anchor": "node/391257456",
+  "lon": -0.4117873,
+  "lat": 38.5104971,
+  "minDensity": 2,
+  "source": "https://turismobusot.com/que-ver/las-cuevas-del-canelobre",
+  "intro": {
+   "zh": [
+    "洞穴位于卡韦索多尔山坡，主洞室的高顶下能看到钟乳石和石笋。上山前请在布索特旅游网站查看参观和到达方式。"
+   ],
+   "es": [
+    "En la ladera del Cabeçó d’Or, la gran sala de la cueva permite ver estalactitas y estalagmitas bajo una bóveda alta. Consulta en Turismo Busot cómo llegar y preparar la visita antes de subir."
+   ]
+  },
+  "photos": [
+   [
+    "La grotte de canelobre - panoramio.jpg",
+    "./assets/places/province/canelobre-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:La_grotte_de_canelobre_-_panoramio.jpg",
+    "chisloup",
+    "CC BY 3.0",
+    "https://creativecommons.org/licenses/by/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "pont",
+  "es": "Pont de Sant Jordi",
+  "zh": "阿尔科伊圣乔治桥",
+  "comarca": "L’Alcoià",
+  "municipality": "Alcoi / Alcoy",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "street",
+  "osm": "way/95263879",
+  "anchor": "way/95263879",
+  "lon": -0.4754697,
+  "lat": 38.7003036,
+  "minDensity": 1,
+  "source": "https://www.comunitatvalenciana.com/es/inspirate/ruta-puentes-alcoy",
+  "intro": {
+   "zh": [
+    "圣乔治桥跨过巴尔切利河谷，把老城与城市扩展区连在一起。过桥时可以停下来看看河谷两侧的城市布局。"
+   ],
+   "es": [
+    "El puente cruza el barranco del Barxell y enlaza el centro histórico con el ensanche. Al cruzarlo, detente a mirar cómo se distribuye la ciudad a ambos lados del barranco."
+   ]
+  },
+  "photos": [
+   [
+    "Pont de Sant Jordi, Alcoi, País Valencià.JPG",
+    "./assets/places/province/pont-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pont_de_Sant_Jordi,_Alcoi,_Pa%C3%ADs_Valenci%C3%A0.JPG",
+    "Joanbanjo",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "alcoi-centre",
+  "es": "Centre d’Alcoi · Plaça d’Espanya",
+  "zh": "阿尔科伊市中心·西班牙广场",
+  "comarca": "L’Alcoià",
+  "municipality": "Alcoi / Alcoy",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "street",
+  "osm": "way/1069951992",
+  "anchor": "way/1069951992",
+  "lon": -0.4730742,
+  "lat": 38.6979643,
+  "minDensity": 2,
+  "source": "https://home.ticketalcoi.com/ca/recintos/plaza-de-espana/",
+  "intro": {
+   "zh": [
+    "西班牙广场旁就是市政厅，可以把这里当作逛阿尔科伊市中心的起点。先在广场认认方向，再选一条周边街巷走走。"
+   ],
+   "es": [
+    "La Plaça d’Espanya, junto al Ayuntamiento, es un buen punto de partida para orientarse por el centro de Alcoi. Empieza en la plaza y dedica un rato a recorrer las calles próximas."
+   ]
+  },
+  "photos": [
+   [
+    "Plaça, Alcoi, País Valencià.JPG",
+    "./assets/places/province/alcoi-centre-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pla%C3%A7a,_Alcoi,_Pa%C3%ADs_Valenci%C3%A0.JPG",
+    "Joanbanjo",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "font-roja",
+  "es": "Carrascal de la Font Roja · Santuari",
+  "zh": "红泉山自然公园·圣殿步道口",
+  "comarca": "L’Alcoià",
+  "municipality": "Alcoi (access) / Ibi",
+  "area": "alcoi-interurban",
+  "category": "nature",
+  "art": "park",
+  "osm": "relation/10298065",
+  "anchor": "way/173746976",
+  "lon": -0.5405683,
+  "lat": 38.6652697,
+  "minDensity": 2,
+  "source": "https://www.alcoi.org/es/areas/medi_ambient/rutes/arees_recreatives/area_recreativa_0011.html",
+  "intro": {
+   "zh": [
+    "可以从红泉圣殿旁的休憩区开始，走进山坡上的树林。先查市政府的步道资料，再按时间和体力选路线。"
+   ],
+   "es": [
+    "El área recreativa junto al santuario sirve de punto de partida para adentrarse en el bosque. Consulta las rutas municipales y elige un recorrido que encaje con el tiempo y el esfuerzo previstos."
+   ]
+  },
+  "photos": [
+   [
+    "Bajando desde \"El menejador\" por la senda. Vista del Santuario.JPG",
+    "./assets/places/province/font-roja-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Bajando_desde_%22El_menejador%22_por_la_senda._Vista_del_Santuario.JPG",
+    "Gabriel Barrachina",
+    "CC BY-SA 3.0 es",
+    "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "banyeres",
+  "es": "Castell de Banyeres de Mariola",
+  "zh": "巴涅雷斯德马里奥拉城堡",
+  "comarca": "L’Alcoià",
+  "municipality": "Banyeres de Mariola",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/482332235",
+  "anchor": "way/482332235",
+  "lon": -0.657779,
+  "lat": 38.715466,
+  "minDensity": 2,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/banyeres-de-mariola/monumentos/castillo-de-banyeres-de-mariola",
+  "intro": {
+   "zh": [
+    "城堡的主塔在山顶，从镇上就能认出。沿老街往上走时，可以回头看看山坡上的街道和镇外的地形。"
+   ],
+   "es": [
+    "La torre principal del castillo se distingue desde las calles de Banyeres. Durante la subida por el casco antiguo, vuelve la vista hacia el pueblo y el paisaje que lo rodea."
+   ]
+  },
+  "photos": [
+   [
+    "Banyeres. Castell 2.JPG",
+    "./assets/places/province/banyeres-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Banyeres._Castell_2.JPG",
+    "Enrique Íñiguez Rodríguez (Qoan)",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "ibi",
+  "es": "Museu Valencià del Joguet",
+  "zh": "伊比瓦伦西亚玩具博物馆",
+  "comarca": "L’Alcoià",
+  "municipality": "Ibi",
+  "area": "alcoi-interurban",
+  "category": "art",
+  "art": "museum",
+  "osm": "node/1790366220",
+  "anchor": "node/1790366220",
+  "lon": -0.5736606,
+  "lat": 38.6250916,
+  "minDensity": 2,
+  "source": "https://www.ibi.es/turismo/museo-del-juguete/",
+  "intro": {
+   "zh": [
+    "博物馆设在旧玩具厂里，可以借展品了解伊比的玩具制造史。看看不同年代的玩具在材料和造型上有什么变化。"
+   ],
+   "es": [
+    "El museo ocupa una antigua fábrica y recorre la historia juguetera de Ibi. Fíjate en cómo cambian los materiales y el diseño de los juguetes de una época a otra."
+   ]
+  },
+  "photos": [
+   [
+    "Museo Valenciano del Juguete de Ibi.jpg",
+    "./assets/places/province/ibi-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museo_Valenciano_del_Juguete_de_Ibi.jpg",
+    "Javiertrad",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "castalla",
+  "es": "Castell de Castalla",
+  "zh": "卡斯塔利亚城堡",
+  "comarca": "L’Alcoià",
+  "municipality": "Castalla",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "castle",
+  "osm": "relation/2790625",
+  "anchor": "relation/2790625",
+  "lon": -0.6731451,
+  "lat": 38.5975346,
+  "minDensity": 2,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/castalla/monumentos/castillo-y-murallas-de-castalla",
+  "intro": {
+   "zh": [
+    "城堡建在卡斯塔利亚上方的山脊上。可以从镇上慢慢走近，沿途看看城墙与山坡的关系，并事先查市政府的参观资料。"
+   ],
+   "es": [
+    "El castillo se alza sobre la loma que domina Castalla. Durante la subida desde el pueblo, fíjate en cómo los muros se adaptan al terreno y consulta la información municipal para preparar la visita."
+   ]
+  },
+  "photos": [
+   [
+    "Vista del Castell de Castalla.jpg",
+    "./assets/places/province/castalla-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Vista_del_Castell_de_Castalla.jpg",
+    "Joanbanjo",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "cocentaina",
+  "es": "Palau Comtal de Cocentaina",
+  "zh": "科森泰纳伯爵宫",
+  "comarca": "El Comtat",
+  "municipality": "Cocentaina",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/239551913",
+  "anchor": "way/239551913",
+  "lon": -0.4408642,
+  "lat": 38.7433532,
+  "minDensity": 2,
+  "source": "https://www.turismococentaina.com/es/palau-comtal",
+  "intro": {
+   "zh": [
+    "伯爵宫就在镇中心，从外面可以看出它厚重的防御式轮廓。若安排参观，留意官方页面介绍的金色厅及其壁画。"
+   ],
+   "es": [
+    "Desde el centro de Cocentaina se aprecia el aspecto fortificado del palacio. Si planeas visitarlo, busca en la web de turismo la información sobre la Sala Dorada y sus pinturas."
+   ]
+  },
+  "photos": [
+   [
+    "Cocentaina, el palau comtal.JPG",
+    "./assets/places/province/cocentaina-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Cocentaina,_el_palau_comtal.JPG",
+    "Joanbanjo",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "agres",
+  "es": "Santuari de la Mare de Déu del Castell",
+  "zh": "阿格雷斯圣母圣殿",
+  "comarca": "El Comtat",
+  "municipality": "Agres",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "church",
+  "osm": "way/171041204",
+  "anchor": "way/171041204",
+  "lon": -0.5151565,
+  "lat": 38.7759037,
+  "minDensity": 2,
+  "source": "https://www.agres.es/es/santuario-de-la-virgen-del-castillo/",
+  "intro": {
+   "zh": [
+    "圣殿在阿格雷斯村上方，靠着马里奥拉山坡。从村里往上走，可以顺路看看山坡下的村屋和周边景色。"
+   ],
+   "es": [
+    "El santuario se encuentra por encima de Agres, en la ladera de la Serra de Mariola. La subida desde el pueblo permite ver las casas y el entorno de la sierra desde otra altura."
+   ]
+  },
+  "photos": [
+   [
+    "Santuario de la Mare de Deu d'Agres.JPG",
+    "./assets/places/province/agres-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Santuario_de_la_Mare_de_Deu_d%27Agres.JPG",
+    "José Fco. Català Senent",
+    "CC BY-SA 2.5",
+    "https://creativecommons.org/licenses/by-sa/2.5"
+   ]
+  ]
+ },
+ {
+  "id": "planes",
+  "es": "Castell de Planes",
+  "zh": "普拉内斯城堡",
+  "comarca": "El Comtat",
+  "municipality": "Planes",
+  "area": "alcoi-interurban",
+  "category": "history",
+  "art": "castle",
+  "osm": "node/4242016858",
+  "anchor": "node/4242016858",
+  "lon": -0.3443546,
+  "lat": 38.7859135,
+  "minDensity": 2,
+  "source": "https://www.planes.es/patrimonio_cultural/castillo-de-planes/",
+  "intro": {
+   "zh": [
+    "城堡遗迹立在普拉内斯村上方，村里就能看到城墙沿山势展开。可先从街巷里找几处视角，再查镇政府页面安排近看。"
+   ],
+   "es": [
+    "Los restos del castillo se levantan sobre Planes y desde el pueblo se distingue cómo sigue el muro el perfil del cerro. Busca una perspectiva desde las calles y consulta la ficha municipal si quieres acercarte."
+   ]
+  },
+  "photos": [
+   [
+    "Castell de Planes.jpg",
+    "./assets/places/province/planes-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Castell_de_Planes.jpg",
+    "Dmarinov10",
+    "CC BY-SA 3.0 es",
+    "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "atalaya",
+  "es": "Castillo de la Atalaya",
+  "zh": "比列纳阿塔拉亚城堡",
+  "comarca": "Alt Vinalopó",
+  "municipality": "Villena",
+  "area": "vinalopo",
+  "category": "history",
+  "art": "castle",
+  "osm": "relation/8046264",
+  "anchor": "relation/8046264",
+  "lon": -0.8609748,
+  "lat": 38.6319058,
+  "minDensity": 1,
+  "source": "https://turismovillena.com/portfolio/castillo-de-atalaya/",
+  "intro": {
+   "zh": [
+    "城堡的主塔高出两重城墙，从老城街巷里很容易看见。可以先从山下看全貌，再查比列纳旅游局的参观信息。"
+   ],
+   "es": [
+    "La torre del homenaje sobresale entre los dos recintos amurallados y se distingue desde el casco antiguo. Mira primero el conjunto desde abajo y consulta en Turismo Villena cómo preparar la visita."
+   ]
+  },
+  "photos": [
+   [
+    "Castillo de la Atalaya, Villena.JPG",
+    "./assets/places/province/atalaya-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Castillo_de_la_Atalaya,_Villena.JPG",
+    "Superchilum",
+    "CC BY-SA 3.0 es",
+    "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "biar",
+  "es": "Castell de Biar",
+  "zh": "比亚尔城堡",
+  "comarca": "Alt Vinalopó",
+  "municipality": "Biar",
+  "area": "vinalopo",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/209087173",
+  "anchor": "way/209087173",
+  "lon": -0.7647225,
+  "lat": 38.631265,
+  "minDensity": 2,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/biar/monumentos/castillo-y-murallas-de-biar",
+  "intro": {
+   "zh": [
+    "比亚尔的城堡在老城上方，沿坡往上走时，石墙和主塔会逐渐露出来。可以把城堡和山脚下的老街排在同一趟散步里。"
+   ],
+   "es": [
+    "El castillo corona la parte alta de Biar. Al subir por el casco antiguo se van viendo los muros y la torre, así que merece la pena dedicar tiempo también a las calles del pueblo."
+   ]
+  },
+  "photos": [
+   [
+    "Castell de Biar des de la carretera de la Canyada.jpg",
+    "./assets/places/province/biar-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Castell_de_Biar_des_de_la_carretera_de_la_Canyada.jpg",
+    "Qoan (Enrique Íñiguez Rodríguez)",
+    "CC BY-SA 3.0",
+    "http://creativecommons.org/licenses/by-sa/3.0/"
+   ]
+  ]
+ },
+ {
+  "id": "petrer",
+  "es": "Castell de Petrer",
+  "zh": "佩特雷尔城堡",
+  "comarca": "Vinalopó Mitjà",
+  "municipality": "Petrer",
+  "area": "vinalopo",
+  "category": "history",
+  "art": "castle",
+  "osm": "way/165602689",
+  "anchor": "way/165602689",
+  "lon": -0.7677089,
+  "lat": 38.4842453,
+  "minDensity": 2,
+  "source": "https://turismopetrer.es/castillo/",
+  "intro": {
+   "zh": [
+    "城堡坐落在佩特雷尔老城上方，往上走时可以看到镇区在山脚展开。出发前可查旅游局页面，看看怎样把城堡和附近的城墙洞屋排在一起。"
+   ],
+   "es": [
+    "El castillo se levanta sobre el casco antiguo de Petrer y la subida ofrece vistas sobre el pueblo. Consulta en Turismo Petrer cómo combinarlo con las casas cueva de la muralla."
+   ]
+  },
+  "photos": [
+   [
+    "Castillo de Petrer.jpg",
+    "./assets/places/province/petrer-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Castillo_de_Petrer.jpg",
+    "OM.te",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "novelda-casa",
+  "es": "Casa Museo Modernista",
+  "zh": "诺韦尔达现代主义故居博物馆",
+  "comarca": "Vinalopó Mitjà",
+  "municipality": "Novelda",
+  "area": "vinalopo",
+  "category": "art",
+  "art": "museum",
+  "osm": "node/2318211088",
+  "anchor": "node/2318211088",
+  "lon": -0.7655191,
+  "lat": 38.3870078,
+  "minDensity": 2,
+  "source": "https://fundacionmediterraneo.es/centros/casa-museo-modernista/",
+  "intro": {
+   "zh": [
+    "这座宅邸保留了诺韦尔达现代主义建筑的室内装饰。走访时可以留意楼梯和房间里的装饰细节，参观安排以管理方页面为准。"
+   ],
+   "es": [
+    "La casa conserva interiores del modernismo de Novelda. Durante el recorrido, fíjate en la escalera y la decoración de las habitaciones, y consulta la web de la fundación para preparar la visita."
+   ]
+  },
+  "photos": [
+   [
+    "Novelda Jugendstil.jpg",
+    "./assets/places/province/novelda-casa-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Novelda_Jugendstil.jpg",
+    "Bernhard Hampp",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "pinoso",
+  "es": "Torre del Reloj",
+  "zh": "皮诺索钟楼",
+  "comarca": "Vinalopó Mitjà",
+  "municipality": "El Pinós / Pinoso",
+  "area": "vinalopo",
+  "category": "history",
+  "art": "street",
+  "osm": "node/6769519831",
+  "anchor": "node/6769519831",
+  "lon": -1.0412676,
+  "lat": 38.4043595,
+  "minDensity": 2,
+  "source": "https://www.pinoso.es/patrimonio_cultural/torre-del-reloj/",
+  "intro": {
+   "zh": [
+    "钟楼在皮诺索镇上方的高处，散步时很适合用来辨方向。走到附近可以看看钟面和塔身，再接着逛老街。"
+   ],
+   "es": [
+    "La torre del reloj se levanta en una parte alta de Pinoso y sirve de referencia para orientarse durante el paseo. Acércate a ver la esfera y la torre antes de continuar por el casco antiguo."
+   ]
+  },
+  "photos": [
+   [
+    "Pinós. Torre del Rellotge 2.JPG",
+    "./assets/places/province/pinoso-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Pin%C3%B3s._Torre_del_Rellotge_2.JPG",
+    "Enrique Íñiguez Rodríguez (Qoan)",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0"
+   ]
+  ]
+ },
+ {
+  "id": "ori-cat",
+  "es": "Catedral del Salvador y Santa María",
+  "zh": "奥里韦拉救主与圣玛丽亚主教座堂",
+  "comarca": "Baix Segura / Vega Baja",
+  "municipality": "Orihuela",
+  "area": "vega-baja",
+  "category": "history",
+  "art": "church",
+  "osm": "relation/15396000",
+  "anchor": "relation/15396000",
+  "lon": -0.94599,
+  "lat": 38.0858683,
+  "minDensity": 1,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/orihuela/monumentos/iglesia-catedral-del-salvador-y-santa-maria",
+  "intro": {
+   "zh": [
+    "这座哥特式主教座堂很适合作为奥里韦拉老城散步的一站。绕着教堂走一段，可以从不同街口看入口和钟楼。"
+   ],
+   "es": [
+    "La catedral gótica es una parada del paseo por el casco histórico de Orihuela. Rodéala para ver las portadas y el campanario desde distintas calles."
+   ]
+  },
+  "photos": [
+   [
+    "Catedral de Orihuela, Alicante.jpg",
+    "./assets/places/province/ori-cat-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Catedral_de_Orihuela,_Alicante.jpg",
+    "Deshrnndzz",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ },
+ {
+  "id": "ori-santo",
+  "es": "Colegio Diocesano Santo Domingo",
+  "zh": "奥里韦拉圣多明各学院",
+  "comarca": "Baix Segura / Vega Baja",
+  "municipality": "Orihuela",
+  "area": "vega-baja",
+  "category": "history",
+  "art": "church",
+  "osm": "relation/8474606",
+  "anchor": "relation/8474606",
+  "lon": -0.9414857,
+  "lat": 38.0892399,
+  "minDensity": 2,
+  "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/orihuela/monumentos/convento-de-santo-domingo",
+  "intro": {
+   "zh": [
+    "这座建筑群曾是修道院和大学，里面有不同年代的回廊。可以从看临街门面开始，再查官方介绍里的参观安排。"
+   ],
+   "es": [
+    "El conjunto fue convento y universidad, y reúne claustros de distintas épocas. Empieza por la fachada a la calle y consulta la ficha oficial si quieres organizar la visita al interior."
+   ]
+  },
+  "photos": [
+   [
+    "Orihuela - Colegio Diocesano de Santo Domingo 01.jpg",
+    "./assets/places/province/ori-santo-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Orihuela_-_Colegio_Diocesano_de_Santo_Domingo_01.jpg",
+    "Zarateman",
+    "CC0",
+    "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+   ]
+  ]
+ },
+ {
+  "id": "rosa",
+  "es": "Laguna de Torrevieja · Laguna Rosa",
+  "zh": "托雷维耶哈粉红盐湖",
+  "comarca": "Baix Segura / Vega Baja",
+  "municipality": "Torrevieja",
+  "area": "vega-baja",
+  "category": "nature",
+  "art": "park",
+  "osm": "relation/14660913",
+  "anchor": "way/44045786",
+  "lon": -0.6920766,
+  "lat": 37.9791516,
+  "minDensity": 1,
+  "source": "https://www.visitasalinasdetorrevieja.com/es/tren-turistico/",
+  "intro": {
+   "zh": [
+    "粉红盐湖也是托雷维耶哈制盐区的一部分。想近看盐田，可以先到盐田运营方网站查正式参观线路和集合地点。"
+   ],
+   "es": [
+    "La laguna rosada forma parte de la zona salinera de Torrevieja. Para ver las salinas de cerca, consulta en la web de las salinas los recorridos de visita y su punto de salida."
+   ]
+  },
+  "photos": [
+   [
+    "Laguna Salada de Torrevieja - 52451565734.jpg",
+    "./assets/places/province/rosa-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Laguna_Salada_de_Torrevieja_-_52451565734.jpg",
+    "Werner Wilmes",
+    "CC BY 2.0",
+    "https://creativecommons.org/licenses/by/2.0"
+   ]
+  ]
+ },
+ {
+  "id": "xixona",
+  "es": "Museo del Turrón",
+  "zh": "希霍纳牛轧糖博物馆",
+  "comarca": "L’Alacantí",
+  "municipality": "Xixona / Jijona",
+  "area": "alicante-metro",
+  "category": "food",
+  "art": "museum",
+  "osm": "node/3595089528",
+  "anchor": "node/3595089528",
+  "lon": -0.4857496,
+  "lat": 38.5143184,
+  "minDensity": 2,
+  "source": "https://museodelturron.com/web/",
+  "intro": {
+   "zh": [
+    "在镇外的牛轧糖博物馆，可以了解杏仁等原料怎样做成希霍纳的糖果。出发前查旅游页面上的地址和参观链接，方便安排往返。"
+   ],
+   "es": [
+    "El museo explica cómo se transforma la almendra y otros ingredientes en turrón de Xixona. Como queda fuera del casco urbano, revisa la dirección y el enlace de visita antes de organizar la ida y la vuelta."
+   ]
+  },
+  "photos": [
+   [
+    "Museo Antiguo.jpg",
+    "./assets/places/province/xixona-0.jpg",
+    "https://commons.wikimedia.org/wiki/File:Museo_Antiguo.jpg",
+    "Turrón 1880",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
+   ]
+  ]
+ }
+]

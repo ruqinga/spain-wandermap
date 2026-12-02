@@ -306,60 +306,6 @@ export const photos = {
       "https://creativecommons.org/licenses/by-sa/4.0"
     ]
   ],
-  "sanjuan": [
-    [
-      "Playa de San Juan desde el Cabo de la Huerta, Alicante.jpg",
-      "./assets/places/sanjuan-0.jpg",
-      "https://commons.wikimedia.org/wiki/File:Playa_de_San_Juan_desde_el_Cabo_de_la_Huerta,_Alicante.jpg",
-      "JPOK",
-      "CC0",
-      "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    ],
-    [
-      "Playa de San Juan, Alicante.jpg",
-      "./assets/places/sanjuan-1.jpg",
-      "https://commons.wikimedia.org/wiki/File:Playa_de_San_Juan,_Alicante.jpg",
-      "JPOK",
-      "CC0",
-      "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    ]
-  ],
-  "tabarca": [
-    [
-      "Playa Tabarca.jpg",
-      "./assets/places/tabarca-0.jpg",
-      "https://commons.wikimedia.org/wiki/File:Playa_Tabarca.jpg",
-      "benidormone",
-      "CC BY 2.0",
-      "https://creativecommons.org/licenses/by/2.0"
-    ],
-    [
-      "Tabarca Island-Alicante (Spain) - 48502230586.jpg",
-      "./assets/places/tabarca-1.jpg",
-      "https://commons.wikimedia.org/wiki/File:Tabarca_Island-Alicante_(Spain)_-_48502230586.jpg",
-      "Jose A.",
-      "CC BY 2.0",
-      "https://creativecommons.org/licenses/by/2.0"
-    ]
-  ],
-  "altea": [
-    [
-      "Altea old town.jpg",
-      "./assets/places/altea-0.jpg",
-      "https://commons.wikimedia.org/wiki/File:Altea_old_town.jpg",
-      "Astronautilus",
-      "CC BY 2.0",
-      "https://creativecommons.org/licenses/by/2.0"
-    ],
-    [
-      "Altea (33363090614).jpg",
-      "./assets/places/altea-1.jpg",
-      "https://commons.wikimedia.org/wiki/File:Altea_(33363090614).jpg",
-      "Jason Boldero from UK",
-      "CC BY 2.0",
-      "https://creativecommons.org/licenses/by/2.0"
-    ]
-  ],
   "santacruz": [
     [
       "Calle San Antonio, Alicante 03.jpg",

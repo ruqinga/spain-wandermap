@@ -87,3 +87,9 @@ python scripts/build-platforms.py
 To reproduce the inventory row for the expired San Vicente del Raspeig feed, download its [Mobility Database mirror](https://files.mobilitydatabase.org/mdb-2815/latest.zip) to `.cache/san-vicente.zip` and run the [inventory audit](province-sources.md). The published app uses the GVA metropolitan data for the eligible services in that area.
 
 `scripts/province-areas.json` defines the package names and agency assignments. The area build filters stops with the province polygon, retains scheduled stops from all trip variants, and produces the area index, line geometry and timetable files. The six TRAM services group the official route variants by line number. For building one licensed area, use `python scripts/build-bus.py --area AREA --prefix AREA: --data-date YYYY-MM-DD .cache/feed.zip` with `--name-zh` and `--name-es` for a new area. After a refresh, rerun pole matching and platform generation and bump `cacheName` in `sw.js` so previously cached schedules update.
+
+## Alicante province landmarks
+
+The 37 province places come from the Phase A selection in [province-places.md](province-places.md), which lists each OSM reference, official source and Commons photo. `scripts/province-places.json` is the committed source table. Rebuild the map modules from the repository root with `node scripts/build-province-places.mjs`. The script writes `cities/province-places.js`, `cities/province-intros.js` and `cities/province-photos.js`, and checks area ids, artwork keys, photo size and licences.
+
+Province photos live in `cities/province-photos.js` and `assets/places/province/`, separate from the central city photos. Altea, Playa de San Juan and Tabarca moved from the city excursion list to the province places and keep their existing photos in `assets/places/`. Introductions are original text written for this app. Coordinates © OpenStreetMap contributors, ODbL.
