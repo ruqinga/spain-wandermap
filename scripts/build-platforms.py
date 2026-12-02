@@ -4,19 +4,36 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from itertools import combinations
+from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = ROOT / 'cities'
+# The audited Luceros boarding poles have different regional services.
+REVIEWED_SEPARATE = [('2503', '2947')]
 
 
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
+def comparable_name(name):
+    name = re.sub(r'\bfront\b', '', name, flags=re.IGNORECASE)
+    return re.sub(r'\s+([,–—-])', r'\1', ' '.join(name.split())).casefold()
+
+
+def distance(first, second):
+    lon_a, lat_a = map(radians, first[2:4])
+    lon_b, lat_b = map(radians, second[2:4])
+    angle = sin((lat_b - lat_a) / 2) ** 2 + cos(lat_a) * cos(lat_b) * sin((lon_b - lon_a) / 2) ** 2
+    return 2 * 6371000 * asin(sqrt(angle))
+
+
 def main():
     urban = read(CITIES / 'alicante-bus.json')['stops']
     metro = read(CITIES / 'alicante-metro.json')['stops']
+    area_stops = {'alicante': {**urban, **metro}}
     codes = {stop: ('Alicante', stop) for stop in urban if re.fullmatch(r'[0-9]{4}', stop)}
     codes.update({stop: ('Alicante', code) for stop, code in
                   read(CITIES / 'alicante-vectalia-codes.json').items()})
@@ -27,6 +44,7 @@ def main():
     if index.is_file():
         for area in read(index):
             data = read(index.parent / area['network'])
+            area_stops[area['id']] = data['stops']
             for stop in data['stops']:
                 if stop in parents or not stop.startswith(area['prefix']):
                     sys.exit(f'Duplicate or invalid stop id: {stop}')
@@ -65,18 +83,24 @@ def main():
         first_root, second_root = root(first), root(second)
         if first_root == second_root:
             return
+        if source == 'Opposite directions' and any(
+                a in parents and b in parents and {root(a), root(b)} == {first_root, second_root}
+                for a, b in REVIEWED_SEPARATE):
+            print(f'{source}: kept reviewed poles separate [{first}, {second}]')
+            return
         first_codes, second_codes = poles.get(first_root, {}), poles.get(second_root, {})
         incompatible = any(first_codes[board] != second_codes[board]
                            for board in first_codes.keys() & second_codes.keys())
-        if incompatible or (source == 'Manual platform pair' and first_codes and second_codes and first_codes != second_codes):
+        if (incompatible and source != 'Opposite directions') or (source == 'Manual platform pair' and first_codes and second_codes and first_codes != second_codes):
             message = f'{source} contradicts pole codes: {first} = {first_codes}, {second} = {second_codes}'
             if source == 'Manual platform pair':
                 sys.exit(message)
             print(message, file=sys.stderr)
             return
         parents[second_root] = first_root
-        poles[first_root] = {**first_codes, **second_codes}
+        poles[first_root] = {**second_codes, **first_codes}
         poles.pop(second_root, None)
+        return True
 
     for first, second in json.loads(match[1]).items():
         merge(first, second, source='Manual platform pair')
@@ -84,6 +108,21 @@ def main():
     for first, *others in originals.values():
         for second in others:
             merge(first, second, source='Shared GVA stop_id')
+
+    for area, stops in area_stops.items():
+        by_name = defaultdict(list)
+        for stop, record in stops.items():
+            if name := comparable_name(record[1]):
+                by_name[name].append(stop)
+        count = 0
+        for name, ids in sorted(by_name.items()):
+            for first, second in combinations(sorted(ids), 2):
+                gap = distance(stops[first], stops[second])
+                if gap > 80:
+                    print(f'{area}: {name} [{first}, {second}] is {gap:.0f} m apart')
+                elif merge(first, second, source='Opposite directions'):
+                    count += 1
+        print(f'{area}: merged {count} opposite-direction pairs')
 
     groups = defaultdict(list)
     for stop in sorted(parents):

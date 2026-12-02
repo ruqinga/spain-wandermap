@@ -7,12 +7,13 @@ const base = process.env.MAP_URL || 'http://localhost:8765/';
 const out = process.env.SCREENSHOTS || 'test-results';
 const captureOnly = process.env.CAPTURE_ONLY;
 const platforms = JSON.parse(await readFile(new URL('../cities/alicante-platforms.json', import.meta.url), 'utf8'));
+const membersOf = id => Object.values(platforms).find(members => members.includes(id));
 for (const [pole, regional] of Object.entries({2503: '5025240105', 2514: '5025230118',
   2569: '5025230223', 2598: '5025230114', 2947: '5025210244', 3102: '5025230101',
   4027: '5025930229', 4359: '5025210240', 4501: '5025210245'})) {
-  assert.ok(platforms[pole].includes(pole) && platforms[pole].includes('gva:' + regional), `shared pole ${pole}`);
+  assert.ok(membersOf(pole)?.includes('gva:' + regional), `shared pole ${pole}`);
 }
-assert.ok(!platforms['2503'].includes('gva:5025210244'));
+assert.ok(!membersOf('2503').includes('gva:5025210244'));
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_BIN || undefined,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -43,7 +44,7 @@ try {
     });
     context.on('request', request => {
       const {pathname} = new URL(request.url());
-      if (pathname.includes('/cities/province/')) provinceRequests.push(pathname.split('/').at(-1));
+      if (pathname.includes('/cities/province/') || pathname.endsWith('/cities/province-places.js')) provinceRequests.push(pathname.split('/').at(-1));
     });
     page.on('pageerror', error => track('JavaScript', error.message));
     page.on('console', message => {
@@ -61,7 +62,7 @@ try {
     }
     await page.addInitScript(() => {
       const favorites = 'wandermap-bus-favorites';
-      if (!localStorage.getItem(favorites)) localStorage.setItem(favorites, JSON.stringify(['stop:gva:5025230101', 'stop:3102']));
+      if (!localStorage.getItem(favorites)) localStorage.setItem(favorites, JSON.stringify(['stop:gva:5025230101', 'stop:3102', 'stop:gva:5025230217']));
       Object.defineProperty(window, 'maplibregl', {
         configurable: true,
         set(library) {
@@ -80,8 +81,11 @@ try {
     await page.goto(base, {waitUntil: 'domcontentloaded'});
     await settle(page);
     await page.evaluate(() => document.fonts.ready);
-    assert.deepEqual(provinceRequests, []);
-    const mapOptions = page.locator('#mapOptions > summary');
+    await page.locator('#mapArea option[value=province]').waitFor({state: 'attached'});
+    assert.deepEqual([...new Set(provinceRequests)].sort(), ['index.json', 'province-places.js']);
+    assert.equal(await page.locator('#mapArea').inputValue(), 'alicante');
+    assert.equal(await page.locator('#mapPanel').getAttribute('open'), '');
+    const mapOptions = page.locator('#mapPanel > summary');
     if (captureOnly) {
       await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
       await settle(page);
@@ -93,6 +97,23 @@ try {
     }
     assert.ok(await page.locator('.landmark').count() > 4);
     await page.screenshot({path: out + '/after-' + width + '.png'});
+    await page.locator('#mapArea').selectOption('province');
+    await settle(page);
+    for (const [theme, category] of [['shopping', 'shopping'], ['food', 'food'], ['art', 'history'], ['leisure', 'nature']]) {
+      const chip = page.locator(`#themes [data-theme=${theme}]`);
+      await chip.click();
+      await settle(page);
+      assert.ok(await page.evaluate(async ({theme, category}) => {
+        const {places} = await import('./cities/province-places.js');
+        return window.testMap.querySourceFeatures('place-dots').some(feature =>
+          feature.properties.theme === theme && places.some(place => place[2] === category &&
+            Math.abs(place[3] - feature.geometry.coordinates[0]) < 0.001 &&
+            Math.abs(place[4] - feature.geometry.coordinates[1]) < 0.001));
+      }, {theme, category}));
+      await chip.click();
+    }
+    await page.locator('#mapArea').selectOption('alicante');
+    await settle(page);
     if (width === 390) {
       await page.setViewportSize({width: 320, height: 568});
       await settle(page);
@@ -102,13 +123,14 @@ try {
         const box = await button.boundingBox();
         assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.y + box.height <= 568.5);
       }
-      await mapOptions.click();
       for (const button of await page.locator('#themes button').all()) {
+        await button.scrollIntoViewIfNeeded();
         const box = await button.boundingBox();
         assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5);
       }
       await mapOptions.click();
       await page.screenshot({path: out + '/small-320.png'});
+      await mapOptions.click();
       await page.setViewportSize({width, height});
       await settle(page);
     }
@@ -116,12 +138,11 @@ try {
     await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
     await settle(page);
     await page.screenshot({path: out + '/same-camera-' + width + '.png'});
-    await page.locator('#home').click();
+    await page.locator('#mapArea').dispatchEvent('change');
     await settle(page);
 
     const layersBefore = await page.evaluate(() => ['water', 'building', 'park', 'landcover_sand', 'road_minor']
       .map(id => window.testMap.getPaintProperty(id, id === 'road_minor' ? 'line-color' : 'fill-color')));
-    await mapOptions.click();
     for (const category of ['shopping', 'food', 'art', 'leisure']) {
       const button = page.locator('#themes [data-theme="' + category + '"]');
       await button.click();
@@ -241,6 +262,20 @@ try {
     assert.equal(await page.locator('#mapTab').isVisible(), true);
     const busSearch = page.locator('#busSearch');
     await page.locator('#busModes [data-mode="stops"]').click();
+    const hospitalName = /Av\. Hospital, s\.n\s*- Av\. Alicante/;
+    await busSearch.fill('Av. Hospital, s.n');
+    const hospital = page.locator('#busResults .bus-row').filter({hasText: hospitalName});
+    await hospital.first().waitFor();
+    assert.equal(await hospital.count(), 1);
+    await busSearch.fill('s.n front - Av. Alicante');
+    assert.equal(await hospital.count(), 1);
+    await hospital.click();
+    await page.locator('.bus-trip-group').filter({hasText: /23.*→ Mutxamel/}).first().waitFor();
+    await page.locator('.bus-trip-group').filter({hasText: /23.*→ Alicante/}).first().waitFor();
+    assert.match(await page.locator('.bus-stop-code').textContent(), /#2800 · #2819/);
+    assert.equal(await page.locator('.bus-vectalia').count(), 2);
+    await page.locator('#busBack').click();
+    assert.equal(await page.locator('#busFavorites .bus-quick').filter({hasText: hospitalName}).count(), 1);
     for (const [pole, regionalLine] of [['3102', '23'], ['2503', '23'], ['3410', '23N']]) {
       await busSearch.fill(pole);
       const row = page.locator('#busResults .bus-row');
@@ -248,8 +283,8 @@ try {
       assert.equal(await row.count(), 1);
       await row.click();
       await page.locator('.bus-trip-group strong').getByText(regionalLine, {exact: true}).first().waitFor();
-      assert.match(await page.locator('.bus-stop-code').textContent(), new RegExp(`#${pole}$`));
-      const board = page.locator('.bus-vectalia');
+      assert.match(await page.locator('.bus-stop-code').textContent(), new RegExp(`#${pole}\\b`));
+      const board = page.locator('.bus-vectalia').and(page.locator(`[href$='?p=${pole}']`));
       assert.equal(await board.count(), 1);
       assert.equal(await board.getAttribute('href'), `https://qr.vectalia.es/Alicante/consulta.aspx?p=${pole}`);
       if (pole !== '3410') {
@@ -280,16 +315,51 @@ try {
     await busSearch.fill('3100');
     await page.locator('#busResults button').filter({hasText: '3100'}).first().click();
     await page.getByRole('button', {name: '在地图上显示站点'}).click();
-    await page.locator('.maplibregl-popup').getByText(/3100/).waitFor();
+    const stopPopup = page.locator('.bus-map-popup');
+    await stopPopup.getByText(/3100/).waitFor();
+    await settle(page);
+    const pin = page.locator('.bus-stop-pin');
+    assert.equal(await pin.isVisible(), true);
+    assert.ok(await page.evaluate(() => {
+      const pin = document.querySelector('.bus-stop-pin').getBoundingClientRect();
+      const canvas = window.testMap.getCanvas().getBoundingClientRect();
+      const center = window.testMap.project(window.testMap.getCenter());
+      return Math.hypot(pin.x + pin.width / 2 - canvas.x - center.x,
+        pin.y + pin.height / 2 - canvas.y - center.y) < 2;
+    }));
+    await page.evaluate(() => window.testMap.setZoom(14));
+    await settle(page);
+    assert.equal(await pin.isVisible(), true);
+    await page.locator('#clearBus').click();
+    assert.equal(await pin.count(), 0);
+    await page.evaluate(() => window.testMap.jumpTo({center: [-0.441301, 38.390346], zoom: 16}));
+    await settle(page);
+    const point = await page.evaluate(() => {
+      const map = window.testMap;
+      const center = map.project(map.getCenter());
+      const canvas = map.getCanvas().getBoundingClientRect();
+      const target = map.queryRenderedFeatures({layers: ['bus-all-stops']}).map(feature => {
+        const {x, y} = map.project(feature.geometry.coordinates);
+        return {x, y};
+      }).find(({x, y}) => Math.hypot(center.x - x, center.y - y) < 4 &&
+        document.elementFromPoint(x + canvas.x, y + canvas.y) === map.getCanvas());
+      return target && {x: target.x + canvas.x, y: target.y + canvas.y};
+    });
+    assert.ok(point, 'a stop circle is clickable');
+    await page.mouse.click(point.x, point.y);
+    await stopPopup.locator('.bus-line-chip').first().waitFor();
+    await stopPopup.locator('.bus-primary').click();
+    await page.locator('.bus-stop-header').waitFor();
+    await page.locator('#mapTab').click();
     assert.equal(await page.locator('#busPage').isVisible(), false);
     await page.locator('#busButton').click();
     await page.locator('#busBack').click();
     await busSearch.fill('23');
     await page.locator('#busResults button').filter({hasText: /23.*Alacant.*Mutxamel/}).first().click();
-    await page.getByRole('combobox', {name: '行车方向'}).selectOption({label: '去程 · Mutxamel'});
+    await page.getByRole('combobox', {name: '行车方向'}).selectOption({label: '→ Mutxamel'});
     await page.locator('.bus-stops li button').first().click();
     await page.locator('.bus-trip-group summary time').first().waitFor();
-    const bus23 = page.locator('.bus-trip-group').filter({hasText: '去程 · Mutxamel'}).first();
+    const bus23 = page.locator('.bus-trip-group').filter({hasText: '→ Mutxamel'}).first();
     await bus23.locator('summary').click();
     assert.match(await bus23.locator('ol').textContent(), /14:00/);
     await page.screenshot({path: out + '/bus-23-' + width + '.png'});
@@ -312,9 +382,8 @@ try {
     await page.locator('#busResults .bus-row').first().click();
     await page.locator('.bus-stop-header').getByRole('button', {name: '收藏', exact: true}).click();
     await page.locator('#busBack').click();
-    await page.locator('[data-mode="saved"]').click();
     await page.locator('.bus-quick').getByText(/Estación-Salamanca/).waitFor();
-    assert.equal(await page.locator('.bus-quick').getByText(/#3102/).count(), 1);
+    assert.equal(await page.locator('#busFavorites .bus-quick').getByText(/#3102/).count(), 1);
 
     const areaPicker = page.locator('#busArea');
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
@@ -345,9 +414,25 @@ try {
 
     await context.grantPermissions(['geolocation']);
     await page.locator('[data-mode="nearby"]').click();
-    await page.waitForFunction(() => document.querySelectorAll('.bus-quick').length === 5);
+    await page.waitForFunction(() => document.querySelectorAll('#busResults .bus-quick').length === 5);
     await page.waitForFunction(() => [...document.querySelectorAll('.bus-quick-status p')].every(p => !p.textContent.includes('加载')));
     await page.locator('#mapTab').click();
+    await page.locator('#explore').click();
+    await page.locator('#search').fill('altea');
+    await page.locator('#results button').filter({hasText: '阿尔特阿老城'}).click();
+    await settle(page);
+    if (width < 650) await page.locator('#detailToggle').click();
+    await page.locator('.place-gallery summary').click();
+    await page.locator('.place-gallery figcaption a').first().waitFor();
+    assert.equal(await page.locator('#selection a[href*="google.com/maps/search"]').count(), 1);
+    assert.equal(await page.getByRole('button', {name: '从定位处步行到此'}).count(), 0);
+    const landmarkStop = page.locator('.place-transit button[data-stop]').first();
+    const landmarkMap = page.locator('.place-transit-map').first();
+    await landmarkMap.click();
+    await page.locator('.bus-stop-pin').waitFor();
+    await page.locator('#clearBus').click();
+    await landmarkStop.click();
+    await page.locator('.bus-stop-header').waitFor();
     assert.deepEqual(vectaliaRequests, []);
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');

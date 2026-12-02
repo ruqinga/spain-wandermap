@@ -1280,5 +1280,28 @@
     "https://creativecommons.org/licenses/by-sa/4.0"
    ]
   ]
- }
+ },
+{
+ "id": "mercat-sant-mateu",
+ "es": "Mercat de Sant Mateu",
+ "zh": "圣马特乌市场",
+ "category": "shopping",
+ "lon": -0.47398,
+ "lat": 38.6952,
+ "minDensity": 1,
+ "art": "market",
+ "osm": "way/957733886",
+ "area": "alcoi-interurban",
+ "municipality": "Alcoi / Alcoy",
+ "source": "https://www.comunitatvalenciana.com/es/alacant-alicante/alcoi-alcoy/donde-ir-de-compras/mercado-de-san-mateo-de-alcoy",
+ "intro": {
+  "zh": [
+   "在阿尔科伊老城的圣马特乌市场逛逛，买些水果、熟食或当地食材。"
+  ],
+  "es": [
+   "El mercado de Sant Mateu está en el casco antiguo de Alcoi y ofrece fruta, productos preparados y otros alimentos en sus puestos."
+  ]
+ },
+ "photos": []
+}
 ]

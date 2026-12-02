@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WanderMap Logo 候选</title>
+<style>
+:root{--paper:#fffdf8;--ink:#1b3245;--blue:#086ad0;--line:#e4dacb;--muted:#5c5147;--bg:#f8f3e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 16px 48px}
+h1{margin:0 0 4px;font:bold italic 30px Georgia,serif}
+.lead{margin:0 0 22px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 20px #6247291f}
+.card h2{margin:0;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.card h2 small{font-size:12px;font-weight:600;color:var(--blue)}
+.card p{margin:4px 0 12px;font-size:13px;color:var(--muted);min-height:40px}
+.big{display:block;width:192px;height:192px;margin:0 auto 12px;border-radius:42px;box-shadow:0 6px 18px #1b324526}
+.sizes{display:flex;align-items:end;justify-content:center;gap:16px;margin-bottom:12px}
+.sizes img{display:block}
+.sizes figure{margin:0;text-align:center;font-size:11px;color:var(--muted)}
+.bar{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);margin-top:6px}
+.bar.dark{background:#16222c;border-color:#16222c;color:#f3ecdf}
+.bar strong{font:bold italic 22px Georgia,serif}
+.bar small{font:bold 14px system-ui}
+.tab{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;width:max-content;border-radius:8px 8px 0 0;background:#dfe3e8;font-size:12px}
+.pick{margin-top:12px;font-size:12px;color:var(--muted)}
+</style></head>
+<body><main>
+<h1>WanderMap Logo 候选</h1>
+<p class="lead">六个方案：C1–C3 由 Claude 设计，X1–X3 由 Codex 设计。每张卡片依次展示：主屏图标（192 px）、48 / 32 / 16 px 小尺寸、页眉效果（浅色和深色），以及浏览器标签页图标。选中后告诉我编号即可。</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const logos = [
+  ['C1', 'claude-1.svg', '城堡地图钉', '地图定位钉里画着贝纳坎蒂尔山上的圣巴巴拉城堡，山下是海。', 'Claude'],
+  ['C2', 'claude-2.svg', '地中海邮票', '一枚带齿孔的邮票：棕榈、落日和海平线，像从阿利坎特寄出的明信片。', 'Claude'],
+  ['C3', 'claude-3.svg', '海滨马赛克', '海滨长廊红、白、深色的波浪马赛克，上面立着一枚地图钉。', 'Claude'],
+  ['X1', 'codex-1.svg', '登城小径', '一条蜿蜒步道沿赭色山岩爬向城堡剪影，灵感来自圣巴巴拉城堡。', 'Codex'],
+  ['X2', 'codex-2.svg', '海滨 W', '手绘的 W 呼应海滨长廊的波浪铺地，上方是一轮赭红色太阳。', 'Codex'],
+  ['X3', 'codex-3.svg', '电车站钉', '地图钉同时是一辆有轨电车的车头，表示步行可以接上公共交通。', 'Codex']
+];
+const grid = document.getElementById('grid');
+for (const [code, file, name, idea, author] of logos) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `<h2>${code} · ${name} <small>${author}</small></h2><p>${idea}</p>
+    <img class="big" src="${file}" alt="${code} ${name}">
+    <div class="sizes">${[48, 32, 16].map(size =>
+      `<figure><img src="${file}" width="${size}" height="${size}" alt=""><figcaption>${size}px</figcaption></figure>`).join('')}</div>
+    <div class="bar"><img src="${file}" width="30" height="30" alt=""><strong>Alicante</strong><small>漫游</small></div>
+    <div class="bar dark"><img src="${file}" width="30" height="30" alt=""><strong>Alicante</strong><small>漫游</small></div>
+    <div class="tab"><img src="${file}" width="16" height="16" alt="">Spain WanderMap · Alicante</div>`;
+  grid.append(card);
+}
+</script>
+</body></html>

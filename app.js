@@ -1,4 +1,4 @@
-import {setupBus} from './bus.js?v=map-options';
+import {setupBus, stopName} from './bus.js?v=map-options';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
 import {createTrip} from './trip.js?v=map-options';
@@ -24,7 +24,7 @@ let selected = null;
 let markers = [];
 let watch = null;
 let gps = null;
-// Province landmarks load on demand: place tuples first, introductions and photos when a card opens.
+// Load province place tuples at startup and fetch introductions and photos when a card opens.
 let province = null;
 let provinceDetails = null;
 let provinceRequest;
@@ -96,7 +96,7 @@ function render() {
   const focused = document.activeElement?.closest('.landmark')?.getAttribute('aria-label');
   markers.forEach(marker => marker.remove());
   markers = [];
-  const occupied = [$('filters'), ...($('mapOptions').open ? [document.querySelector('.map-options-panel')] : []), $('detail'), $('actions'), ...document.querySelectorAll('.maplibregl-ctrl-group')]
+  const occupied = [$('filters'), ...($('mapPanel').open ? [$('mapPanel')] : []), $('detail'), $('actions'), ...document.querySelectorAll('.maplibregl-ctrl-group')]
     .filter(el => getComputedStyle(el).visibility !== 'hidden').map(el => el.getBoundingClientRect());
   const viewport = $('map').getBoundingClientRect();
   const visible = matches();
@@ -274,9 +274,19 @@ function gettingThere(id) {
     button.type = 'button';
     button.dataset.stop = stop;
     const label = lines.map(line => line.replace(/^bus /, t('busPrefix'))).join(' · ');
-    button.textContent = `${name} · ${label} · ${distance} m`;
+    button.textContent = `${stopName(name)} · ${label} · ${distance} m`;
     button.onclick = () => bus.openStop(stop);
-    section.append(button);
+    const row = document.createElement('div');
+    row.className = 'place-transit-row';
+    const mapStop = document.createElement('button');
+    mapStop.type = 'button';
+    mapStop.className = 'place-transit-map';
+    mapStop.setAttribute('aria-label', t('busStopOnMap') + ' · ' + stopName(name));
+    mapStop.title = t('busStopOnMap');
+    mapStop.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#icon-map"/></svg>';
+    mapStop.onclick = () => bus.mapStop(stop);
+    row.append(button, mapStop);
+    section.append(row);
   }
   return section;
 }
@@ -397,20 +407,23 @@ for (const [key, [, , symbol]] of Object.entries(categories)) {
   $('themes').append(button);
 }
 setCategory('all');
-$('mapOptions').addEventListener('toggle', () => {
-  if ($('mapOptions').open) loadAreas().catch(console.warn);
+const mapPanel = $('mapPanel');
+const panelToggle = mapPanel.querySelector('summary');
+const panelKey = 'wandermap-map-panel';
+try { mapPanel.open = localStorage.getItem(panelKey) !== 'closed'; } catch {}
+function updatePanelToggle() {
+  const label = t(mapPanel.open ? 'mapPanelClose' : 'mapPanelOpen');
+  panelToggle.textContent = mapPanel.open ? '«' : '»';
+  panelToggle.setAttribute('aria-label', label);
+  panelToggle.title = label;
+}
+mapPanel.addEventListener('toggle', () => {
+  try { localStorage.setItem(panelKey, mapPanel.open ? 'open' : 'closed'); } catch {}
+  updatePanelToggle();
   render();
 });
 $('mapArea').onchange = () => chooseArea($('mapArea').value);
-document.addEventListener('pointerdown', event => {
-  if (!$('mapOptions').contains(event.target)) $('mapOptions').open = false;
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && $('mapOptions').open) {
-    $('mapOptions').open = false;
-    $('mapOptions').querySelector('summary').focus();
-  }
-});
+loadAreas().catch(console.warn);
 
 function refreshDensity() {
   if (!ready) return;
@@ -437,11 +450,6 @@ $('search').onkeydown = event => {
     $('search').value = '';
     updateSearch();
   }
-};
-$('home').onclick = () => {
-  mapArea = 'alicante';
-  $('mapArea').value = mapArea;
-  map?.easeTo({...homeView(), bearing: 0, pitch: 0});
 };
 $('explore').onclick = () => {
   $('filters').classList.add('search-open');
@@ -483,13 +491,13 @@ function activateTab(id) {
 function showMap() {
   $('busPage').hidden = true;
   bus.pause();
-  for (const id of ['map', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = false;
+  for (const id of ['map', 'mapPanel', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = false;
   activateTab('mapTab');
+  render();
 }
 function showBus() {
   $('busPage').hidden = false;
-  $('mapOptions').open = false;
-  for (const id of ['map', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = true;
+  for (const id of ['map', 'mapPanel', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = true;
   activateTab('busButton');
 }
 $('mapTab').onclick = showMap;
@@ -515,7 +523,7 @@ function updateLanguage() {
   for (const element of document.querySelectorAll('[data-copy]')) element.textContent = t(element.dataset.copy);
   for (const button of $('themes').children) button.querySelector('strong').textContent = categoryName(button.dataset.theme);
   for (const [id, key] of Object.entries({map: 'map', locate: 'locate', detailToggle: 'detail',
-    search: 'search', home: 'home', explore: 'explore', density: 'density', tripButton: 'trips'})) {
+    search: 'search', explore: 'explore', density: 'density', tripButton: 'trips'})) {
     $(id).setAttribute('aria-label', t(key));
   }
   $('search').placeholder = t('search');
@@ -534,6 +542,7 @@ function updateLanguage() {
   trip.refresh();
   bus.refresh();
   updateAreaPicker();
+  updatePanelToggle();
   if (selected) showPlace(selected);
   if (!$('results').hidden) updateSearch();
   else render();

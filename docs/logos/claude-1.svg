@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Castle pin: Santa Bárbara on its hill above the sea, inside a map pin. -->
+  <rect width="512" height="512" rx="112" fill="#fffdf8"/>
+  <path d="M256 470C196 392 112 312 112 218a144 144 0 0 1 288 0c0 94-84 174-144 252z" fill="#086ad0"/>
+  <clipPath id="c"><circle cx="256" cy="218" r="104"/></clipPath>
+  <g clip-path="url(#c)">
+    <rect x="140" y="100" width="232" height="240" fill="#fff3dc"/>
+    <circle cx="304" cy="140" r="16" fill="#d98c79"/>
+    <path d="M140 304l50-48 26 4 50-26 50 30 16-4 50 44z" fill="#d0a36e"/>
+    <path d="M206 250v-62h18v-20h16v20h16v-20h16v20h16v-20h16v20h12v62z" fill="#f4d9a2" stroke="#1b3245" stroke-width="8" stroke-linejoin="round"/><path d="M248 250v-24a8 8 0 0 1 16 0v24" fill="#1b3245"/>
+    <rect x="140" y="292" width="232" height="60" fill="#99d0d6"/>
+    <path d="M150 312q18-12 36 0t36 0 36 0 36 0 36 0 36 0" fill="none" stroke="#fffdf8" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <circle cx="256" cy="218" r="104" fill="none" stroke="#fffdf8" stroke-width="10"/>
+</svg>
