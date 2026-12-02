@@ -1,7 +1,7 @@
 import {metres} from './walking.js';
 import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
-import {watchLiveArrivals} from './live-bus.js?v=load-1';
+import {watchLiveArrivals} from './live-bus.js?v=load-2';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
@@ -14,7 +14,7 @@ export const stopName = name => displayName(name.replace(/\bfront\b/gi, '')
   .trim().replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/\s*([-–—])\s+/g, ' $1 '));
 const matchText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-export function setupBus({text, getMap, showBus, showMap, locate}) {
+export function setupBus({text, getMap, showBus, showMap, locate, showAllStops}) {
   const page = document.querySelector('#busPage');
   const list = document.querySelector('#busResults');
   const favorites = document.querySelector('#busFavorites');
@@ -68,6 +68,17 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
   const scheduledMembers = id => matchingStops(id).filter(stop =>
     !stop.startsWith('municipal:') && catalog.areaOfStop(stop));
 
+  const boardURL = board => vectaliaBoard + encodeURIComponent(board.path) + '/consulta.aspx?p=' + encodeURIComponent(board.code);
+  function vectaliaLink(board, label) {
+    const link = document.createElement('a');
+    link.className = 'bus-vectalia';
+    link.href = boardURL(board);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = label;
+    return link;
+  }
+
   function star(key) {
     const aliases = key.startsWith('stop:') ? stopFavorites(key.slice(5)) : [key];
     const isSaved = () => aliases.some(alias => saved.has(alias));
@@ -99,13 +110,16 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     back.focus();
   }
 
-  function compactStop(id, distance, container = list) {
+  // Saved rows have no star (the stop page removes a favourite); they link to the Vectalia board instead.
+  function compactStop(id, distance, container = list, favorite = false) {
     const [code, name] = stops[id];
     const row = document.createElement('article');
     row.className = 'bus-quick';
+    const board = favorite && catalog.board(id);
     row.append(button(stopName(name) + ' · #' + (poleCode(id) || code) +
       (Number.isFinite(distance) ? ' · ' + Math.round(distance) + ' m' : ''),
-      () => showStop(id, false), 'bus-row'), star('stop:' + id));
+      () => showStop(id, false), 'bus-row'),
+      favorite ? (board ? vectaliaLink(board, text('busVectaliaShort')) : document.createElement('span')) : star('stop:' + id));
     const status = document.createElement('div');
     status.className = 'bus-quick-status';
     row.append(status);
@@ -147,7 +161,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     }
     const items = [...entries.values()];
     for (const item of favoritesExpanded ? items : items.slice(0, 4)) {
-      if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, favoriteRows));
+      if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, favoriteRows, true));
       else favoriteRows.append(button(item[0] + ' · ' + displayName(item[1]), () => openLine(item), 'bus-row'));
     }
     if (!items.length && !loading) favoriteRows.append(text('busFavoritesEmpty'));
@@ -228,6 +242,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     clear.hidden = false;
     clear.textContent = text('busStop') + ' · ' + text('busClearStop');
     showMap();
+    showAllStops?.();
     map.easeTo({center: point, zoom: Math.max(15, map.getZoom())});
     openStop(id);
   }
@@ -356,13 +371,7 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     livePanel.className = 'bus-live-panel';
     livePanel.append(liveTitle, live);
     for (const board of boards) {
-      const vectalia = document.createElement('a');
-      vectalia.className = 'bus-vectalia';
-      vectalia.href = vectaliaBoard + encodeURIComponent(board.path) + '/consulta.aspx?p=' + encodeURIComponent(board.code);
-      vectalia.target = '_blank';
-      vectalia.rel = 'noopener noreferrer';
-      vectalia.textContent = text('busVectaliaLive') + (boards.length > 1 ? ' · #' + board.code : '');
-      livePanel.append(vectalia);
+      livePanel.append(vectaliaLink(board, text('busVectaliaLive') + (boards.length > 1 ? ' · #' + board.code : '')));
     }
     const municipalId = liveId(id);
     list.append(header, schedule);

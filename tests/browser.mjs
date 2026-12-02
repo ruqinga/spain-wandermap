@@ -159,6 +159,7 @@ try {
       await button.click();
       assert.equal(await button.getAttribute('aria-pressed'), 'true');
       assert.equal(await page.evaluate(() => window.testMap.getLayoutProperty('poi_r20', 'visibility')), visibility);
+      assert.equal(await page.evaluate(() => window.testMap.getLayoutProperty('bus-all-stops', 'visibility')), visibility);
       await settle(page);
       await page.screenshot({path: out + '/density-' + density + '-' + width + '.png'});
     }
@@ -276,6 +277,8 @@ try {
     assert.equal(await page.locator('.bus-vectalia').count(), 2);
     await page.locator('#busBack').click();
     assert.equal(await page.locator('#busFavorites .bus-quick').filter({hasText: hospitalName}).count(), 1);
+    assert.equal(await page.locator('#busFavorites .bus-star').count(), 0, 'saved rows have no star');
+    assert.match(await page.locator('#busFavorites .bus-quick .bus-vectalia').first().getAttribute('href'), /^https:\/\/qr\.vectalia\.es\//);
     for (const [pole, regionalLine] of [['3102', '23'], ['2503', '23'], ['3410', '23N']]) {
       await busSearch.fill(pole);
       const row = page.locator('#busResults .bus-row');
@@ -317,6 +320,7 @@ try {
     await page.getByRole('button', {name: '在地图上显示站点'}).click();
     const stopPopup = page.locator('.bus-map-popup');
     await stopPopup.getByText(/3100/).waitFor();
+    assert.equal(await page.locator('[data-density="3"]').getAttribute('aria-pressed'), 'true', 'showing a stop switches to rich density');
     await settle(page);
     const pin = page.locator('.bus-stop-pin');
     assert.equal(await pin.isVisible(), true);

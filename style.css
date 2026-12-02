@@ -354,3 +354,29 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #mapPanel .filtertitle{display:block;margin:8px 0 4px}
 #mapPanel .densitybox{margin-top:5px}
 @media(max-width:650px){#mapPanel .filtertitle{font-size:11px;margin:2px 0} #mapPanel>summary{height:24px}}
+
+/* Shared alignment: every floating card and control on the map sits on one gutter, and the Bus page uses the same one on phones. */
+:root{--gutter:20px}
+@media(max-width:650px){:root{--gutter:10px}}
+#filters,#detail{left:var(--gutter)}
+#filters,#mapPanel{top:84px}
+#mapPanel{right:var(--gutter)}
+#mapPanel[open]{width:250px}
+.mapactions{right:var(--gutter)}
+.maplibregl-ctrl-top-right{right:calc(var(--gutter) - 10px)}
+.mapactions button,.maplibregl-ctrl-group button{width:40px}
+.mapactions button{height:40px}
+#mapPanel .segments button{flex:1}
+@media(max-width:650px){
+ #filters{right:var(--gutter)}
+ #filters,#mapPanel{top:66px}
+ #mapPanel[open]{width:min(250px,calc(100vw - 2 * var(--gutter)))}
+ #detail{left:var(--gutter);right:var(--gutter)}
+ #mapPanel .segments{justify-content:stretch}
+ .bus-content{padding-left:var(--gutter);padding-right:var(--gutter)}
+ #busPage .trip-heading{flex-direction:column;align-items:stretch;gap:8px}
+ #busPage #busArea{width:100%}
+}
+#busPage #busModes{display:flex;flex-wrap:nowrap;justify-content:stretch;gap:6px;margin:10px 0}
+#busPage #busModes button{flex:1;justify-content:center;min-height:32px}
+#busPage .bus-quick .bus-vectalia{margin:0 0 0 6px;font-size:12px;white-space:nowrap}
