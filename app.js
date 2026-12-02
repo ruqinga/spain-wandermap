@@ -1,9 +1,9 @@
-import {setupBus, stopName} from './bus.js?v=load-2';
+import {setupBus, stopName} from './bus.js?v=load-3';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=load-2';
+import {createTrip} from './trip.js?v=load-3';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=load-2';
+import {copy, basemapLanguage} from './languages.js?v=load-3';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -618,6 +618,10 @@ async function start() {
     return;
   }
   map.addControl(new maplibregl.AttributionControl({compact: true}), 'bottom-right');
+  // The credit shows in full on arrival, then folds into its ⓘ button after a few seconds or the first move.
+  const foldCredit = () => document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+  map.once('movestart', foldCredit);
+  map.once('load', () => setTimeout(foldCredit, 5000));
   installCustomPlaces();
   map.addControl(new maplibregl.NavigationControl(), 'top-right');
   map.addControl(new maplibregl.ScaleControl({maxWidth: 105, unit: 'metric'}), 'bottom-right');

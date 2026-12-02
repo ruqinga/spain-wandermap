@@ -35,6 +35,7 @@ export const copy = {
   busLiveTitle: ['实时到站', 'Llegadas en tiempo real'],
   busLiveNotConnected: ['实时服务暂未接入。', 'Servicio en tiempo real pendiente de conexión.'],
   photoGuide: ['景点与周边攻略', 'Guía y excursiones'],
+  busLiveLoading: ['正在查询实时到站…', 'Consultando tiempos de paso…'],
   busLiveUnmapped: ['该站暂无已核对的实时站号。', 'Sin identificador verificado para esta parada.'],
   busLiveEmpty: ['当前没有对应线路的实时预估。', 'Sin previsión en tiempo real para esta línea.'],
   busLiveError: ['实时数据暂不可用。', 'Datos en tiempo real no disponibles.'],
