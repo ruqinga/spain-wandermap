@@ -1,7 +1,7 @@
 import {metres} from './walking.js';
 import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
-import {watchLiveArrivals} from './live-bus.js?v=load-3';
+import {watchLiveArrivals} from './live-bus.js?v=load-4';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
