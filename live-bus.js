@@ -78,7 +78,7 @@ export function watchLiveArrivals({stop, container, page, text, labelDirection, 
     output.textContent = text(!base ? 'busLiveNotConnected' : 'busLiveUnmapped');
     return () => {};
   }
-  output.textContent = text('busLoading');
+  output.textContent = text('busLiveLoading');
   render();
   timer = setInterval(render, 30000);
   document.addEventListener('visibilitychange', render, {signal: controller.signal});

@@ -1,7 +1,7 @@
 import {metres} from './walking.js';
 import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
-import {watchLiveArrivals} from './live-bus.js?v=load-2';
+import {watchLiveArrivals} from './live-bus.js?v=load-3';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
@@ -351,7 +351,10 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     codeLabel.className = 'bus-stop-code';
     const boards = catalog.boards(id);
     codeLabel.textContent = text('busStop') + ' ' + stopCodes(id, code);
-    header.append(codeLabel, heading, star('stop:' + id), button(text('busStopOnMap'), () => stopMap(id), 'bus-primary'));
+    const actions = document.createElement('div');
+    actions.className = 'bus-stop-actions';
+    actions.append(star('stop:' + id), button(text('busStopOnMap'), () => stopMap(id), 'bus-primary'));
+    header.append(codeLabel, heading, actions);
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -374,8 +377,10 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       livePanel.append(vectaliaLink(board, text('busVectaliaLive') + (boards.length > 1 ? ' · #' + board.code : '')));
     }
     const municipalId = liveId(id);
-    list.append(header, schedule);
+    // Live arrivals come first; the timetable estimate follows.
+    list.append(header);
     if (municipalId || boards.length) list.append(livePanel);
+    list.append(schedule);
     stopLive = municipalId ? watchLiveArrivals({stop: municipalId, container: live, page, text, labelDirection}) : null;
     if (id.startsWith('municipal:')) {
       output.textContent = text('busScheduleUnavailable');
