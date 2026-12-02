@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Postcard stamp: a perforated stamp with a palm, the sun and the Mediterranean horizon. -->
+  <rect width="512" height="512" rx="112" fill="#086ad0"/>
+  <path d="M96 84h320v344H96z" fill="#fffdf8"/>
+  <g fill="#086ad0">
+    <circle cx="96" cy="124" r="12"/><circle cx="96" cy="188" r="12"/><circle cx="96" cy="252" r="12"/><circle cx="96" cy="316" r="12"/><circle cx="96" cy="380" r="12"/>
+    <circle cx="416" cy="124" r="12"/><circle cx="416" cy="188" r="12"/><circle cx="416" cy="252" r="12"/><circle cx="416" cy="316" r="12"/><circle cx="416" cy="380" r="12"/>
+    <circle cx="160" cy="84" r="12"/><circle cx="256" cy="84" r="12"/><circle cx="352" cy="84" r="12"/>
+    <circle cx="160" cy="428" r="12"/><circle cx="256" cy="428" r="12"/><circle cx="352" cy="428" r="12"/>
+  </g>
+  <rect x="128" y="116" width="256" height="280" rx="10" fill="#fff3dc"/>
+  <circle cx="300" cy="250" r="58" fill="#d98c79"/>
+  <rect x="128" y="262" width="256" height="134" fill="#99d0d6"/>
+  <path d="M146 300q22-14 44 0t44 0 44 0 44 0 44 0" fill="none" stroke="#fffdf8" stroke-width="9" stroke-linecap="round"/>
+  <path d="M128 350q64-36 130-18t126 0v64H128z" fill="#f4d9a2"/>
+  <path d="M196 352q4-80 22-150" fill="none" stroke="#1b3245" stroke-width="13" stroke-linecap="round"/>
+  <g fill="#7f9a5c">
+    <path d="M218 200q-46-26-84 6 44-6 84-6z"/><path d="M218 200q-30-48-76-40 42 12 76 40z"/>
+    <path d="M218 200q20-50 70-46-40 16-70 46z"/><path d="M218 200q50-14 80 22-40-20-80-22z"/>
+  </g>
+</svg>
