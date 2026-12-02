@@ -1,13 +1,14 @@
-const cacheName = 'wandermap-map-options-1';
+const cacheName = 'wandermap-province-transit-1';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=map-options', './manifest.webmanifest', './assets/app-192.png',
   './assets/app-512.png', './app.js?v=map-options', './bus.js?v=map-options', './trip.js?v=map-options',
-  './languages.js?v=map-options', './live-bus.js?v=map-options', './bus-directions.js', './bus-times.js',
+  './languages.js?v=map-options', './live-bus.js?v=map-options', './bus-directions.js', './bus-times.js', './bus-catalog.js',
   './walking.js', './theme.js', './assets/illustrations.js',
   './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
   './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
-  './cities/alicante-metro.json', './cities/alicante-live-stops.json',
+  './cities/alicante-metro.json', './cities/alicante-live-stops.json', './cities/alicante-vectalia-codes.json',
+  './cities/alicante-platforms.json',
   './cities/alicante-bus-times.json.gz', './cities/alicante-metro-times.json.gz',
   './cities/alicante-walk.json'
 ].map(path => new URL(path, scope).href);
@@ -37,6 +38,15 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       return cached || fetch(request);
+    })());
+  } else if (url.pathname.startsWith(home.pathname + 'cities/province/') && /\.(?:json|json\.gz)$/.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+      return response;
     })());
   }
 });

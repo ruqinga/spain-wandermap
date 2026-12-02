@@ -32,15 +32,16 @@ export function nextDepartures(timetable, id, {line, head, now = new Date(), lim
 }
 
 const requests = new Map();
-export function loadTimetable(id) {
-  const feed = id.startsWith('gva:') ? 'metro' : 'bus';
-  if (!requests.has(feed)) {
-    const request = fetch(new URL('./cities/alicante-' + feed + '-times.json.gz', import.meta.url))
+export function loadTimetable(id, areaFile) {
+  const file = areaFile ? './cities/province/' + areaFile :
+    './cities/alicante-' + (id.startsWith('gva:') ? 'metro' : 'bus') + '-times.json.gz';
+  if (!requests.has(file)) {
+    const request = fetch(new URL(file, import.meta.url))
       .then(response => {
         if (!response.ok || !response.body) throw new Error('GTFS schedule data unavailable');
         return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
-      }).catch(error => { requests.delete(feed); throw error; });
-    requests.set(feed, request);
+      }).catch(error => { requests.delete(file); throw error; });
+    requests.set(file, request);
   }
-  return requests.get(feed);
+  return requests.get(file);
 }

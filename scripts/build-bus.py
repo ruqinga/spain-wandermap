@@ -1,4 +1,4 @@
-"""Extract representative line directions from the Vectalia GTFS archive."""
+"""Extract line directions and stop timetables from an official GTFS archive."""
 import csv
 import gzip
 import io
@@ -7,11 +7,6 @@ import math
 import sys
 import zipfile
 from collections import Counter, defaultdict
-
-archive = zipfile.ZipFile(sys.argv[1])
-
-def rows(table):
-    return csv.DictReader(io.TextIOWrapper(archive.open(table + '.txt'), encoding='utf-8-sig'))
 
 def simplify(points):
     if len(points) < 3:
@@ -27,6 +22,30 @@ def simplify(points):
     if largest < 0.000065:
         return [a, b]
     return simplify(points[:split+1])[:-1] + simplify(points[split:])
+
+
+if sys.version_info < (3, 10):
+    sys.exit('Python 3.10 or later is required')
+if len(sys.argv) < 2:
+    sys.exit('Usage: build-bus.py feed.zip [times.json.gz [metro]], or build-bus.py --area AREA --prefix PREFIX feed.zip')
+if any(arg.startswith('--') for arg in sys.argv[1:]):
+    from province_transit import main
+    main(simplify)
+    sys.exit()
+
+if not zipfile.is_zipfile(sys.argv[1]):
+    sys.exit(f'Missing or invalid GTFS ZIP: {sys.argv[1]}')
+archive = zipfile.ZipFile(sys.argv[1])
+required = {'routes.txt', 'stops.txt', 'trips.txt', 'stop_times.txt', 'calendar_dates.txt', 'shapes.txt'}
+missing = required.difference(archive.namelist())
+if missing:
+    sys.exit('Missing GTFS tables: ' + ', '.join(sorted(missing)))
+
+
+def rows(table):
+    with io.TextIOWrapper(archive.open(table + '.txt'), encoding='utf-8-sig') as source:
+        yield from csv.DictReader(source)
+
 
 metro = len(sys.argv) > 3 and sys.argv[3] == 'metro'
 routes = {row['route_id']: row for row in rows('routes')

@@ -1,0 +1,11 @@
+[
+  {"id":"alicante-metro","zh":"阿利坎特都会区","es":"Alicante metropolitano","feed":"gva","agencies":["1932031151","5025"],"excludeRoutes":["2083379801","2083379804"],"board":"Alicante","aliBusArea":"alicante"},
+  {"id":"elx-rodalia","zh":"埃尔切周边","es":"Elx Rodalia","feed":"gva","agencies":["1473878501"],"board":"cv211","aliBusArea":"elxRodalia"},
+  {"id":"marina-baixa","zh":"下马里纳","es":"La Marina Baixa","feed":"gva","agencies":["2203539301"],"board":null},
+  {"id":"marina-alta","zh":"上马里纳","es":"La Marina Alta","feed":"gva","agencies":["5011","5012","5013","2863102451"],"board":null},
+  {"id":"vega-baja","zh":"塞古拉河下游","es":"Vega Baja","feed":"gva","agencies":["5003","5031","2883534851"],"board":null},
+  {"id":"vinalopo","zh":"维纳洛波","es":"Vinalopó","feed":"gva","agencies":["2912998251"],"board":null},
+  {"id":"alcoi-interurban","zh":"阿尔科伊城际","es":"Alcoi interurbano","feed":"gva","agencies":["2435796601","2890155402","2920633051"],"board":null},
+  {"id":"gva-other","zh":"其他城际线路","es":"Otras líneas interurbanas","feed":"gva","remaining":true,"board":null},
+  {"id":"tram","zh":"阿利坎特有轨电车","es":"TRAM d’Alacant","feed":"tram","groupByNumber":true,"board":null}
+]

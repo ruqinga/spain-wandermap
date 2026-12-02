@@ -64,26 +64,41 @@ const directionNames = {
 
 // A platform can have a separate identifier in the urban and regional feeds.
 const sharedStops = {
-  '2507': 'gva:5025230109', '4025': 'gva:5025230110',
-  '2510': 'gva:5025230113', '2511': 'gva:5025230115', '2512': 'gva:5025230116',
-  '2513': 'gva:5025230117', '2515': 'gva:5025230119', '2565': 'gva:5025230219',
-  '2566': 'gva:5025230220', '2567': 'gva:5025230221', '2568': 'gva:5025230222',
-  '2570': 'gva:5025230224', '2571': 'gva:5025230225', '4065': 'gva:57050239229'
+  "2507": "gva:5025230109", "4025": "gva:5025230110",
+  "2510": "gva:5025230113", "2511": "gva:5025230115", "2512": "gva:5025230116",
+  "2513": "gva:5025230117", "2515": "gva:5025230119", "2565": "gva:5025230219",
+  "2566": "gva:5025230220", "2567": "gva:5025230221", "2568": "gva:5025230222",
+  "2570": "gva:5025230224", "2571": "gva:5025230225", "4065": "gva:57050239229"
 };
+
+const platformsByStop = new Map();
+const keysByStop = new Map();
+
+export function installPlatforms(platforms) {
+  platformsByStop.clear();
+  keysByStop.clear();
+  for (const [key, members] of Object.entries(platforms)) {
+    for (const id of members) {
+      platformsByStop.set(id, members);
+      keysByStop.set(id, key);
+    }
+  }
+}
 
 export function destination(number, head) {
   return (number === '23' || number === '23N') && directionNames[head] || head;
 }
 
 export function matchingStops(id) {
-  const match = sharedStops[id] || Object.keys(sharedStops).find(key => sharedStops[key] === id);
-  return match ? [id, match] : [id];
+  return platformsByStop.get(id) || [id];
 }
 
-export function directionLabel(number, head, text) {
-  const direction = operatorDirection[number]?.[head];
+export const platformKey = id => keysByStop.get(id) || id;
+
+export function directionLabel(number, head, text, city = true) {
+  const direction = city && operatorDirection[number]?.[head];
   const key = direction === 'outward' ? 'busOutward' : direction === 'return' ? 'busReturn' :
-    direction === 'circular' || number === 'TURI' ? 'busCircular' : 'busTowards';
+    direction === 'circular' || (city && number === 'TURI') ? 'busCircular' : 'busTowards';
   return text(key)
-    .replace('{destination}', destination(number, head));
+    .replace('{destination}', city ? destination(number, head) : head);
 }

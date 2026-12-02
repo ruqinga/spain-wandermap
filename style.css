@@ -169,6 +169,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #busPage .bus-primary{background:#086ad0;color:white;margin:6px 0 6px 4px}
 #busPage .bus-row{display:flex;align-items:center;gap:8px;min-height:40px;width:100%;text-align:left;margin:4px 0;font-size:12px}
 .bus-row strong{display:grid;place-items:center;flex:0 0 37px;min-height:26px;background:#1766bf;color:white;border-radius:7px}
+#busArea{max-width:100%;padding:5px 8px}
+.bus-area-group{margin:18px 0 6px;font-size:15px}
+.bus-area-label{margin-left:auto;max-width:40%;flex-shrink:0;text-align:right;font-size:11px;color:#544a40}
 .bus-links{display:flex;gap:8px 15px;flex-wrap:wrap;margin:8px 0;font-size:12px}
 .bus-links a{color:#085ea9}
 .bus-stops{padding-left:25px}
@@ -305,3 +308,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #mapOptions #themes button{justify-content:flex-start;padding:6px}
 .shell:has(#busPage:not([hidden])) #mapOptions{visibility:hidden}
 @media(max-width:650px){#filters:not(.search-open):has(#results[hidden]){visibility:hidden}}
+.bus-vectalia{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#1766bf}

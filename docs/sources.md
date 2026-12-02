@@ -22,19 +22,74 @@ Distance is along the mapped path between snapped points. This is a route previe
 
 ## Alicante urban bus
 
-`cities/alicante-bus.json` is a derived snapshot of Vectalia Movilidad / UTE MIA's [Autobuses urbanos de Alicante](https://nap.transportes.gob.es/ConjuntoDato/Detail/1392), updated 2026-11-28, under the [NAP data licence](https://nap.transportes.gob.es/licencia-datos). The source ZIP is mirrored by [Mobility Database](https://files.mobilitydatabase.org/mdb-2822/latest.zip). Rebuild with `python scripts/build-bus.py feed.zip > cities/alicante-bus.json`. The extract retains the most common shape and a representative ordered stop sequence per headsign, with simplified map geometry. Check [Vectalia](https://alicante.vectalia.es/) for current schedules, operational exceptions and arrivals.
+`cities/alicante-bus.json` is a derived snapshot of Vectalia Movilidad / UTE MIA's [Autobuses urbanos de Alicante](https://nap.transportes.gob.es/ConjuntoDato/Detail/1392), updated 2026-11-28, under the [NAP data licence](https://nap.transportes.gob.es/licencia-datos). [Powered by MITRAMS](https://www.transportes.gob.es/). The source ZIP is mirrored by [Mobility Database](https://files.mobilitydatabase.org/mdb-2822/latest.zip). The extract retains the most common shape and a representative ordered stop sequence per headsign, with simplified map geometry. Check [Vectalia](https://alicante.vectalia.es/) for current schedules, operational exceptions and arrivals.
 
 ### Published stop times and metropolitan lines
 
 The urban feed produces `alicante-bus-times.json.gz` with service dates through 2027-05-27. The [Generalitat Valenciana interurban GTFS](https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes) adds 23 and 23N, with this snapshot covering 2026-11-29 through 2026-12-13. That feed is republished by Generalitat Valenciana, not operated by this app. The metro dataset identifiers are kept separate from urban operator stop codes.
 
-Rebuild the datasets by downloading the current urban and interurban feed ZIPs and running these commands:
+The legacy builders retain the city and `gva:` identifiers. The published URLs below serve current ZIPs. Use the archived urban and GVA snapshots for a byte-for-byte rebuild of the existing city files. Run the output redirections in a POSIX shell and keep raw archives under `.cache/`.
 
 ```sh
-python scripts/build-bus.py urban.zip cities/alicante-bus-times.json.gz > cities/alicante-bus.json
-python scripts/build-bus.py metro.zip cities/alicante-metro-times.json.gz metro > cities/alicante-metro.json
+mkdir -p .cache
+curl -fL 'https://files.mobilitydatabase.org/mdb-2822/latest.zip' -o .cache/urban.zip
+curl -fL 'https://files.mobilitydatabase.org/mdb-1870/latest.zip' -o .cache/metro.zip
+PYTHONIOENCODING=utf-8 python scripts/build-bus.py .cache/urban.zip cities/alicante-bus-times.json.gz > cities/alicante-bus.json
+PYTHONIOENCODING=utf-8 python scripts/build-bus.py .cache/metro.zip cities/alicante-metro-times.json.gz metro > cities/alicante-metro.json
+python scripts/build-bus-live.py
 ```
 
 Times are scheduled estimates in Europe/Madrid, based on the service calendar and times at the selected stop. The [official 23 page](https://alicante.vectalia.es/linea/linea-23-alicante-hospital-de-sant-joan-sant-joan-mutxamel/?group-id=679) remains available for operator information. The operator website's live estimate endpoint did not advertise cross-origin access to the GitHub Pages origin.
 
-The bus direction display uses GTFS headsigns and Vectalia's published stop order to tag Ida and Vuelta where the sequence matches. The 23 and 23N terminal headsigns are displayed as Alicante and Mutxamel. Known shared platforms in `bus-directions.js` combine urban and regional timetables. Unmatched directions show their GTFS destination and unmatched platform identifiers remain separate.
+The bus direction display uses GTFS headsigns and Vectalia's published stop order to tag Ida and Vuelta where the sequence matches. The 23 and 23N terminal headsigns are displayed as Alicante and Mutxamel. The platform build uses printed pole codes, reviewed overrides in `bus-directions.js` and shared official identifiers between subsets of the same GVA feed. It keeps opposite poles separate. The municipal stop builder downloads the [Ayuntamiento de Alicante stop catalogue](https://movilidad.alicante.es/asmpois) and checks its stop IDs against the Worker catalogue before rebuilding its exact links.
+
+### Vectalia stop QR board links
+
+Stops with a known Vectalia pole code link to the board opened by the QR code on the pole, for example `https://qr.vectalia.es/Alicante/consulta.aspx?p=3102`. For urban stops the pole code is the Vectalia GTFS `stop_id`. The regional 23/23N codes are in `cities/alicante-vectalia-codes.json`. Alicante metropolitano and Elx Rodalia codes are carried in their province area files. The codes come from the stop list and per-line stop order published by the unofficial [AliBus](https://alibus.es/) app, snapshot 2026-12-01. AliBus contributes only pole codes and stop order for matching. All displayed names, route geometries and schedules come from official GTFS. The matcher rejects candidates over 60 m. The visitor opens the board in their browser.
+
+```sh
+curl -fL 'https://alibus.es/data/stops-spatial/search-index.json' -o .cache/alibus-stops.json
+curl -fL 'https://alibus.es/data/line-details/manifest.json' -o .cache/alibus-manifest.json
+curl -fL 'https://alibus.es/data/line-details/alicante.958fc346ba4c.json' -o .cache/alicante.958fc346ba4c.json
+curl -fL 'https://alibus.es/data/line-details/elxRodalia.9c390b711599.json' -o .cache/elxRodalia.9c390b711599.json
+python scripts/build-vectalia-codes.py .cache/alibus-stops.json .cache/alicante.958fc346ba4c.json
+```
+
+For later snapshots, use the `alicante` and `elxRodalia` paths in the downloaded manifest and save each file under its manifest filename. Run `python scripts/build-platforms.py` after the city and province pole files are ready. It checks the reviewed overrides and writes `cities/alicante-platforms.json`. The map uses the Alicante board for platforms with confirmed codes on both boards. Different platforms may reuse four-digit numbers in different board networks, so those keys carry a board qualifier where needed.
+
+## Alicante province boundary
+
+`cities/province/boundary.json` derives from [OSM relation 349012](https://www.openstreetmap.org/relation/349012), downloaded on 2026-12-01. It is © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright). Nominatim returns the geometry simplified at 0.00005 degrees. Python 3.10+ and its standard library are sufficient for the build scripts. Run from the repository root.
+
+```sh
+python -c "from pathlib import Path; Path('.cache').mkdir(exist_ok=True)"
+curl -fL -A 'Alicante-Wandermap/1.0' 'https://nominatim.openstreetmap.org/lookup?osm_ids=R349012&format=geojson&polygon_geojson=1&polygon_threshold=0.00005' -o .cache/alicante-province.geojson
+python scripts/province_boundary.py .cache/alicante-province.geojson
+```
+
+## Alicante province schedules
+
+| Archive | Attribution and reuse | Snapshot used |
+| --- | --- | --- |
+| Generalitat Valenciana interurban bus GTFS | Generalitat Valenciana, Dades Obertes. Derived subset of official routes, stops and timetables. The [GVA catalogue](https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes) declares [Creative Commons Attribution](https://www.opendefinition.org/licenses/cc-by). | Downloaded 2026-12-01, active service dates 2026-12-01 through 2026-12-15. SHA-256 `f679c70d31ff56a68ce4d782bc323a46929c636fe5b71eddc753e17cf0c4bd8b`. |
+| FGV TRAM d’Alacant | Derived data from FGV via [NAP file 1167](https://nap.transportes.gob.es/api/Fichero/download/1167) under the [NAP open data licence](https://nap.transportes.gob.es/licencia-datos). [Powered by MITRAMS](https://www.transportes.gob.es/). | Mobility Database `mdb-2829` archive dated 2025-12-23, retrieved 2026-12-01. Active service dates 2025-12-22 through 2026-12-31. SHA-256 `6b71d19a70b109de820c9230f6a11bad308928bfc56eed78045df4cda7489295`. |
+
+Download the inputs and build from the repository root with Python 3.10+ and `curl`. Keep dated raw snapshots outside Git if you need to reproduce a particular release. The upstream `latest.zip`, GVA ZIP, Nominatim result and AliBus manifest can change. Visit [Mobility Database dataset history](https://mobilitydatabase.org/feeds/gtfs/mdb-1870) for archived GVA inputs when available.
+
+```sh
+curl -fL 'https://dadesobertes.gva.es/dataset/2f380ffd-b389-4ff4-9f7c-be92b30fbf28/resource/3c8a2e6b-5b5e-49f5-872f-5f33fcd52547/download/gtfs.zip' -o .cache/interurban.zip
+curl -fL 'https://files.mobilitydatabase.org/mdb-2829/latest.zip' -o .cache/tram.zip
+python scripts/build-bus.py --area all --data-date 2026-12-01 .cache/interurban.zip .cache/tram.zip
+python scripts/build-vectalia-codes.py --province .cache 2> .cache/pole-rejections.tsv
+python scripts/build-platforms.py
+```
+
+To reproduce the inventory row for the expired San Vicente del Raspeig feed, download its [Mobility Database mirror](https://files.mobilitydatabase.org/mdb-2815/latest.zip) to `.cache/san-vicente.zip` and run the [inventory audit](province-sources.md). The published app uses the GVA metropolitan data for the eligible services in that area.
+
+`scripts/province-areas.json` defines the package names and agency assignments. The area build filters stops with the province polygon, retains scheduled stops from all trip variants, and produces the area index, line geometry and timetable files. The six TRAM services group the official route variants by line number. For building one licensed area, use `python scripts/build-bus.py --area AREA --prefix AREA: --data-date YYYY-MM-DD .cache/feed.zip` with `--name-zh` and `--name-es` for a new area. After a refresh, rerun pole matching and platform generation and bump `cacheName` in `sw.js` so previously cached schedules update.
+
+## Alicante province landmarks
+
+The 37 province places come from the Phase A selection in [province-places.md](province-places.md), which lists each OSM reference, official source and Commons photo. `scripts/province-places.json` is the committed source table. Rebuild the map modules from the repository root with `node scripts/build-province-places.mjs`. The script writes `cities/province-places.js`, `cities/province-intros.js` and `cities/province-photos.js`, and checks area ids, artwork keys, photo size and licences.
+
+Province photos live in `cities/province-photos.js` and `assets/places/province/`, separate from the central city photos. Altea, Playa de San Juan and Tabarca moved from the city excursion list to the province places and keep their existing photos in `assets/places/`. Introductions are original text written for this app. Coordinates © OpenStreetMap contributors, ODbL.
