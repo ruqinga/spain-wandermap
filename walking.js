@@ -1,5 +1,8 @@
 const bounds = [-0.499, 38.336, -0.468, 38.359];
 
+// True when the bundled central Alicante walking graph covers this [lon, lat] point.
+export const inWalkingArea = ([x, y]) => x >= bounds[0] && y >= bounds[1] && x <= bounds[2] && y <= bounds[3];
+
 export function metres(a, b) {
   return 111195 * Math.hypot((a[0] - b[0]) * Math.cos((a[1] + b[1]) * Math.PI / 360), a[1] - b[1]);
 }
@@ -66,7 +69,7 @@ function leg(graph, start, target) {
 }
 
 export async function walkingRoute(stops) {
-  if (stops.some(([x, y]) => x < bounds[0] || y < bounds[1] || x > bounds[2] || y > bounds[3])) return null;
+  if (!stops.every(inWalkingArea)) return null;
   const graph = await loadGraph();
   const nodes = stops.map(location => snap(graph.points, location));
   if (nodes.includes(-1)) return null;

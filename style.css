@@ -309,3 +309,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 .shell:has(#busPage:not([hidden])) #mapOptions{visibility:hidden}
 @media(max-width:650px){#filters:not(.search-open):has(#results[hidden]){visibility:hidden}}
 .bus-vectalia{display:inline-block;margin-top:8px;font-size:13px;font-weight:600;color:#1766bf}
+.map-area{width:100%;min-height:32px;border:1px solid #ded8ce;border-radius:8px;background:#fffaf0;padding:4px 6px;font:inherit;font-size:12px}
+.place-transit{margin:8px 0}
+.place-transit h3{margin:0 0 4px;font-size:13px}
+.place-transit p{margin:0;font-size:12px;color:#5c5147}
+.place-transit button{display:block;width:100%;margin:4px 0;text-align:left;border:1px solid #ded8ce;border-radius:8px;background:#fffaf0;padding:5px 8px;font-size:12px;color:#125477}
+.place-source{display:inline-block;margin-left:12px;font-size:12px}
+#detail:has(.place-transit){max-height:60dvh;overflow:auto}
+#detail.collapsed .place-transit{display:none}
