@@ -1,4 +1,4 @@
-import {walkingRoute, metres} from './walking.js';
+import {walkingRoute, metres, inWalkingArea} from './walking.js';
 
 function stored(key, valid) {
   try {
@@ -13,11 +13,15 @@ function save(key, value) {
 
 export function createTrip({places, text, name, selectPlace, getMap, locate, showMap}) {
   const find = id => places.find(place => place[7] === id);
-  const valid = id => Boolean(find(id));
+  // Saved province places stay valid before their module has loaded.
+  const pending = new Set();
+  const valid = id => Boolean(find(id)) || pending.has(id);
+  const keep = id => typeof id === 'string' && /^(node|way|relation)\/\d+$|^custom:/.test(id) && (pending.add(id), true);
   const favoriteKey = 'wandermap-favorites';
   const stopsKey = 'wandermap-stops';
-  const favorites = new Set(stored(favoriteKey, valid));
-  let stops = [...new Set(stored(stopsKey, valid))].slice(0, 12);
+  const favorites = new Set(stored(favoriteKey, keep));
+  let stops = [...new Set(stored(stopsKey, keep))].slice(0, 12);
+  const walkable = id => inWalkingArea(find(id).slice(3, 5));
   const dialog = document.querySelector('#tripDialog');
   const panel = document.querySelector('#tripContent');
   const summary = document.querySelector('#walkSummary');
@@ -73,6 +77,7 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
     favoriteList.append(favoriteTitle);
     if (!favorites.size) favoriteList.append(text('emptyFavorites'));
     for (const id of favorites) {
+      if (!find(id)) continue;
       const row = document.createElement('div');
       row.className = 'trip-row';
       const add = button(text('addStop'), () => change([...stops, id]));
@@ -85,6 +90,7 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
     const stopList = document.createElement('ol');
     stopList.id = 'tripStops';
     stops.forEach((id, index) => {
+      if (!find(id)) return;
       const row = document.createElement('li');
       const label = document.createElement('span');
       label.textContent = (index + 1) + '. ' + name(find(id));
@@ -128,11 +134,19 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
         minutes.textContent = text('segmentTime').replace('{min}', Math.ceil(itinerarySegments[index] / 75));
         row.append(minutes);
       }
+      const next = find(stops[index + 1]);
+      if (next && (!walkable(id) || !walkable(stops[index + 1]))) {
+        const distance = document.createElement('small');
+        distance.textContent = text('straightLine').replace('{km}', (metres(find(id).slice(3, 5), next.slice(3, 5)) / 1000).toFixed(1)) +
+          (find(id)[9] !== next[9] ? ' · ' + text('otherTown') : '');
+        row.append(distance);
+      }
       stopList.append(row);
     });
     panel.append(stopList);
     document.querySelector('#tripFavorites').replaceChildren(favoriteList);
-    document.querySelector('#previewTrip').disabled = stops.length < 2 || !getMap()?.getSource(sourceID);
+    const known = stops.filter(find);
+    document.querySelector('#previewTrip').disabled = known.length < 2 || !known.every(walkable) || !getMap()?.getSource(sourceID);
     document.querySelector('#addTripStop').disabled = stops.length >= 12;
     refreshSummary();
   }
@@ -225,6 +239,7 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
       } else preview([origin, destination]);
     });
     walk.disabled = !getMap()?.getSource(sourceID);
+    walk.hidden = !inWalkingArea(place.slice(3, 5));
     wrap.append(favorite, add, walk);
     return wrap;
   }
@@ -238,7 +253,7 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
   document.querySelector('#clearTrip').onclick = () => change([]);
   document.querySelector('#previewTrip').onclick = () => {
     dialog.close();
-    preview(stops.map(id => find(id).slice(3, 5)), true);
+    preview(stops.filter(find).map(id => find(id).slice(3, 5)), true);
   };
   document.querySelector('#clearWalk').onclick = clear;
 
@@ -247,6 +262,8 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
       refresh();
     },
     controls,
+    // Ids saved in this browser that are not loaded yet (province places).
+    missing() { return [...pending].filter(id => !find(id)); },
     onChange(callback) { planChanged = callback; },
     install(map) {
       map.addSource(sourceID, {type: 'geojson', data: {type: 'FeatureCollection', features: []}});

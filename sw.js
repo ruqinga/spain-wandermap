@@ -1,4 +1,4 @@
-const cacheName = 'wandermap-province-transit-1';
+const cacheName = 'wandermap-province-places-1';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=map-options', './manifest.webmanifest', './assets/app-192.png',
@@ -39,7 +39,9 @@ self.addEventListener('fetch', event => {
       const cached = await caches.match(request);
       return cached || fetch(request);
     })());
-  } else if (url.pathname.startsWith(home.pathname + 'cities/province/') && /\.(?:json|json\.gz)$/.test(url.pathname)) {
+  } else if ((url.pathname.startsWith(home.pathname + 'cities/province/') && /\.(?:json|json\.gz)$/.test(url.pathname)) ||
+      /^cities\/province-[a-z]+\.js$|^assets\/places\/province\/[\w-]+\.jpg$/.test(url.pathname.slice(home.pathname.length))) {
+    // Province transit, landmark modules and photos are cached on first use.
     event.respondWith((async () => {
       const cache = await caches.open(cacheName);
       const cached = await cache.match(request);

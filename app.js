@@ -24,6 +24,15 @@ let selected = null;
 let markers = [];
 let watch = null;
 let gps = null;
+// Province landmarks load on demand: place tuples first, introductions and photos when a card opens.
+let province = null;
+let provinceDetails = null;
+let provinceRequest;
+let detailsRequest;
+let areaList = null;
+let mapArea = 'alicante';
+const overviewZoom = 11.5;
+const provincePlace = place => place[10];
 const language = 'zh';
 const t = key => copy[key]?.[language === 'es' ? 1 : 0] || '';
 const customKey = 'wandermap-custom-places';
@@ -95,6 +104,11 @@ function render() {
   const candidates = visible.filter(place => hasQuery || place === selected || theme !== 'all' || place[5] <= density);
   candidates.sort((a, b) => Number(b === selected) - Number(a === selected) || a[5] - b[5]);
   const base = Math.max(36, Math.min(94, 66 + (zoom - 14.5) * 13));
+  const overview = zoom < overviewZoom;
+  map.getSource('place-dots')?.setData({type: 'FeatureCollection', features: overview ? candidates.map(place => ({
+    type: 'Feature', properties: {index: city.places.indexOf(place), theme: categoryGroup(place[2]), selected: place === selected},
+    geometry: {type: 'Point', coordinates: place.slice(3, 5)}})) : []});
+  if (overview) return;
 
   for (const place of candidates) {
     const [, , category, lon, lat, priority, art] = place;
@@ -155,6 +169,8 @@ function render() {
 
 function showPlace(place) {
   const [spanish, , category, lon, lat, , art] = place;
+  const id = provincePlace(place);
+  if (id && !provinceDetails) loadProvinceDetails().then(() => { if (selected === place) showPlace(place); }, () => {});
   const card = $('selection');
   const picture = document.createElement('div');
   picture.className = 'art';
@@ -164,13 +180,19 @@ function showPlace(place) {
   title.textContent = placeName(place);
   const type = document.createElement('p');
   type.className = 'place-type';
-  type.textContent = art === 'custom' ? t('customPlace') : categoryName(category);
+  type.textContent = art === 'custom' ? t('customPlace') : categoryName(category) + (id ? ' · ' + place[9] : '');
   const link = document.createElement('a');
   link.textContent = t('route');
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
-  const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
-  link.href = 'https://www.google.com/maps/dir/?' + params;
+  if (id) {
+    // Outside the city a walking route from the visitor's position is rarely useful; open the place instead.
+    link.textContent = t('openGoogle');
+    link.href = 'https://www.google.com/maps/search/?' + new URLSearchParams({api: '1', query: [lat, lon].join(',')});
+  } else {
+    const params = new URLSearchParams({api: '1', destination: [lat, lon].join(','), travelmode: 'walking'});
+    link.href = 'https://www.google.com/maps/dir/?' + params;
+  }
   const info = document.createElement('div');
   info.append(title);
   if (language !== 'es' && art !== 'custom') {
@@ -181,7 +203,9 @@ function showPlace(place) {
     info.append(original);
   }
   info.append(type);
-  for (const paragraph of introductions[art]?.[language === 'es' ? 1 : 0] || []) {
+  const placeIntro = id ? provinceDetails?.introductions[id] : introductions[art];
+  const placePhotos = id ? provinceDetails?.photos[id] : photos[art];
+  for (const paragraph of placeIntro?.[language === 'es' ? 1 : 0] || []) {
     const intro = document.createElement('p');
     intro.className = 'place-intro';
     intro.textContent = paragraph;
@@ -195,7 +219,7 @@ function showPlace(place) {
   gallery.addEventListener('toggle', () => {
     if (!gallery.open || gallery.children.length > 1) return;
     const grid = document.createElement('div');
-    for (const [caption, src, source, author, license, licenseUrl] of photos[art]) {
+    for (const [caption, src, source, author, license, licenseUrl] of placePhotos) {
       const figure = document.createElement('figure');
       const photo = document.createElement('img');
       photo.src = src;
@@ -217,10 +241,99 @@ function showPlace(place) {
     }
     gallery.append(grid);
   });
-  if (photos[art]) info.append(gallery);
+  if (placePhotos) info.append(gallery);
+  if (id) info.append(gettingThere(id));
   info.append(trip.controls(place), link);
+  if (id) {
+    const source = document.createElement('a');
+    source.className = 'place-source';
+    source.textContent = t('officialInfo');
+    source.href = province.sources[id];
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    info.append(source);
+  }
   card.className = 'placecard';
   card.replaceChildren(picture, info);
+}
+
+function gettingThere(id) {
+  const section = document.createElement('section');
+  section.className = 'place-transit';
+  const heading = document.createElement('h3');
+  heading.textContent = t('gettingThere');
+  section.append(heading);
+  const near = province.nearbyStops[id] || [];
+  if (!near.length) {
+    const note = document.createElement('p');
+    note.textContent = t('noStopNearby');
+    section.append(note);
+  }
+  for (const [stop, name, distance, lines] of near) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.stop = stop;
+    const label = lines.map(line => line.replace(/^bus /, t('busPrefix'))).join(' · ');
+    button.textContent = `${name} · ${label} · ${distance} m`;
+    button.onclick = () => bus.openStop(stop);
+    section.append(button);
+  }
+  return section;
+}
+
+function loadProvince() {
+  provinceRequest ||= import('./cities/province-places.js').then(module => {
+    province = module;
+    city.places.push(...module.places);
+    trip.refresh();
+    if (!$('results').hidden) updateSearch();
+    else render();
+    return module;
+  }).catch(error => { provinceRequest = null; throw error; });
+  return provinceRequest;
+}
+
+function loadProvinceDetails() {
+  detailsRequest ||= Promise.all([import('./cities/province-intros.js'), import('./cities/province-photos.js')])
+    .then(([intros, pictures]) => { provinceDetails = {introductions: intros.introductions, photos: pictures.photos}; })
+    .catch(error => { detailsRequest = null; throw error; });
+  return detailsRequest;
+}
+
+// Area choices match the Bus page: city, each transit area that has landmarks, whole province.
+async function loadAreas() {
+  if (areaList) return;
+  const [response] = await Promise.all([fetch('./cities/province/index.json'), loadProvince()]);
+  if (!response.ok) throw new Error('Area index HTTP ' + response.status);
+  const used = new Set(province.places.map(place => place[8]));
+  areaList = (await response.json()).filter(area => used.has(area.id));
+  updateAreaPicker();
+}
+
+function updateAreaPicker() {
+  const picker = $('mapArea');
+  const options = [new Option(t('busAreaCity'), 'alicante'),
+    ...(areaList || []).map(area => new Option(area[language === 'es' ? 'es' : 'zh'], area.id))];
+  if (areaList) options.push(new Option(t('busAreaProvince'), 'province'));
+  picker.replaceChildren(...options);
+  picker.value = mapArea;
+  picker.setAttribute('aria-label', t('mapArea'));
+}
+
+async function chooseArea(next) {
+  mapArea = next;
+  if (next === 'alicante') {
+    map?.easeTo({...homeView(), bearing: 0, pitch: 0});
+    return;
+  }
+  try { await loadProvince(); }
+  catch { locationStatus = 'provinceError'; announce(); return; }
+  if (mapArea !== next || !map) return;
+  const group = province.places.filter(place => next === 'province' || place[8] === next);
+  const bounds = group.reduce((box, place) => box.extend(place.slice(3, 5)), new maplibregl.LngLatBounds());
+  if (next === 'province') bounds.extend(homeView().center);
+  map.fitBounds(bounds, {padding: mobile.matches ? {top: 120, bottom: 170, left: 36, right: 56}
+    : {top: 80, bottom: 120, left: 290, right: 80}, maxZoom: 14, duration: 650});
 }
 
 function choose(place) {
@@ -284,7 +397,11 @@ for (const [key, [, , symbol]] of Object.entries(categories)) {
   $('themes').append(button);
 }
 setCategory('all');
-$('mapOptions').addEventListener('toggle', render);
+$('mapOptions').addEventListener('toggle', () => {
+  if ($('mapOptions').open) loadAreas().catch(console.warn);
+  render();
+});
+$('mapArea').onchange = () => chooseArea($('mapArea').value);
 document.addEventListener('pointerdown', event => {
   if (!$('mapOptions').contains(event.target)) $('mapOptions').open = false;
 });
@@ -309,7 +426,10 @@ for (const button of $('densityButtons').children) {
 }
 activate($('densityButtons').querySelector('[data-density="2"]'));
 $('density').onchange = refreshDensity;
-$('search').oninput = updateSearch;
+$('search').oninput = () => {
+  if ($('search').value.trim()) loadProvince().catch(console.warn);
+  updateSearch();
+};
 $('search').onfocus = updateSearch;
 $('search').onkeydown = event => {
   if (event.key === 'Enter') $('results').querySelector('button')?.click();
@@ -318,7 +438,11 @@ $('search').onkeydown = event => {
     updateSearch();
   }
 };
-$('home').onclick = () => map?.easeTo({...homeView(), bearing: 0, pitch: 0});
+$('home').onclick = () => {
+  mapArea = 'alicante';
+  $('mapArea').value = mapArea;
+  map?.easeTo({...homeView(), bearing: 0, pitch: 0});
+};
 $('explore').onclick = () => {
   $('filters').classList.add('search-open');
   $('search').focus();
@@ -375,6 +499,7 @@ let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
   getMap: () => map, locate: locateOnce, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
+if (trip.missing().length) loadProvince().catch(console.warn);
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
   const detail = $('detail');
@@ -408,6 +533,7 @@ function updateLanguage() {
   if (ready) basemapLanguage(map, language);
   trip.refresh();
   bus.refresh();
+  updateAreaPicker();
   if (selected) showPlace(selected);
   if (!$('results').hidden) updateSearch();
   else render();
@@ -492,6 +618,7 @@ async function start() {
     emphasizeTheme(map, theme);
     trip.install(map);
     bus.install(map);
+    installPlaceDots();
     ready = true;
     $('locate').disabled = false;
     refreshDensity();
@@ -501,6 +628,21 @@ async function start() {
   });
   map.on('moveend', render);
   map.on('resize', render);
+}
+
+// Light markers for landmarks when the map is zoomed out past street level.
+function installPlaceDots() {
+  map.addSource('place-dots', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+  map.addLayer({id: 'place-dots', type: 'circle', source: 'place-dots', paint: {
+    'circle-radius': ['case', ['get', 'selected'], 8, 6],
+    'circle-color': ['match', ['get', 'theme'], 'shopping', '#d2678a', 'food', '#e08a3c', 'art', '#7c63b8', '#2f8f9d'],
+    'circle-stroke-color': '#fffdf8', 'circle-stroke-width': 2}});
+  map.on('click', 'place-dots', event => {
+    const place = city.places[event.features[0].properties.index];
+    if (place) choose(place);
+  });
+  map.on('mouseenter', 'place-dots', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'place-dots', () => { map.getCanvas().style.cursor = ''; });
 }
 
 function installCustomPlaces() {

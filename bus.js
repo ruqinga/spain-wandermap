@@ -555,7 +555,25 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
     clear.hidden = true;
   };
 
+  // Open a stop page from outside the Bus tab, loading its area first.
+  async function openStopById(id) {
+    showBus();
+    loading = true;
+    render();
+    try {
+      await Promise.all([catalog.loadCore(), catalog.loadIndex()]);
+      const area = catalog.areaOfStop(id);
+      if (!area) throw new Error('Unknown stop area ' + id);
+      await catalog.loadArea(area);
+      loadError = false;
+    } catch { loadError = true; }
+    finally { loading = false; }
+    if (stops[id]) showStop(id, false);
+    else render();
+  }
+
   return {
+    openStop: openStopById,
     pause() { stopLive?.(); },
     refresh() {
       search.placeholder = text('busSearch');
