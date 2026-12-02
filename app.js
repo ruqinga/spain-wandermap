@@ -1,9 +1,9 @@
-import {setupBus, stopName} from './bus.js?v=map-options';
+import {setupBus, stopName} from './bus.js?v=load-1';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=map-options';
+import {createTrip} from './trip.js?v=load-1';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=map-options';
+import {copy, basemapLanguage} from './languages.js?v=load-1';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -705,10 +705,18 @@ function installCustomPlaces() {
   $('placeName').oninput = () => $('placeName').setCustomValidity('');
 }
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+// Register the service worker after the first map frame, so its ~1 MB precache does not compete with the tiles.
+let workerRegistered = false;
+function registerWorker() {
+  if (workerRegistered || !('serviceWorker' in navigator)) return;
+  workerRegistered = true;
+  navigator.serviceWorker.register('./sw.js').catch(console.warn);
+}
+setTimeout(registerWorker, 15000);
 
-start().catch(error => {
+start().then(() => map?.once('idle', registerWorker)).catch(error => {
   console.error(error);
   mapStatus = 'offline';
   announce();
+  registerWorker();
 });

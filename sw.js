@@ -1,9 +1,9 @@
-const cacheName = 'wandermap-map-bus-2';
+﻿const cacheName = 'wandermap-map-bus-3';
 const scope = self.registration.scope;
 const local = [
-  './', './index.html', './style.css?v=map-options', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',
-  './assets/app-512.png', './app.js?v=map-options', './bus.js?v=map-options', './trip.js?v=map-options',
-  './languages.js?v=map-options', './live-bus.js?v=map-options', './bus-directions.js', './bus-times.js', './bus-catalog.js',
+  './', './index.html', './style.css?v=load-1', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',
+  './assets/app-512.png', './app.js?v=load-1', './bus.js?v=load-1', './trip.js?v=load-1',
+  './languages.js?v=load-1', './live-bus.js?v=load-1', './bus-directions.js', './bus-times.js', './bus-catalog.js',
   './walking.js', './theme.js', './assets/illustrations.js',
   './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
   './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
@@ -14,10 +14,11 @@ const local = [
 ].map(path => new URL(path, scope).href);
 const core = new Set(local);
 
+// A new version takes over as soon as its files are cached; the page reloads on controllerchange.
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(
     local.map(url => new Request(url, {cache: 'reload'}))
-  )));
+  )).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
