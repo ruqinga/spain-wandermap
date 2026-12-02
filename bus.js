@@ -1,7 +1,7 @@
 import {metres} from './walking.js';
 import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
-import {watchLiveArrivals} from './live-bus.js?v=map-options';
+import {watchLiveArrivals} from './live-bus.js?v=load-1';
 import {loadTimetable, nextDepartures} from './bus-times.js';
 
 const operator = 'https://alicante.vectalia.es/';
@@ -722,7 +722,8 @@ export function setupBus({text, getMap, showBus, showMap, locate}) {
         map.on('mouseleave', layer, () => { map.getCanvas().style.cursor = ''; });
       }
       updateMapStops();
-      catalog.loadArea(cityArea).catch(console.warn);
+      // The city network feeds the all-stops layer; fetch it once the first tiles are drawn.
+      map.once('idle', () => catalog.loadArea(cityArea).catch(console.warn));
       render();
     }
   };
