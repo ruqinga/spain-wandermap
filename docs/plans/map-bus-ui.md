@@ -8,7 +8,7 @@ Repository root = the folder containing `index.html`, `app.js`, `bus.js`, `citie
 User feedback after Phase C, in seven points:
 
 1. The map settings (area, categories, density) move from the header button to a floating panel in the map's top-right corner. It is **open by default** and collapses with a `«` button.
-2. The map's default area is **全省 / Toda la provincia**.
+2. The map's default area stays **阿利坎特市区**. Remove the header **地图** button (`#home`).
 3. The Bus page uses the same visual language as the map: icons, link style, cards, spacing, type.
 4. Direction labels drop 去程/回程/环线 (Ida/Vuelta/Circular). Show the destination the standard way.
 5. A stop served in both directions, such as `Av. Hospital, s.n front - Av. Alicante` and `Av. Hospital, s.n - Av. Alicante`, appears as **one** stop named `Av. Hospital, s.n - Av. Alicante`.
@@ -26,7 +26,7 @@ User feedback after Phase C, in seven points:
 ## Current state (read first)
 
 - `index.html`: `<details id="mapOptions">` in `.masthead` holds `#mapArea`, `#themes` and `#densityButtons`. `#busPage` holds `#busArea`, `#busModes` (lines / stops / nearby / saved), `#busSearch`, `#busSources` and `#busResults`.
-- `app.js`: `mapArea` defaults to `'alicante'`. `loadAreas()` and `loadProvince()` load the province index and places. `chooseArea()` fits the camera. Below `overviewZoom` (11.5), landmarks draw as the `place-dots` circle layer. `$('home')` returns to the city view.
+- `app.js`: `mapArea` defaults to `'alicante'`. `loadAreas()` and `loadProvince()` load the province index and places. `chooseArea()` fits the camera. Below `overviewZoom` (11.5), landmarks draw as the `place-dots` circle layer. `$('home')` returns to the city view (to be removed).
 - `bus.js`: `render()` builds every Bus view. `star()` uses ☆/★ text. `openStop()` creates an unstyled MapLibre popup. `stopMap()` eases to a stop but draws nothing there. `showLine()` fills the `bus-network` source.
 - `bus-directions.js`: `directionLabel()` with `operatorDirection` (Ida/Vuelta per line) and `directionNames` (23/23N headsigns → Mutxamel / Alicante).
 - `scripts/build-platforms.py` builds `cities/alicante-platforms.json` (platform → member stop ids). `matchingStops()` and `platformKey()` use it everywhere: stop page, search, nearby, favorites. `scripts/build-province-places.mjs` also reads it for landmark nearby stops.
@@ -39,11 +39,11 @@ User feedback after Phase C, in seven points:
 - The panel header has a collapse button showing `«` with an accessible label (收起地图设置 / Ocultar ajustes del mapa). Collapsed, the panel shrinks to a small button in the same corner, showing `»` or the existing sliders icon, that reopens it. Remember open/closed per browser in `localStorage` (try/catch). The default is open on both desktop and mobile.
 - Mobile (≤650 px): the open panel must not cover the search box, the place card or the bottom navigation. Make it compact, with chips that scroll horizontally if needed. The MapLibre zoom control (currently moved to the bottom right by CSS) and `#locate` must stay usable.
 - The `render()` collision list in `app.js` (`occupied`) must include the panel when open, so landmark labels avoid it.
-- Default area = `province`. On start, load the province index and places (`loadAreas()`), select `province` in the picker and fit the camera to all province places plus central Alicante. This deliberately replaces the earlier rule "initial page load does not request province place files". Introductions and photos still load only when a card opens, and transit area files still load only from the Bus page. Change the test that asserted no province requests on load accordingly.
-- The 地图 header button (`#home`) still returns to central Alicante and sets the picker to 阿利坎特市区.
+- Default area stays 阿利坎特市区 (`alicante`). The panel is open on first load, so fill the area select at start: load the small province index and the place list then (`loadAreas()`), but keep the city camera. Introductions, photos and transit area files still load on demand. Update the "no province requests on load" test to allow only `cities/province/index.json` and `cities/province-places.js`.
+- Remove the header **地图** button (`#home`), its handler, its `copy` strings and the test steps that click it. Choosing 阿利坎特市区 in the area select is the way back to the city view.
 - Phase C categories: confirm that province places appear in all four category chips (history → art, nature → leisure, as `categoryGroup` maps them).
 
-Commit: "Move map settings to a floating panel and default to the province".
+Commit: "Move map settings to a floating panel".
 
 ## Phase 2: one stop for both directions
 
@@ -106,7 +106,7 @@ Commit: "Show and select bus stops on the map".
 
 ## Phase 6: docs, tests, report
 
-- `CHANGELOG.md` and the README zh section: short user-facing notes covering the settings panel, the province default, the merged stops, the destination labels, the 收藏 box and the stops on the map.
+- `CHANGELOG.md` and the README zh section: short user-facing notes covering the settings panel, the removed 地图 header button, the merged stops, the destination labels, the 收藏 box and the stops on the map.
 - `docs/sources.md`: describe the opposite-direction merge rule under the platform section.
 - Run `npm test` and `node tests/screens.mjs after`. Note both commands and their results.
 - Run the portability grep from earlier plans over `scripts docs bus.js bus-directions.js app.js trip.js sw.js`.
