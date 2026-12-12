@@ -638,3 +638,15 @@ button,a,summary,select,label{touch-action:manipulation}
 #busPage .bus-fav-details button{height:var(--control);padding:0 14px;border-radius:999px;font-size:var(--fs-meta)}
 .bus-fav-details .bus-fav-note{margin:0;padding:0;font-size:var(--fs-body);color:var(--ink)}
 .bus-fav-details .bus-fav-editor{width:100%;margin:0}
+/* The folder chooser as a bottom sheet: full width on phones, slides up, rounded top, grip to drag down. */
+#folderDialog{inset:auto 0 0;margin:0 auto;width:100%;max-width:520px;max-height:80dvh;padding:0;border:0;border-radius:18px 18px 0 0;background:transparent;box-shadow:none;overflow:visible}
+#folderDialog .sheet{max-height:80dvh;overflow:auto;overscroll-behavior:contain;padding:6px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;background:var(--paper);box-shadow:0 -6px 24px #3b2a1a26;transition:transform .25s var(--ease-out)}
+#folderDialog[open] .sheet{animation:sheet-up .3s var(--ease-out)}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+.sheet-grip{width:36px;height:5px;margin:4px auto 10px;border-radius:3px;background:#d8cdbd}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#folderDialog .folder-done{display:inline-flex;margin:0;border:0;background:none;color:#086ad0;font-weight:650;padding:0 4px}
+.bus-fav-details textarea{width:100%;min-height:64px;box-sizing:border-box;border:1px solid #e6dccd;border-radius:var(--radius-field);background:#fffdf8;padding:10px 12px;font:inherit;font-size:var(--fs-body);color:var(--ink);resize:vertical}
+.bus-fav-details textarea::placeholder{color:#a69a8a}
+.bus-fav-details textarea:focus{outline:2px solid #0872da;outline-offset:1px;background:#fff}
+@media (pointer:coarse){.bus-fav-details textarea{font-size:16px}}

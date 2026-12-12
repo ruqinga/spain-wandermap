@@ -333,10 +333,11 @@ try {
     assert.equal(await folderDialog.locator('[aria-pressed=true]').textContent(), '未分类');
     await folderDialog.getByRole('button', {name: '上班'}).click();
     await folderDialog.waitFor({state: 'hidden'});
-    await page.getByRole('button', {name: '添加备注'}).click();
-    await page.locator('.bus-fav-details textarea').fill('去医院');
-    await page.locator('.bus-fav-details').getByRole('button', {name: '保存'}).click();
-    assert.equal(await page.locator('.bus-fav-details .bus-fav-note').textContent(), '去医院');
+    // The note field is simply there; typing is kept without a Save button.
+    const noteField = page.locator('.bus-fav-details textarea');
+    assert.match(await noteField.getAttribute('placeholder'), /上班常坐的站/);
+    await noteField.fill('去医院');
+    await noteField.blur();
     await page.locator('#busBack').click();
     assert.notEqual(await page.evaluate(() => document.activeElement?.id), 'busSearch', 'going back does not open the keyboard');
     assert.equal(await hospitalFavorite.locator('.bus-fav-note').count(), 0);

@@ -1,4 +1,4 @@
-﻿const cacheName = 'wandermap-map-bus-14';
+﻿const cacheName = 'wandermap-map-bus-15';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=load-5', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',

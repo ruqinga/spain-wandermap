@@ -70,7 +70,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   const saved = new Set();
   let meta = {folders: [], items: {}};
   let folderFilter = 'all';
-  let noteDraft = null; // the note being written on a stop or line page, or null
   let refreshDetailFavorite = null; // redraws the favourite box on the open stop or line page
   let folderForm = null;
   let deletedFolder = null;
@@ -159,7 +158,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     if (highlighted) clear.click();
     selected = line;
     direction = 0;
-    noteDraft = null;
     fitLine(line[2][direction][2], true);
     page.scrollTop = 0;
     render();
@@ -378,12 +376,22 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     return form;
   }
 
-  // The folder chooser: a small dialog listing Unfiled and every folder, with a way to add one.
+  // The folder chooser is a sheet from the bottom, as in most apps' "save to folder". Saving has already
+  // filed the item under Unfiled; picking a folder moves it, and tapping outside or Done leaves it there.
   const folderDialog = document.createElement('dialog');
   folderDialog.id = 'folderDialog';
   folderDialog.setAttribute('aria-labelledby', 'folderDialogTitle');
   document.body.append(folderDialog);
   let chooser = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function closeSheet() {
+    const sheet = folderDialog.firstElementChild;
+    if (!folderDialog.open) return;
+    if (still.matches || !sheet?.animate) { folderDialog.close(); return; }
+    sheet.animate([{transform: getComputedStyle(sheet).transform === 'none' ? 'none' : getComputedStyle(sheet).transform},
+      {transform: 'translateY(100%)'}], {duration: 200, easing: 'cubic-bezier(.4,0,1,1)'}).finished.then(() => folderDialog.close());
+  }
+  folderDialog.addEventListener('click', event => { if (event.target === folderDialog) closeSheet(); });
   folderDialog.addEventListener('close', () => {
     chooser = null;
     if (!selected && !selectedStop) renderFavorites(false);
@@ -393,16 +401,27 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     chooser = {key: metaKeyOf(key), label, adding: false};
     drawChooser();
     if (!folderDialog.open) folderDialog.showModal();
-    folderDialog.querySelector('[aria-pressed=true]')?.focus();
+    folderDialog.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
   }
   function drawChooser() {
+    const sheet = document.createElement('div');
+    sheet.className = 'sheet';
+    const grip = document.createElement('div');
+    grip.className = 'sheet-grip';
+    const head = document.createElement('div');
+    head.className = 'sheet-head';
     const title = document.createElement('h2');
     title.id = 'folderDialogTitle';
     title.textContent = text('busFolderChoose');
+    head.append(title, button(text('busDone'), closeSheet, 'folder-done'));
     const name = document.createElement('p');
     name.className = 'folder-dialog-name';
     name.textContent = chooser.label || '';
-    const pick = id => { setEntryMeta(chooser.key, {folder: id}); folderDialog.close(); };
+    const pick = id => {
+      setEntryMeta(chooser.key, {folder: id});
+      drawChooser();
+      closeSheet();
+    };
     const current = folderOf(chooser.key);
     const choices = document.createElement('div');
     choices.className = 'folder-choices';
@@ -411,7 +430,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       choice.setAttribute('aria-pressed', String(current === id));
       choices.append(choice);
     }
-    const body = [title, name, choices];
+    sheet.append(grip, head, name, choices);
     if (chooser.adding) {
       const form = document.createElement('form');
       form.className = 'folder-new';
@@ -434,61 +453,58 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         pick(id);
       };
       form.append(input, save);
-      body.push(form);
+      sheet.append(form);
       setTimeout(() => input.focus());
     } else {
-      body.push(button('+ ' + text('busFolderNew'), () => { chooser.adding = true; drawChooser(); }, 'folder-add'));
+      sheet.append(button('+ ' + text('busFolderNew'), () => { chooser.adding = true; drawChooser(); }, 'folder-add'));
     }
-    const done = button(text('busDone'), () => folderDialog.close(), 'folder-done');
-    body.push(done);
-    folderDialog.replaceChildren(...body);
+    // Drag the top of the sheet down to dismiss it.
+    let start = null;
+    head.style.touchAction = grip.style.touchAction = 'none';
+    for (const handle of [grip, head]) {
+      handle.addEventListener('pointerdown', event => {
+        if (event.target.closest('button')) return;
+        start = event.clientY;
+        handle.setPointerCapture(event.pointerId);
+        sheet.style.transition = 'none';
+      });
+      handle.addEventListener('pointermove', event => {
+        if (start !== null) sheet.style.transform = `translateY(${Math.max(0, event.clientY - start)}px)`;
+      });
+      const end = event => {
+        if (start === null) return;
+        const moved = event.clientY - start;
+        start = null;
+        sheet.style.transition = '';
+        if (moved > 80) closeSheet();
+        else sheet.style.transform = '';
+      };
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    }
+    folderDialog.replaceChildren(sheet);
   }
 
-  // On a saved stop or line page: its note. Nothing shows until it is saved.
-  function favoriteBox(key, label) {
+  // On a saved stop or line page, a note field is always there: type and it is kept, no buttons.
+  function favoriteBox(key) {
     const box = document.createElement('div');
     box.className = 'bus-fav-details';
     const metaKey = metaKeyOf(key);
     const draw = () => {
       box.replaceChildren();
       box.hidden = !isSavedKey(key);
-      if (box.hidden) { noteDraft = null; return; }
-      const {note} = entryMeta(metaKey);
-      if (noteDraft === null) {
-        if (note) {
-          const shown = document.createElement('p');
-          shown.className = 'bus-fav-note';
-          shown.textContent = note;
-          box.append(shown);
-        }
-        box.append(button(text(note ? 'busNoteEdit' : 'busNoteAdd'), () => { noteDraft = note || ''; draw(); box.querySelector('textarea')?.focus(); }, 'bus-fav-note-edit'));
-        return;
-      }
-      const form = document.createElement('form');
-      form.className = 'bus-fav-editor';
+      if (box.hidden) return;
       const area = document.createElement('textarea');
       area.rows = 2;
       area.maxLength = 140;
-      area.value = noteDraft;
+      area.value = entryMeta(metaKey).note || '';
       area.placeholder = text('busNotePlaceholder');
       area.setAttribute('aria-label', text('busNoteLabel'));
-      area.oninput = () => { noteDraft = area.value; };
-      const close = () => { noteDraft = null; draw(); };
-      form.onkeydown = event => { if (event.key === 'Escape') close(); };
-      form.onsubmit = event => {
-        event.preventDefault();
-        setEntryMeta(metaKey, {note: area.value.trim()});
-        close();
-      };
-      const save = document.createElement('button');
-      save.type = 'submit';
-      save.className = 'bus-primary';
-      save.textContent = text('busSaveNote');
-      const actions = document.createElement('div');
-      actions.className = 'bus-fav-editor-actions';
-      actions.append(save, button(text('cancel'), close));
-      form.append(area, actions);
-      box.append(form);
+      let timer;
+      const keep = () => { clearTimeout(timer); setEntryMeta(metaKey, {note: area.value.trim()}); };
+      area.oninput = () => { clearTimeout(timer); timer = setTimeout(keep, 400); };
+      area.onblur = keep;
+      box.append(area);
     };
     refreshDetailFavorite = draw;
     draw();
@@ -654,7 +670,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     if (highlighted && platformKey(id) !== platformKey(highlighted.id)) clear.click();
     if (!keepLine) selected = null;
     selectedStop = platformId(id);
-    noteDraft = null;
     const point = stops[id].slice(2, 4);
     const map = getMap();
     if (map && !map.getBounds().contains(point)) map.jumpTo({center: point, zoom: Math.max(15, map.getZoom())});
@@ -679,7 +694,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     const actions = document.createElement('div');
     actions.className = 'bus-stop-actions';
     actions.append(star('stop:' + id, stopName(name)), button(text('busStopOnMap'), () => stopMap(id), 'bus-primary'));
-    header.append(codeLabel, heading, actions, favoriteBox('stop:' + id, stopName(name)));
+    header.append(codeLabel, heading, actions, favoriteBox('stop:' + id));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -834,7 +849,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       tools.className = 'bus-line-tools';
       const label = number + ' · ' + displayName(title);
       tools.append(star('line:' + lineKey(selected), label), picker, mapButton);
-      list.append(heading, tools, favoriteBox('line:' + lineKey(selected), label), orderedStops);
+      list.append(heading, tools, favoriteBox('line:' + lineKey(selected)), orderedStops);
       return;
     }
     if (loading) list.append(text('busLoading'));
@@ -1021,7 +1036,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   };
   search.oninput = () => { stopLimit = 30; page.scrollTop = 0; render(); };
   back.onclick = () => {
-    noteDraft = null;
     if (selectedStop) selectedStop = null;
     else selected = null;
     page.scrollTop = 0;
