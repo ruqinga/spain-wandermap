@@ -3,6 +3,7 @@ import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
 import {createTrip} from './trip.js?v=load-5';
 import {setupCalendar} from './calendar.js?v=load-5';
+import {setupRouteImport} from './route-import.js';
 import {movementHeading} from './walking.js';
 import {copy, basemapLanguage} from './languages.js?v=load-5';
 import {city, scenery} from './cities/alicante.js';
@@ -47,6 +48,15 @@ try {
 } catch {}
 const customTuple = ({name, id, point}) => [name, name, 'leisure', ...point, 1, 'custom', id];
 city.places.push(...customPlaces.map(customTuple));
+// Save a place of the user's own (long-press on the map, or a stop imported from Google Maps).
+function addCustomPlace(name, point) {
+  const entry = {id: 'custom:' + crypto.randomUUID(), name, point};
+  try { localStorage.setItem(customKey, JSON.stringify([...customPlaces, entry])); } catch { return null; }
+  customPlaces.push(entry);
+  const place = customTuple(entry);
+  city.places.push(place);
+  return place;
+}
 
 function locateOnce() {
   if (lastFix) return Promise.resolve(lastFix.position);
@@ -525,6 +535,8 @@ let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
   getMap: () => map, locate: locateOnce, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
+setupRouteImport({places: city.places, text: t, name: placeName, addPlace: addCustomPlace,
+  stops: trip.stops, importStops: trip.importStops});
 if (trip.missing().length) loadProvince().catch(console.warn);
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
@@ -545,6 +557,7 @@ function updateLanguage() {
     $(id).setAttribute('aria-label', t(key));
   }
   $('search').placeholder = t('search');
+  $('googleRouteLink').placeholder = t('importPlaceholder');
   $('locate').title = t('locate');
   for (const [selector, key] of Object.entries({
     '.maplibregl-ctrl-zoom-in': 'zoomIn', '.maplibregl-ctrl-zoom-out': 'zoomOut',
@@ -715,12 +728,8 @@ function installCustomPlaces() {
     event.preventDefault();
     const name = $('placeName').value.trim();
     if (!name || !point) return;
-    const entry = {id: 'custom:' + crypto.randomUUID(), name, point};
-    try { localStorage.setItem(customKey, JSON.stringify([...customPlaces, entry])); }
-    catch { $('placeName').setCustomValidity(t('placeStorageError')); $('placeName').reportValidity(); return; }
-    customPlaces.push(entry);
-    const place = customTuple(entry);
-    city.places.push(place);
+    const place = addCustomPlace(name, point);
+    if (!place) { $('placeName').setCustomValidity(t('placeStorageError')); $('placeName').reportValidity(); return; }
     dialog.close();
     trip.refresh();
     choose(place);

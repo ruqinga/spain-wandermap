@@ -542,3 +542,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  #busPage button:active,#morePage button:active,.bottom-nav button:active .ui-icon{transform:none}
 }
 .bus-other-areas{margin:14px 0 4px;font-size:var(--fs-meta);color:#5d5146}
+#googleImport{margin:12px 0;border-top:1px solid #e6dccd;padding-top:10px}
+#googleImport summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#googleImport input{flex:1 1 220px;min-width:0;height:40px;padding:0 10px;border:1px solid #d8cdbd;border-radius:10px;font:inherit}
+#googleImportStatus{font-size:var(--fs-meta);color:#655849;margin:6px 0}
+#googleImportStops{margin:6px 0;padding-left:0;list-style:none}
+#googleImportStops li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #efe6d8}
+#googleImportStops li small{font-size:var(--fs-meta);color:#655849}
+#googleImportStops li.missing{opacity:.6}

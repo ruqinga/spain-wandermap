@@ -266,6 +266,27 @@ try {
     assert.equal(await page.locator('#tripStops li').count(), 5);
     await page.locator('#clearTrip').click();
     assert.equal(await page.locator('#tripStops li').count(), 0);
+    // Import a Google Maps route: a known place by coordinates, a new point, a name found by search, an unknown name.
+    await page.route('https://nominatim.openstreetmap.org/**', route => {
+      const query = new URL(route.request().url()).searchParams.get('q');
+      route.fulfill({json: query.startsWith('Cala Test') ? [{lat: '38.3600', lon: '-0.4300', name: 'Cala Test', display_name: 'Cala Test, Alicante'}] : []});
+    });
+    await page.locator('#googleImport summary').click();
+    const googleLink = 'https://www.google.com/maps/dir/' + encodeURIComponent(castle[0]).replace(/%20/g, '+') +
+      '/38.3400,-0.4900/Cala+Test,+Alicante/Lugar+Inexistente/@38.34,-0.48,15z/data=!4m10!4m9!1m5!1m1!1s0x1:0x2!2m2!1d' +
+      castle[3] + '!2d' + castle[4] + '!1m0!1m0!1m0!3e2';
+    await page.locator('#googleRouteLink').fill('Mi ruta ' + googleLink);
+    await page.locator('#readGoogleRoute').click();
+    await page.locator('#googleImportStops li').nth(3).waitFor({timeout: 15000});
+    const imported = await page.locator('#googleImportStops').innerText();
+    assert.match(imported, new RegExp('已有景点：' + castle[1]));
+    assert.match(imported, /按坐标新建地点/);
+    assert.match(imported, /按名称找到：Cala Test/);
+    assert.match(imported, /没找到，会跳过/);
+    await page.locator('#googleImportReplace').click();
+    assert.equal(await page.locator('#tripStops li').count(), 3);
+    assert.match(await page.locator('#googleImportStatus').textContent(), /已导入 3 站/);
+    await page.locator('#clearTrip').click();
     await page.keyboard.press('Escape');
     await page.clock.setFixedTime(new Date('2026-11-30T13:00:00Z'));
     await page.locator('#busButton').click();

@@ -95,9 +95,33 @@ async function read(id) {
   }
 }
 
+// Expand a Google Maps share link (maps.app.goo.gl) so the app can read the route's stops.
+// Only Google short links are followed, and only a Google Maps address is returned.
+const shortHosts = new Set(['maps.app.goo.gl', 'goo.gl', 'g.co']);
+const googleMaps = url => /(^|\.)google\.[a-z.]+$/.test(url.hostname) && url.pathname.startsWith('/maps');
+async function expand(link) {
+  let current;
+  try { current = new URL(link); } catch { return null; }
+  if (current.protocol !== 'https:' || !shortHosts.has(current.hostname)) return null;
+  for (let hop = 0; hop < 5; hop++) {
+    if (googleMaps(current)) return current.href;
+    if (!shortHosts.has(current.hostname) && !/(^|\.)google\.[a-z.]+$/.test(current.hostname)) return null;
+    const response = await fetch(current, {redirect: 'manual', signal: AbortSignal.timeout(5000),
+      headers: {'User-Agent': 'Mozilla/5.0 (compatible; WanderMap)'}});
+    const next = response.headers.get('location');
+    if (!next) return null;
+    current = new URL(next, current);
+  }
+  return googleMaps(current) ? current.href : null;
+}
+
 export default {
   async fetch(request, _env, context) {
     const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/api/expand') {
+      const expanded = await expand(url.searchParams.get('url') || '').catch(() => null);
+      return expanded ? json({url: expanded}, 200, 3600) : json({error: 'not_expandable'}, 422);
+    }
     const id = url.pathname.match(/^\/api\/arrivals\/([1-9]\d{2,4})$/)?.[1];
     if (request.method !== 'GET' || !id || !stopCatalog.has(id)) return json({error: 'not_found'}, 404);
 
