@@ -322,15 +322,17 @@ try {
     await folders.locator('input').press('Enter');
     assert.equal(await folders.locator('.bus-folder[aria-pressed=true]').textContent(), '上班 0');
     await folders.locator('.bus-folder').first().click();
-    // Swipe the hospital row and file it; the note lives on the stop page, not in the list.
-    await swipe(hospitalFavorite.locator('.bus-fav-body'), -160);
-    await hospitalFavorite.getByRole('button', {name: '收藏夹'}).click();
+    // Changing folder: on the stop page tap the star off, then on again and pick the folder.
+    // The note lives on the stop page, not in the list.
+    await hospitalFavorite.locator('.bus-row').first().click();
+    const pageStar = page.locator('.bus-stop-header .bus-star');
+    await pageStar.click();
+    assert.equal(await pageStar.getAttribute('aria-pressed'), 'false');
+    await pageStar.click();
     const folderDialog = page.locator('#folderDialog');
     assert.equal(await folderDialog.locator('[aria-pressed=true]').textContent(), '未分类');
     await folderDialog.getByRole('button', {name: '上班'}).click();
     await folderDialog.waitFor({state: 'hidden'});
-    await hospitalFavorite.locator('.bus-row').first().click();
-    await page.getByRole('button', {name: '收藏夹：上班'}).waitFor();
     await page.getByRole('button', {name: '添加备注'}).click();
     await page.locator('.bus-fav-details textarea').fill('去医院');
     await page.locator('.bus-fav-details').getByRole('button', {name: '保存'}).click();
@@ -467,7 +469,6 @@ try {
     // Saving asks for a folder, with Unfiled already chosen; Done keeps it there.
     assert.equal(await page.locator('#folderDialog [aria-pressed=true]').textContent(), '未分类');
     await page.locator('#folderDialog').getByRole('button', {name: '完成'}).click();
-    await page.getByRole('button', {name: '收藏夹：未分类'}).waitFor();
     await page.locator('#busBack').click();
     await page.locator('.bus-quick').getByText(/Estación-Salamanca/).waitFor();
     assert.equal(await page.locator('#busFavorites .bus-quick').getByText(/#3102/).count(), 1);

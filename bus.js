@@ -127,14 +127,18 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   const metaKeyOf = key => key.startsWith('stop:') ? 'stop:' + platformKey(key.slice(5)) : key;
   const isSavedKey = key => (key.startsWith('stop:') ? stopFavorites(key.slice(5)) : [key]).some(alias => saved.has(alias));
 
-  // Saving asks straight away which folder to file it in; Unfiled is already chosen.
+  // The star toggles: tapping a saved one removes it (and its folder), tapping again saves it and asks
+  // which folder to file it in, with Unfiled chosen. Changing folder is unsave, then save again.
   function star(key, label) {
     const aliases = key.startsWith('stop:') ? stopFavorites(key.slice(5)) : [key];
     const isSaved = () => aliases.some(alias => saved.has(alias));
     const control = button('', () => {
       const adding = !isSaved();
       if (adding) saved.add(key);
-      else aliases.forEach(alias => saved.delete(alias));
+      else {
+        aliases.forEach(alias => saved.delete(alias));
+        if (folderOf(metaKeyOf(key))) setEntryMeta(metaKeyOf(key), {folder: ''});
+      }
       saveFavorites();
       if (!selected && !selectedStop) render();
       else { update(); refreshDetailFavorite?.(); }
@@ -244,9 +248,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         removedFavorite = {keys, name: typeof item === 'string' ? stopName(stops[item][1]) : item[0] + ' ' + displayName(item[1])};
         renderFavorites(false);
       };
-      const label = typeof item === 'string' ? stopName(stops[item][1]) : item[0] + ' · ' + displayName(item[1]);
-      actions.append(button(text('busFolderMove'), () => chooseFolder(key, label), 'bus-fav-action note'),
-        button(text('busRemoveFavorite'), remove, 'bus-fav-action remove'));
+      actions.append(button(text('busRemoveFavorite'), remove, 'bus-fav-action remove'));
       actions.inert = true;
       const body = document.createElement('div');
       body.className = 'bus-fav-body';
@@ -254,7 +256,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, body, true));
       else body.append(button(item[0] + ' · ' + displayName(item[1]), () => openLine(item), 'bus-row'));
       // The actions stay out of the tab order until the row is swiped open.
-      swipeActions(entry, body, 144, open => { actions.inert = !open; });
+      swipeActions(entry, body, 72, open => { actions.inert = !open; });
       favoriteRows.append(entry);
     }
     if (!entries.size && !loading) favoriteRows.append(text('busFavoritesEmpty'));
@@ -442,7 +444,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     folderDialog.replaceChildren(...body);
   }
 
-  // On a saved stop or line page: its folder and its note. Nothing shows until it is saved.
+  // On a saved stop or line page: its note. Nothing shows until it is saved.
   function favoriteBox(key, label) {
     const box = document.createElement('div');
     box.className = 'bus-fav-details';
@@ -451,10 +453,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       box.replaceChildren();
       box.hidden = !isSavedKey(key);
       if (box.hidden) { noteDraft = null; return; }
-      const folderId = folderOf(metaKey);
-      const folderName = folderId ? meta.folders.find(folder => folder.id === folderId).name : text('busFolderNone');
-      const folder = button(text('busFolders') + '：' + folderName, () => chooseFolder(key, label), 'bus-fav-folder');
-      box.append(folder);
       const {note} = entryMeta(metaKey);
       if (noteDraft === null) {
         if (note) {
