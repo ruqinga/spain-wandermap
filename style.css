@@ -531,7 +531,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 /* Favourites: the row slides left over its actions. */
 .bus-fav{position:relative;overflow:hidden;display:block;border-bottom:1px solid #e6dbcb}
 .bus-fav-body{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;background:var(--paper);transition:transform .3s var(--ease-out)}
-.bus-fav-actions{position:absolute;inset:0 0 0 auto;display:flex;width:144px}
+.bus-fav-actions{position:absolute;inset:0 0 0 auto;display:flex;width:72px}
 #busPage .bus-fav-action{flex:1;border:0;border-radius:0;color:white;font-size:var(--fs-body);font-weight:600;padding:0}
 #busPage .bus-fav-action.note{background:#8e8579}
 #busPage .bus-fav-action.remove{background:#d93a2b}
@@ -618,3 +618,23 @@ button,a,summary,select,label{touch-action:manipulation}
 #mapPanel[open]>summary{position:absolute;top:6px;right:6px;z-index:1}
 #mapPanel[open] #mapPanelBody{padding-top:10px}
 #mapPanel[open] #mapPanelBody>.filtertitle:first-child{margin-top:4px;padding-right:40px;min-height:24px;display:flex;align-items:center}
+
+/* Folder chooser after saving a stop or line, and the folder and note on its page. */
+#folderDialog{width:min(360px,calc(100% - 28px));border:1px solid #e6dbcb;border-radius:var(--radius-card);background:var(--paper);color:var(--ink);padding:16px;box-shadow:var(--shadow);overscroll-behavior:contain}
+#folderDialog::backdrop{background:#20353d70}
+#folderDialog h2{margin:0;font-size:var(--fs-title)}
+.folder-dialog-name{margin:4px 0 12px;color:#655849;font-size:var(--fs-meta)}
+.folder-choices{display:grid;gap:8px}
+#folderDialog button{display:inline-flex;align-items:center;justify-content:center;height:var(--control);padding:0 14px;border:1px solid #ded8ce;border-radius:999px;background:#fffaf0;color:var(--ink);font-size:var(--fs-body)}
+#folderDialog .folder-choice{justify-content:flex-start;width:100%;border-radius:var(--radius-row)}
+#folderDialog .folder-choice[aria-pressed=true]{background:#e6effc;border-color:#93b6e4;color:#0c539a;font-weight:650}
+#folderDialog .folder-choice[aria-pressed=true]::after{content:'✓';margin-left:auto}
+#folderDialog .folder-add{margin-top:8px;border-style:dashed}
+#folderDialog .folder-done{display:flex;margin:14px 0 0 auto}
+#folderDialog .bus-primary{border:0;background:#086ad0;color:#fff;font-weight:650}
+.folder-new{display:flex;gap:8px;margin-top:8px}
+.folder-new input{flex:1;min-width:0;height:var(--control);border:1px solid #d8cdbd;border-radius:var(--radius-field);background:#fff;padding:0 10px;font:inherit}
+.bus-fav-details{display:grid;justify-items:start;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #efe6d8}
+#busPage .bus-fav-details button{height:var(--control);padding:0 14px;border-radius:999px;font-size:var(--fs-meta)}
+.bus-fav-details .bus-fav-note{margin:0;padding:0;font-size:var(--fs-body);color:var(--ink)}
+.bus-fav-details .bus-fav-editor{width:100%;margin:0}
