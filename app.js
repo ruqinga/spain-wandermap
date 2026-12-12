@@ -1,9 +1,10 @@
-import {setupBus, stopName} from './bus.js?v=load-4';
+import {setupBus, stopName} from './bus.js?v=load-5';
 import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
-import {createTrip} from './trip.js?v=load-4';
+import {createTrip} from './trip.js?v=load-5';
+import {setupCalendar} from './calendar.js?v=load-5';
 import {movementHeading} from './walking.js';
-import {copy, basemapLanguage} from './languages.js?v=load-4';
+import {copy, basemapLanguage} from './languages.js?v=load-5';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
 import {illustration} from './assets/illustrations.js';
@@ -491,19 +492,32 @@ function activateTab(id) {
   }
 }
 
+const mapParts = ['map', 'mapPanel', 'filters', 'detail', 'actions', 'mapNotices'];
 function showMap() {
   $('busPage').hidden = true;
+  $('morePage').hidden = true;
   bus.pause();
-  for (const id of ['map', 'mapPanel', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = false;
+  for (const id of mapParts) $(id).inert = false;
   activateTab('mapTab');
   render();
 }
 function showBus() {
   $('busPage').hidden = false;
-  for (const id of ['map', 'mapPanel', 'filters', 'detail', 'actions', 'mapNotices']) $(id).inert = true;
+  $('morePage').hidden = true;
+  for (const id of mapParts) $(id).inert = true;
   activateTab('busButton');
 }
+function showMore() {
+  $('morePage').hidden = false;
+  $('busPage').hidden = true;
+  bus.pause();
+  for (const id of mapParts) $(id).inert = true;
+  activateTab('moreButton');
+  calendar.open();
+}
 $('mapTab').onclick = showMap;
+$('moreButton').onclick = showMore;
+const calendar = setupCalendar({text: t});
 const bus = setupBus({text: t, getMap: () => map, showBus, showMap, locate: locateOnce,
   showAllStops: () => setDensity(3)});
 
@@ -545,6 +559,7 @@ function updateLanguage() {
   if (ready) basemapLanguage(map, language);
   trip.refresh();
   bus.refresh();
+  calendar.refresh();
   updateAreaPicker();
   updatePanelToggle();
   if (selected) showPlace(selected);

@@ -1,8 +1,9 @@
 import {metres} from './walking.js';
 import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
-import {watchLiveArrivals} from './live-bus.js?v=load-4';
+import {watchLiveArrivals} from './live-bus.js?v=load-5';
 import {loadTimetable, nextDepartures} from './bus-times.js';
+import {swipeActions} from './gestures.js?v=load-5';
 
 const operator = 'https://alicante.vectalia.es/';
 const vectaliaBoard = 'https://qr.vectalia.es/';
@@ -19,6 +20,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   const list = document.querySelector('#busResults');
   const favorites = document.querySelector('#busFavorites');
   const favoriteRows = document.querySelector('#busFavoriteRows');
+  const folderBar = document.querySelector('#busFolders');
   const searchBox = document.querySelector('#busSearchBox');
   const search = document.querySelector('#busSearch');
   const back = document.querySelector('#busBack');
@@ -47,14 +49,40 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   let stopLimit = 30;
   const savedKey = 'wandermap-bus-favorites';
   const scopeKey = 'wandermap-bus-area';
+  // Folders and notes live beside the saved keys, so older saved lists keep working unchanged.
+  const metaKey = 'wandermap-bus-favorite-meta';
   const saved = new Set();
+  let meta = {folders: [], items: {}};
+  let folderFilter = 'all';
+  let editing = null;
+  let editDraft = null;
+  let folderForm = null;
+  let deletedFolder = null;
+  let removedFavorite = null;
   let scope = cityArea.id;
   try {
     scope = localStorage.getItem(scopeKey) || cityArea.id;
     for (const key of JSON.parse(localStorage.getItem(savedKey)) || []) {
       if (typeof key === 'string') saved.add(key);
     }
+    const stored = JSON.parse(localStorage.getItem(metaKey));
+    if (stored && Array.isArray(stored.folders) && stored.items && typeof stored.items === 'object') {
+      meta = {folders: stored.folders.filter(folder => typeof folder?.id === 'string' && typeof folder.name === 'string'),
+        items: stored.items};
+    }
   } catch {}
+  const saveFavorites = () => { try { localStorage.setItem(savedKey, JSON.stringify([...saved])); } catch {} };
+  const saveMeta = () => { try { localStorage.setItem(metaKey, JSON.stringify(meta)); } catch {} };
+  const entryMeta = key => meta.items[key] || {};
+  const folderOf = key => meta.folders.some(folder => folder.id === entryMeta(key).folder) ? entryMeta(key).folder : '';
+  function setEntryMeta(key, patch) {
+    const next = {...entryMeta(key), ...patch};
+    if (!next.note) delete next.note;
+    if (!next.folder) delete next.folder;
+    if (Object.keys(next).length) meta.items[key] = next;
+    else delete meta.items[key];
+    saveMeta();
+  }
 
   const platformId = id => matchingStops(id).find(stop => stops[stop]) || id;
   const stopFavorites = id => matchingStops(id).map(stop => 'stop:' + stop);
@@ -85,7 +113,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     const control = button('', () => {
       if (isSaved()) aliases.forEach(alias => saved.delete(alias));
       else saved.add(key);
-      try { localStorage.setItem(savedKey, JSON.stringify([...saved])); } catch {}
+      saveFavorites();
       if (!selected && !selectedStop) render();
       else update();
     });
@@ -145,9 +173,12 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   }
 
   function renderFavorites(detail) {
+    // Re-rendering replaces the inputs, so remember which one had focus and put it back afterwards.
+    const focused = favorites.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
     stopFavoritePolling();
     favorites.hidden = detail;
     favoriteRows.replaceChildren();
+    folderBar.replaceChildren();
     if (detail) return;
     const entries = new Map();
     for (const key of saved) {
@@ -159,18 +190,234 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         if (line) entries.set(key, line);
       }
     }
-    const items = [...entries.values()];
-    for (const item of favoritesExpanded ? items : items.slice(0, 4)) {
-      if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, favoriteRows, true));
-      else favoriteRows.append(button(item[0] + ' · ' + displayName(item[1]), () => openLine(item), 'bus-row'));
+    if (folderFilter !== 'all' && folderFilter !== 'none' && !meta.folders.some(folder => folder.id === folderFilter)) folderFilter = 'all';
+    renderFolderBar([...entries.keys()]);
+    const items = [...entries].filter(([key]) => folderFilter === 'all' || folderOf(key) === (folderFilter === 'none' ? '' : folderFilter));
+    if (removedFavorite) {
+      const notice = document.createElement('p');
+      notice.className = 'bus-folder-undo';
+      notice.setAttribute('role', 'status');
+      notice.append(text('busRemoved').replace('{name}', removedFavorite.name), ' ', button(text('busUndo'), () => {
+        removedFavorite.keys.forEach(saved.add, saved);
+        saveFavorites();
+        removedFavorite = null;
+        renderFavorites(false);
+      }));
+      favoriteRows.append(notice);
     }
-    if (!items.length && !loading) favoriteRows.append(text('busFavoritesEmpty'));
+    for (const [key, item] of favoritesExpanded ? items : items.slice(0, 4)) {
+      // Each favourite slides left to show Note and Remove, as in iOS lists; the pencil button does the same.
+      const entry = document.createElement('div');
+      entry.className = 'bus-fav';
+      const actions = document.createElement('div');
+      actions.className = 'bus-fav-actions';
+      const openEditor = () => {
+        editing = key;
+        editDraft = null;
+        renderFavorites(false);
+        favoriteRows.querySelector('[data-focus="note"]')?.focus();
+      };
+      const remove = () => {
+        const keys = [...saved].filter(saved => saved === key ||
+          (key.startsWith('stop:') && saved.startsWith('stop:') && stops[saved.slice(5)] && 'stop:' + platformKey(saved.slice(5)) === key));
+        keys.forEach(saved.delete, saved);
+        saveFavorites();
+        removedFavorite = {keys, name: typeof item === 'string' ? stopName(stops[item][1]) : item[0] + ' ' + displayName(item[1])};
+        if (editing === key) editing = null;
+        renderFavorites(false);
+      };
+      actions.append(button(text('busNoteLabel'), openEditor, 'bus-fav-action note'), button(text('busRemoveFavorite'), remove, 'bus-fav-action remove'));
+      actions.inert = true;
+      const body = document.createElement('div');
+      body.className = 'bus-fav-body';
+      entry.append(actions, body);
+      if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, body, true));
+      else body.append(button(item[0] + ' · ' + displayName(item[1]), () => openLine(item), 'bus-row'));
+      // The actions stay out of the tab order until the row is swiped open.
+      if (editing !== key) swipeActions(entry, body, 144, open => { actions.inert = !open; });
+      const edit = button('', () => {
+        editing = editing === key ? null : key;
+        editDraft = null;
+        renderFavorites(false);
+        favoriteRows.querySelector('[data-focus="note"]')?.focus();
+      }, 'bus-fav-edit');
+      edit.append(icon('note'));
+      edit.setAttribute('aria-label', text('busNoteEdit'));
+      edit.setAttribute('aria-expanded', String(editing === key));
+      edit.dataset.focus = 'edit:' + key;
+      body.append(edit);
+      const {note} = entryMeta(key);
+      if (note && editing !== key) {
+        const line = document.createElement('p');
+        line.className = 'bus-fav-note';
+        line.textContent = note;
+        body.append(line);
+      }
+      if (editing === key) body.append(noteEditor(key));
+      favoriteRows.append(entry);
+    }
+    if (!entries.size && !loading) favoriteRows.append(text('busFavoritesEmpty'));
+    else if (!items.length && !loading) favoriteRows.append(text('busFolderEmpty'));
     if (items.length > 4) favoriteRows.append(button(
       text(favoritesExpanded ? 'busFavoritesLess' : 'busFavoritesAll'), () => {
         favoritesExpanded = !favoritesExpanded;
         renderFavorites(false);
         favoriteRows.lastElementChild.focus();
       }));
+    if (focused) [...favorites.querySelectorAll('[data-focus]')].find(element => element.dataset.focus === focused)?.focus();
+  }
+
+  function chip(label, value) {
+    const control = button(label, () => {
+      folderFilter = value;
+      folderForm = null;
+      deletedFolder = null;
+      removedFavorite = null;
+      favoritesExpanded = false;
+      renderFavorites(false);
+    }, 'bus-folder');
+    control.setAttribute('aria-pressed', String(folderFilter === value));
+    control.dataset.focus = 'folder:' + value;
+    return control;
+  }
+
+  function renderFolderBar(keys) {
+    folderBar.hidden = !keys.length && !meta.folders.length;
+    if (folderBar.hidden) return;
+    folderBar.setAttribute('aria-label', text('busFolders'));
+    const count = folder => keys.filter(key => folderOf(key) === folder).length;
+    const chips = document.createElement('div');
+    chips.className = 'bus-folder-chips';
+    chips.append(chip(text('busFolderAll') + ' ' + keys.length, 'all'));
+    for (const folder of meta.folders) chips.append(chip(folder.name + ' ' + count(folder.id), folder.id));
+    if (meta.folders.length && count('')) chips.append(chip(text('busFolderNone') + ' ' + count(''), 'none'));
+    if (!folderForm) {
+      const add = button('+ ' + text('busFolderNew'), () => { folderForm = {name: ''}; renderFavorites(false); folderBar.querySelector('input')?.focus(); }, 'bus-folder bus-folder-add');
+      add.dataset.focus = 'folder-add';
+      chips.append(add);
+    }
+    folderBar.append(chips);
+    if (folderForm) folderBar.append(folderEditor());
+    const current = meta.folders.find(folder => folder.id === folderFilter);
+    if (current && !folderForm) {
+      const actions = document.createElement('div');
+      actions.className = 'bus-folder-actions';
+      const rename = button(text('busFolderRename'), () => {
+        folderForm = {id: current.id, name: current.name};
+        renderFavorites(false);
+        folderBar.querySelector('input')?.select();
+      });
+      // Deleting a folder keeps its favourites, so it needs no confirmation; the notice below offers undo.
+      const remove = button(text('busFolderDelete'), () => {
+        const index = meta.folders.indexOf(current);
+        const members = Object.keys(meta.items).filter(key => meta.items[key].folder === current.id);
+        meta.folders.splice(index, 1);
+        members.forEach(key => setEntryMeta(key, {folder: ''}));
+        saveMeta();
+        deletedFolder = {folder: current, index, members};
+        folderFilter = 'all';
+        renderFavorites(false);
+        folderBar.querySelector('.bus-folder-undo button')?.focus();
+      });
+      actions.append(rename, remove);
+      folderBar.append(actions);
+    }
+    if (deletedFolder) {
+      const notice = document.createElement('p');
+      notice.className = 'bus-folder-undo';
+      notice.setAttribute('role', 'status');
+      notice.append(text('busFolderDeleted').replace('{name}', deletedFolder.folder.name), ' ', button(text('busUndo'), () => {
+        const {folder, index, members} = deletedFolder;
+        meta.folders.splice(index, 0, folder);
+        members.forEach(key => setEntryMeta(key, {folder: folder.id}));
+        saveMeta();
+        deletedFolder = null;
+        folderFilter = folder.id;
+        renderFavorites(false);
+      }));
+      folderBar.append(notice);
+    }
+  }
+
+  function folderEditor() {
+    const form = document.createElement('form');
+    form.className = 'bus-folder-form';
+    const input = document.createElement('input');
+    input.maxLength = 24;
+    input.required = true;
+    input.value = folderForm.name;
+    input.placeholder = text('busFolderName');
+    input.setAttribute('aria-label', text('busFolderName'));
+    input.dataset.focus = 'folder-name';
+    input.oninput = () => { folderForm.name = input.value; };
+    const close = () => { folderForm = null; renderFavorites(false); };
+    input.onkeydown = event => { if (event.key === 'Escape') close(); };
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'bus-primary';
+    submit.textContent = text('busSaveNote');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const name = input.value.trim();
+      if (!name) return;
+      if (folderForm.id) meta.folders.find(folder => folder.id === folderForm.id).name = name;
+      else {
+        const id = 'f' + Date.now().toString(36);
+        meta.folders.push({id, name});
+        folderFilter = id;
+      }
+      saveMeta();
+      deletedFolder = null;
+      folderForm = null;
+      renderFavorites(false);
+    };
+    form.append(input, submit, button(text('cancel'), close));
+    return form;
+  }
+
+  function noteEditor(key) {
+    editDraft ||= {note: entryMeta(key).note || '', folder: folderOf(key)};
+    const form = document.createElement('form');
+    form.className = 'bus-fav-editor';
+    const noteLabel = document.createElement('label');
+    noteLabel.textContent = text('busNoteLabel');
+    const note = document.createElement('textarea');
+    note.rows = 2;
+    note.maxLength = 140;
+    note.value = editDraft.note;
+    note.placeholder = text('busNotePlaceholder');
+    note.dataset.focus = 'note';
+    note.oninput = () => { editDraft.note = note.value; };
+    noteLabel.append(note);
+    const folderLabel = document.createElement('label');
+    folderLabel.textContent = text('busFolders');
+    const folder = document.createElement('select');
+    folder.dataset.focus = 'note-folder';
+    folder.append(new Option(text('busFolderNone'), ''), ...meta.folders.map(item => new Option(item.name, item.id)));
+    folder.value = editDraft.folder;
+    folder.onchange = () => { editDraft.folder = folder.value; };
+    folderLabel.append(folder);
+    const close = () => {
+      editing = null;
+      editDraft = null;
+      renderFavorites(false);
+      favorites.querySelector(`[data-focus="${CSS.escape('edit:' + key)}"]`)?.focus();
+    };
+    form.onkeydown = event => { if (event.key === 'Escape') close(); };
+    form.onsubmit = event => {
+      event.preventDefault();
+      setEntryMeta(key, {note: note.value.trim(), folder: folder.value});
+      close();
+    };
+    const submit = document.createElement('button');
+    submit.type = 'submit';
+    submit.className = 'bus-primary';
+    submit.textContent = text('busSaveNote');
+    const actions = document.createElement('div');
+    actions.className = 'bus-fav-editor-actions';
+    actions.append(submit, button(text('cancel'), close));
+    form.append(noteLabel, folderLabel, actions);
+    return form;
   }
 
   async function findNearby() {

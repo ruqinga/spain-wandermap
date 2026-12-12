@@ -1,0 +1,45 @@
+{
+  "note": "Maintained by hand once a year. National and Valencian holidays follow the Consell calendar decree (holidays that fall on a Sunday are not listed there). Alicante's two local holidays come from the municipal plenary. Festivals are recurring city celebrations that are not days off.",
+  "sources": {
+    "2026": "https://www.alicante.es/es/noticias/calendario-laboral-2026-ciudad-alicante",
+    "2027": "BOE national calendar 2027 (via elespanol.com, 2026-10-15) and Alicante plenary of July 2026 (via eldebate.com, 2026-07-30); check against the DOGV decree when it is published"
+  },
+  "pending": ["2027"],
+  "holidays": [
+    {"date": "2026-01-01", "scope": "national", "zh": "元旦", "es": "Año Nuevo"},
+    {"date": "2026-01-06", "scope": "national", "zh": "三王节", "es": "Epifanía del Señor"},
+    {"date": "2026-03-19", "scope": "regional", "zh": "圣约瑟节", "es": "San José"},
+    {"date": "2026-04-03", "scope": "national", "zh": "耶稣受难日", "es": "Viernes Santo"},
+    {"date": "2026-04-06", "scope": "regional", "zh": "复活节星期一", "es": "Lunes de Pascua"},
+    {"date": "2026-04-16", "scope": "local", "zh": "圣容节", "es": "Santa Faz"},
+    {"date": "2026-05-01", "scope": "national", "zh": "劳动节", "es": "Fiesta del Trabajo"},
+    {"date": "2026-06-23", "scope": "local", "zh": "篝火节", "es": "Hogueras de San Juan"},
+    {"date": "2026-06-24", "scope": "regional", "zh": "圣约翰节", "es": "San Juan"},
+    {"date": "2026-08-15", "scope": "national", "zh": "圣母升天节", "es": "Asunción de la Virgen"},
+    {"date": "2026-10-09", "scope": "regional", "zh": "瓦伦西亚大区日", "es": "Día de la Comunitat Valenciana"},
+    {"date": "2026-10-12", "scope": "national", "zh": "西班牙国庆日", "es": "Fiesta Nacional de España"},
+    {"date": "2026-12-08", "scope": "national", "zh": "圣母无染原罪节", "es": "Inmaculada Concepción"},
+    {"date": "2026-12-25", "scope": "national", "zh": "圣诞节", "es": "Natividad del Señor"},
+    {"date": "2027-01-01", "scope": "national", "zh": "元旦", "es": "Año Nuevo"},
+    {"date": "2027-01-06", "scope": "national", "zh": "三王节", "es": "Epifanía del Señor"},
+    {"date": "2027-03-19", "scope": "regional", "zh": "圣约瑟节", "es": "San José"},
+    {"date": "2027-03-26", "scope": "national", "zh": "耶稣受难日", "es": "Viernes Santo"},
+    {"date": "2027-03-29", "scope": "regional", "zh": "复活节星期一", "es": "Lunes de Pascua"},
+    {"date": "2027-04-08", "scope": "local", "zh": "圣容节", "es": "Santa Faz"},
+    {"date": "2027-05-01", "scope": "national", "zh": "劳动节", "es": "Fiesta del Trabajo"},
+    {"date": "2027-06-24", "scope": "local", "zh": "篝火节（圣约翰节）", "es": "Hogueras de San Juan"},
+    {"date": "2027-08-15", "scope": "national", "zh": "圣母升天节", "es": "Asunción de la Virgen"},
+    {"date": "2027-10-09", "scope": "regional", "zh": "瓦伦西亚大区日", "es": "Día de la Comunitat Valenciana"},
+    {"date": "2027-10-12", "scope": "national", "zh": "西班牙国庆日", "es": "Fiesta Nacional de España"},
+    {"date": "2027-11-01", "scope": "national", "zh": "诸圣节", "es": "Todos los Santos"},
+    {"date": "2027-12-06", "scope": "national", "zh": "宪法日", "es": "Día de la Constitución"},
+    {"date": "2027-12-08", "scope": "national", "zh": "圣母无染原罪节", "es": "Inmaculada Concepción"},
+    {"date": "2027-12-25", "scope": "national", "zh": "圣诞节", "es": "Natividad del Señor"}
+  ],
+  "festivals": [
+    {"month": 1, "from": 5, "to": 5, "zh": "三王巡游", "es": "Cabalgata de Reyes"},
+    {"month": 6, "from": 20, "to": 24, "zh": "圣约翰篝火节", "es": "Hogueras de San Juan"},
+    {"month": 12, "from": 24, "to": 24, "zh": "平安夜", "es": "Nochebuena"},
+    {"month": 12, "from": 31, "to": 31, "zh": "跨年夜", "es": "Nochevieja"}
+  ]
+}

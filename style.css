@@ -153,7 +153,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 :root{--bottom-nav:calc(52px + env(safe-area-inset-bottom))}
 #map{bottom:var(--bottom-nav)}
 #detail{bottom:calc(var(--bottom-nav) + 15px)}
-.bottom-nav{position:absolute;z-index:5;inset:auto 0 0;height:var(--bottom-nav);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 max(10px,calc((100% - 440px)/2)) env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid #e6dbcb}
+.bottom-nav{position:absolute;z-index:5;inset:auto 0 0;height:var(--bottom-nav);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 max(10px,calc((100% - 440px)/2)) env(safe-area-inset-bottom);background:var(--paper);border-top:1px solid #e6dbcb}
 .bottom-nav button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;border:0;background:transparent;font-size:var(--fs-body);color:var(--ink)}
 
 .bottom-nav button[aria-current=page]{color:#086ad0;background:#e7f1ff}
@@ -409,3 +409,135 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #mapPanel>summary{width:38px;height:34px;font-size:20px;font-weight:600;color:#333;line-height:1}
 #mapPanel:not([open]){border-radius:12px}
 @media(max-width:650px){#mapPanel>summary{height:32px}}
+/* Favourite folders: a row of chips above the list; each favourite has a note button on its right. */
+.bus-folders[hidden]{display:none}
+.bus-folder-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 6px}
+#busPage .bus-folder{flex:none;border-radius:999px;padding:4px 10px;white-space:nowrap}
+#busPage .bus-folder[aria-pressed=true]{background:#e6effc;border-color:#93b6e4;color:#0c539a;font-weight:650}
+#busPage .bus-folder-add{border-style:dashed;color:#1766bf}
+.bus-folder-actions,.bus-folder-form,.bus-fav-editor-actions{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.bus-folder-form input{flex:1;min-width:0;border:1px solid #ded8ce;border-radius:8px;background:#fff;padding:5px 8px;font:inherit;font-size:var(--fs-meta)}
+#busPage .bus-folder-form .bus-primary,#busPage .bus-fav-editor .bus-primary{margin:0}
+.bus-folder-undo{margin:0 0 6px;font-size:var(--fs-meta);color:#544a40}
+.bus-fav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;border-bottom:1px solid #e6dbcb}
+#busPage .bus-fav .bus-quick{border-bottom:0}
+#busPage .bus-fav-edit{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;color:#1766bf}
+#busPage .bus-fav-edit[aria-expanded=true]{background:#e6effc;border-color:#93b6e4}
+.bus-fav-note{grid-column:1/-1;margin:0 0 6px;padding:0 6px;color:#6d5d47;font-size:var(--fs-meta);white-space:pre-wrap;overflow-wrap:anywhere}
+.bus-fav-editor{grid-column:1/-1;display:grid;gap:6px;margin:0 0 8px;padding:8px;background:#fbf6ec;border-radius:10px}
+.bus-fav-editor label{display:grid;gap:3px;font-size:var(--fs-meta);font-weight:650}
+.bus-fav-editor textarea,.bus-fav-editor select{width:100%;box-sizing:border-box;border:1px solid #ded8ce;border-radius:8px;background:#fff;padding:5px 8px;font:inherit;font-size:var(--fs-body);font-weight:400}
+.bus-fav-editor textarea{resize:vertical}
+/* More tab: a full page like Bus, holding the calendar. */
+#morePage{position:absolute;z-index:4;inset:62px 0 var(--bottom-nav);overflow:auto;background:#f8f4ec;color:var(--ink)}
+@media(max-width:650px){#morePage{top:56px}}
+.shell:has(#morePage:not([hidden])) .toplinks{visibility:hidden}
+.shell:has(#morePage:not([hidden])) #mapNotices{display:none}
+.shell:has(#morePage:not([hidden])) #mapPanel{visibility:hidden}
+#calendarSources{font-size:var(--fs-meta);color:#5d5146;margin:10px 0}
+#morePage a{color:#1766bf;font-weight:650;text-decoration:none}
+#morePage a:hover{text-decoration:underline}
+#morePage a[target=_blank]::after{content:' ↗'}
+.cal-card{background:var(--paper);border:1px solid #e6dbcb;border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.cal-header{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-title{flex:1;margin:0;text-align:center;font-size:var(--fs-title)}
+#morePage button{border:1px solid #ded8ce;border-radius:8px;background:#fffaf0;color:var(--ink);padding:5px 8px;font-size:var(--fs-meta)}
+#morePage .cal-nav{width:34px;height:34px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+#morePage .cal-today{border-radius:999px;padding:5px 12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal-weekday{text-align:center;font-size:var(--fs-meta);color:#6d5d47;padding:2px 0 4px}
+#morePage .cal-day{display:grid;justify-items:center;align-content:center;gap:2px;min-height:44px;padding:3px 0;border-color:transparent;background:transparent;border-radius:10px;font-size:var(--fs-body)}
+#morePage .cal-day:hover{background:#f1ece1}
+#morePage .cal-day.weekend .cal-number{color:#6d5d47}
+#morePage .cal-day.holiday .cal-number{color:#c0392b;font-weight:750}
+#morePage .cal-day.festival{background:#fff1dc}
+#morePage .cal-day[aria-current=date]{border-color:#93b6e4}
+#morePage .cal-day[aria-pressed=true]{background:#086ad0;border-color:#086ad0}
+#morePage .cal-day[aria-pressed=true] .cal-number{color:white}
+#morePage .cal-day[aria-pressed=true] .cal-dot{background:white}
+.cal-marks{display:flex;gap:2px;height:5px}
+.cal-dot{width:5px;height:5px;border-radius:50%;background:#086ad0}
+.cal-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 0;font-size:var(--fs-meta);color:#544a40}
+.cal-key::before{content:'';display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:3px;vertical-align:-1px}
+.cal-key.holiday::before{background:#c0392b}
+.cal-key.festival::before{background:#ffdcae}
+.cal-key.event::before{width:6px;height:6px;border-radius:50%;background:#086ad0;vertical-align:1px}
+.cal-day-panel{margin-top:12px;padding-top:10px;border-top:1px solid #e6dbcb}
+.cal-day-panel h3{margin:0 0 8px;font-size:var(--fs-title)}
+.cal-holiday{margin:4px 0;font-size:var(--fs-body)}
+.cal-tag{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;font-size:var(--fs-meta);font-weight:650;background:#fde4e0;color:#a5281b}
+.cal-tag.festival{background:#fff1dc;color:#8a5200}
+.cal-hint{margin:6px 0;font-size:var(--fs-meta);color:#6d5d47}
+.cal-event{padding:8px 0;border-bottom:1px solid #eee4d6}
+.cal-event h4{margin:0 0 2px;font-size:var(--fs-body);line-height:1.35}
+.cal-meta,.cal-summary{margin:2px 0;font-size:var(--fs-meta);color:#544a40}
+.cal-summary{color:#6d5d47}
+.cal-ongoing{margin-top:8px}
+.cal-ongoing summary{cursor:pointer;padding:6px 0;font-size:var(--fs-body);font-weight:650}
+.cal-subhead{margin:10px 0 4px;font-size:var(--fs-body)}
+.cal-original{display:inline-block;margin-top:3px;font-size:var(--fs-meta)}
+#morePage .cal-upcoming{display:block;width:100%;margin:4px 0;text-align:left;background:var(--paper);border-color:#e6dbcb;border-radius:10px;padding:8px 10px;font-size:var(--fs-body)}
+/* Apple-style interaction layer (after the iOS HIG): motion answers a touch, nothing moves on its own. */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.4,.64,1)}
+/* Tab bar: translucent, no pill; the selected tab is tinted and its icon filled. */
+.bottom-nav{background:#fffdf8d9;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.bottom-nav button{min-height:44px;color:#7d7468;transition:color .2s}
+.bottom-nav button[aria-current=page]{background:transparent;color:#086ad0}
+.bottom-nav button .ui-icon{transition:transform .25s var(--spring),fill-opacity .2s}
+.bottom-nav button[aria-current=page] .ui-icon{fill:currentColor;fill-opacity:.18;stroke-width:2;transform:scale(1.06)}
+/* Press feedback: controls dip slightly while held. */
+#busPage button,#morePage button,.bottom-nav button,.toplinks button{transition:transform .15s var(--ease-out),background-color .2s,color .2s}
+#busPage button:active,#morePage button:active,.bottom-nav button:active .ui-icon{transform:scale(.96)}
+
+/* Calendar: today in accent, the chosen day in a filled circle, months slide in the direction of travel. */
+#morePage .cal-day,#morePage .cal-day:hover,#morePage .cal-day.festival,#morePage .cal-day[aria-pressed=true],#morePage .cal-day[aria-current=date]{background:transparent;border-color:transparent}
+#morePage .cal-day{min-height:48px;gap:3px}
+.cal-number{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;transition:background-color .2s,color .2s,transform .3s var(--spring)}
+#morePage .cal-day:hover .cal-number{background:#f1ece1}
+#morePage .cal-day.festival .cal-number{background:#fff1dc}
+#morePage .cal-day[aria-current=date] .cal-number{color:#086ad0;font-weight:750}
+#morePage .cal-day[aria-pressed=true] .cal-number{background:#086ad0;color:white;font-weight:700;transform:scale(1.04)}
+#morePage .cal-day[aria-pressed=true] .cal-dot{background:#086ad0}
+#morePage .cal-day:focus-visible{outline:none}
+#morePage .cal-day:focus-visible .cal-number{outline:2px solid #086ad0;outline-offset:2px}
+.cal-grid{transition:transform .3s var(--ease-out),opacity .3s var(--ease-out);will-change:transform}
+.cal-grid.enter-next{animation:cal-from-right .32s var(--ease-out)}
+.cal-grid.enter-prev{animation:cal-from-left .32s var(--ease-out)}
+@keyframes cal-from-right{from{transform:translateX(36px);opacity:0}}
+@keyframes cal-from-left{from{transform:translateX(-36px);opacity:0}}
+.cal-day-panel.changed{animation:cal-fade .25s var(--ease-out)}
+@keyframes cal-fade{from{opacity:0;transform:translateY(4px)}}
+#morePage .cal-nav{width:44px;height:44px}
+#morePage .cal-today{min-height:32px}
+
+/* Icon tiles: one colour per kind of event, white line icon, as in iOS Settings. */
+.cal-tile{flex:none;width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:8px;fill:none;stroke:white;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:#8e8579}
+.cal-tile.small{width:26px;height:26px;padding:5px;border-radius:7px}
+.cal-tile.kind-art{background:#9b59b6}.cal-tile.kind-music{background:#e0457b}.cal-tile.kind-food{background:#a86b3c}
+.cal-tile.kind-market{background:#e88a1a}.cal-tile.kind-christmas{background:#2e9e5b}.cal-tile.kind-stars{background:#4b4fbf}
+.cal-tile.kind-tour{background:#1f7fd6}.cal-tile.kind-run{background:#e0533d}.cal-tile.kind-holiday{background:#c0392b}
+.cal-tile.kind-festival{background:#e88a1a}
+.cal-event{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.cal-holiday{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:36px}
+.cal-holiday .cal-tag{margin:0}
+#morePage .cal-upcoming{display:flex;align-items:center;gap:10px;min-height:44px}
+.cal-upcoming-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-upcoming time{flex:none;color:#6d5d47;font-size:var(--fs-meta)}
+.cal-ongoing summary{min-height:36px;display:flex;align-items:center;list-style:none}
+.cal-ongoing summary::-webkit-details-marker{display:none}
+.cal-ongoing summary::before{content:'';width:7px;height:7px;margin:0 10px 0 4px;border:solid #8e8579;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .25s var(--ease-out)}
+.cal-ongoing[open] summary::before{transform:rotate(45deg)}
+
+/* Favourites: the row slides left over its actions. */
+.bus-fav{position:relative;overflow:hidden;display:block;border-bottom:1px solid #e6dbcb}
+.bus-fav-body{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 6px;background:var(--paper);transition:transform .3s var(--ease-out)}
+.bus-fav-actions{position:absolute;inset:0 0 0 auto;display:flex;width:144px}
+#busPage .bus-fav-action{flex:1;border:0;border-radius:0;color:white;font-size:var(--fs-body);font-weight:600;padding:0}
+#busPage .bus-fav-action.note{background:#8e8579}
+#busPage .bus-fav-action.remove{background:#d93a2b}
+#busPage .bus-fav-edit{width:44px;height:44px}
+
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+ #busPage button:active,#morePage button:active,.bottom-nav button:active .ui-icon{transform:none}
+}

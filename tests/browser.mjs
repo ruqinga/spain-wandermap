@@ -18,6 +18,17 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_BIN || undefined,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
 });
+// A sideways touch drag made of pointer events, as a finger on a phone produces.
+const swipe = (locator, dx) => locator.evaluate((element, dx) => {
+  const box = element.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const send = (type, at) => element.dispatchEvent(new PointerEvent(type, {bubbles: true, pointerId: 7,
+    pointerType: 'touch', isPrimary: true, clientX: at, clientY: y}));
+  send('pointerdown', x);
+  for (let step = 1; step <= 6; step++) send('pointermove', x + dx * step / 6);
+  send('pointerup', x + dx);
+}, dx);
 const settle = page => page.waitForFunction(() => {
   const map = window.testMap;
   return map?.loaded() && map.areTilesLoaded() && !map.isMoving();
@@ -118,7 +129,7 @@ try {
       await page.setViewportSize({width: 320, height: 568});
       await settle(page);
       const buttons = page.locator('.bottom-nav button');
-      assert.equal(await buttons.count(), 2);
+      assert.equal(await buttons.count(), 3);
       for (const button of await buttons.all()) {
         const box = await button.boundingBox();
         assert.ok(box && box.x >= 0 && box.x + box.width <= 320.5 && box.y + box.height <= 568.5);
@@ -279,6 +290,40 @@ try {
     assert.equal(await page.locator('#busFavorites .bus-quick').filter({hasText: hospitalName}).count(), 1);
     assert.equal(await page.locator('#busFavorites .bus-star').count(), 0, 'saved rows have no star');
     assert.match(await page.locator('#busFavorites .bus-quick .bus-vectalia').first().getAttribute('href'), /^https:\/\/qr\.vectalia\.es\//);
+    // Folders and notes: create a folder, file the hospital stop with a note, filter, then delete and undo.
+    const folders = page.locator('#busFolders');
+    const hospitalFavorite = page.locator('#busFavorites .bus-fav').filter({hasText: hospitalName});
+    const allFavorites = await page.locator('#busFavorites .bus-fav').count();
+    await folders.getByRole('button', {name: /新建收藏夹|Nueva carpeta/}).click();
+    await folders.locator('input').fill('上班');
+    await folders.locator('input').press('Enter');
+    assert.equal(await folders.locator('.bus-folder[aria-pressed=true]').textContent(), '上班 0');
+    await folders.locator('.bus-folder').first().click();
+    await hospitalFavorite.locator('.bus-fav-edit').click();
+    await hospitalFavorite.locator('textarea').fill('去医院');
+    await hospitalFavorite.locator('select').selectOption({label: '上班'});
+    await hospitalFavorite.getByRole('button', {name: /保存|Guardar/}).click();
+    assert.equal(await hospitalFavorite.locator('.bus-fav-note').textContent(), '去医院');
+    await folders.getByRole('button', {name: '上班 1'}).click();
+    assert.equal(await page.locator('#busFavorites .bus-fav').count(), 1);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('wandermap-bus-favorite-meta')));
+    assert.equal(stored.folders[0].name, '上班');
+    assert.deepEqual(Object.values(stored.items), [{note: '去医院', folder: stored.folders[0].id}]);
+    await folders.getByRole('button', {name: /删除收藏夹|Eliminar carpeta/}).click();
+    assert.equal(await page.locator('#busFavorites .bus-fav').count(), allFavorites);
+    await folders.getByRole('button', {name: /撤销|Deshacer/}).click();
+    assert.equal(await page.locator('#busFavorites .bus-fav').count(), 1);
+    await folders.locator('.bus-folder').first().click();
+    // Swipe a favourite open, remove it, then undo.
+    const firstFavorite = page.locator('#busFavorites .bus-fav').first();
+    const removedName = await firstFavorite.locator('.bus-row').textContent();
+    await swipe(firstFavorite.locator('.bus-fav-body'), -160);
+    assert.equal(await firstFavorite.evaluate(element => element.classList.contains('swiped')), true);
+    await firstFavorite.getByRole('button', {name: '移除'}).click();
+    await page.getByRole('status').filter({hasText: '已从收藏移除'}).waitFor();
+    assert.equal(await page.locator('#busFavorites .bus-row').filter({hasText: removedName}).count(), 0);
+    await page.locator('#busFavorites').getByRole('button', {name: '撤销'}).click();
+    await page.locator('#busFavorites .bus-row').filter({hasText: removedName}).first().waitFor();
     for (const [pole, regionalLine] of [['3102', '23'], ['2503', '23'], ['3410', '23N']]) {
       await busSearch.fill(pole);
       const row = page.locator('#busResults .bus-row');
@@ -437,6 +482,45 @@ try {
     await page.locator('#clearBus').click();
     await landmarkStop.click();
     await page.locator('.bus-stop-header').waitFor();
+
+    // Calendar: today is 30 November 2026 here; events come from a fixed list.
+    await context.route(new URL('cities/alicante-events.json', base).href, route => route.fulfill({json: {
+      source: 'https://alicanteturismo.com/agenda/', updated: '2026-11-30T04:17:00Z', events: [
+        {title: 'Carrera San Silvestre', url: 'https://alicanteturismo.com/events/san-silvestre/', place: 'Alicante', ranges: [['2026-12-30', '2026-12-30']], time: '19:30'},
+        {title: 'Mercat de Nadal', url: 'https://alicanteturismo.com/events/mercat/', place: 'Plaza', ranges: [['2026-12-24', '2026-12-25']],
+          zh: {title: '圣诞集市', summary: '广场上的圣诞集市。', from: 'Mercat de Nadal'}},
+        {title: 'Exposición larga', url: 'https://alicanteturismo.com/events/expo/', place: 'MACA', ranges: [['2026-11-01', '2027-02-28']], long: true}]}}));
+    await page.locator('#moreButton').click();
+    assert.equal(await page.locator('#moreButton').getAttribute('aria-current'), 'page');
+    assert.equal(await page.locator('#busPage').isHidden(), true);
+    const calendar = page.locator('#calendar');
+    await calendar.locator('.cal-grid').waitFor();
+    assert.match(await calendar.locator('.cal-title').textContent(), /2026年11月/);
+    assert.equal(await calendar.locator('[aria-current=date]').getAttribute('data-day'), '2026-11-30');
+    assert.match(await calendar.locator('.cal-day-panel').textContent(), /没有单独场次的活动/);
+    assert.equal(await calendar.locator('.cal-ongoing').getAttribute('open'), '', 'ongoing list opens on a day without dated events');
+    await calendar.getByRole('link', {name: 'Exposición larga'}).waitFor();
+    await calendar.locator('.cal-upcoming').first().click();
+    assert.equal(await calendar.locator('[aria-pressed=true]').getAttribute('data-day'), '2026-12-24');
+    assert.match(await calendar.locator('.cal-title').textContent(), /2026年12月/);
+    assert.match(await calendar.locator('.cal-day-panel').textContent(), /平安夜/);
+    await calendar.locator('[data-day="2026-12-24"]').press('ArrowRight');
+    const christmas = calendar.locator('.cal-day-panel');
+    assert.match(await christmas.textContent(), /圣诞节\s*全国假日/);
+    assert.match(await christmas.textContent(), /圣诞集市[\s\S]*Plaza[\s\S]*广场上的圣诞集市/);
+    assert.equal(await christmas.getByRole('link', {name: '查看西班牙语原页'}).getAttribute('href'), 'https://alicanteturismo.com/events/mercat/');
+    assert.equal(await calendar.locator('[data-day="2026-12-25"]').evaluate(cell => cell.classList.contains('holiday')), true);
+    assert.equal(await calendar.locator('[data-day="2026-12-30"] .cal-dot').count(), 1);
+    await swipe(calendar.locator('.cal-grid'), -120);
+    assert.match(await calendar.locator('.cal-title').textContent(), /2027年1月/);
+    await swipe(calendar.locator('.cal-grid'), 20);
+    assert.match(await calendar.locator('.cal-title').textContent(), /2027年1月/, 'a short drag springs back');
+    await swipe(calendar.locator('.cal-grid'), 120);
+    assert.match(await calendar.locator('.cal-title').textContent(), /2026年12月/);
+    await calendar.getByRole('button', {name: '今天'}).click();
+    assert.equal(await calendar.locator('[aria-pressed=true]').getAttribute('data-day'), '2026-11-30');
+    await page.locator('#mapTab').click();
+    assert.equal(await page.locator('#morePage').isHidden(), true);
     assert.deepEqual(vectaliaRequests, []);
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');
