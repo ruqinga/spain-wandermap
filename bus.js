@@ -3,7 +3,7 @@ import {destination, matchingStops, platformKey} from './bus-directions.js';
 import {cityArea, createBusCatalog, provinceId} from './bus-catalog.js';
 import {watchLiveArrivals} from './live-bus.js?v=load-5';
 import {loadTimetable, nextDepartures} from './bus-times.js';
-import {swipeActions} from './gestures.js?v=load-5';
+import {slideIn, swipeActions} from './gestures.js?v=load-5';
 
 const operator = 'https://alicante.vectalia.es/';
 const vectaliaBoard = 'https://qr.vectalia.es/';
@@ -43,6 +43,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   const areaPicker = document.querySelector('#busArea');
   const heading = document.querySelector('#busHeading');
   const attribution = document.querySelector('#busSources');
+  const content = page.querySelector('.bus-content');
   const catalog = createBusCatalog(updateMapStops);
   const {stops, liveId, lineAreas} = catalog;
   let loading = false;
@@ -150,6 +151,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     fitLine(line[2][direction][2], true);
     page.scrollTop = 0;
     render();
+    slideIn(content, 1);
     back.focus();
   }
 
@@ -597,9 +599,11 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     const point = stops[id].slice(2, 4);
     const map = getMap();
     if (map && !map.getBounds().contains(point)) map.jumpTo({center: point, zoom: Math.max(15, map.getZoom())});
+    const deeper = !page.hidden;
     showBus();
     page.scrollTop = 0;
     render();
+    if (deeper) slideIn(content, 1);
     back.focus();
   }
 
@@ -958,6 +962,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     else selected = null;
     page.scrollTop = 0;
     render();
+    slideIn(content, -1);
     (searchBox.hidden ? list.querySelector('select') : search)?.focus();
   };
   clear.onclick = () => {
@@ -999,6 +1004,29 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       }
     },
     pause() { stopLive?.(); stopFavoritePolling(); },
+    // Where the Bus tab is, for the address bar: bus, bus/line/<area>~<number> or bus/stop/<id>.
+    path() {
+      if (selectedStop) return 'bus/stop/' + encodeURIComponent(selectedStop);
+      const area = selected && catalog.lineAreas.get(selected);
+      if (area) return 'bus/line/' + encodeURIComponent(area.id + '~' + selected[0]);
+      return 'bus';
+    },
+    // Open what path() described, loading the area it belongs to.
+    async restore(kind, value) {
+      showBus();
+      load();
+      if (kind === 'stop') { await openStopById(value); return; }
+      if (kind !== 'line') return;
+      const cut = value.indexOf('~');
+      try {
+        await Promise.all([catalog.loadCore(), catalog.loadIndex()]);
+        const area = catalog.areas.get(value.slice(0, cut));
+        if (!area) return;
+        await catalog.loadArea(area);
+        const line = catalog.networks.get(area.id)?.lines.find(line => line[0] === value.slice(cut + 1));
+        if (line && !page.hidden) openLine(line);
+      } catch {}
+    },
     // One step for an open line and one for an open stop; each step is the Back button.
     backSteps: () => Array((selected ? 1 : 0) + (selectedStop ? 1 : 0)).fill(() => back.click()),
     refresh() {

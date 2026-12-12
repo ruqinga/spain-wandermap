@@ -2,10 +2,12 @@
 // app's own layers one at a time — dialog, bus stop, bus line, tab, search, selected place — before it
 // leaves the page. The page keeps one history entry per open layer: levels() lists the open layers,
 // bottom first, each as the function that closes it, and the history depth is kept equal to that count.
+// address() gives the hash for what is showing (without '#', empty for the bare map), so a reload or a
+// shared link opens the same place.
 
 const key = 'wandermapDepth';
 
-export function setupBack(levels) {
+export function setupBack(levels, address = () => '') {
   let depth = history.state?.[key] || 0;
   let pending = 0; // history.go calls of our own whose popstate has not arrived yet
   let queued = false;
@@ -14,12 +16,16 @@ export function setupBack(levels) {
     queued = false;
     if (pending) return; // the popstate handler syncs again once the traversal lands
     const want = levels().length;
-    while (depth < want) history.pushState({[key]: ++depth}, '');
+    const hash = address();
+    const url = hash ? '#' + hash : location.pathname + location.search;
+    while (depth < want) history.pushState({[key]: ++depth}, '', url);
     if (want < depth) {
       pending++;
       history.go(want - depth);
       depth = want;
+      return;
     }
+    if (location.hash.slice(1) !== hash) history.replaceState(history.state, '', url);
   }
   const schedule = () => {
     if (queued) return;

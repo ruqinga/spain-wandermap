@@ -550,3 +550,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
 #googleImportStops li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #efe6d8}
 #googleImportStops li small{font-size:var(--fs-meta);color:#655849}
 #googleImportStops li.missing{opacity:.6}
+/* Touch: no grey flash on tap (buttons have their own pressed state) and no wait for a double-tap zoom. */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,select,label{touch-action:manipulation}
+.toplinks button,#actions button,#themes button,.segments button,#tripDialog button,.place-actions button,#detail .handle{transition:transform .15s var(--ease-out),background-color .2s,color .2s}
+.toplinks button:active,#actions button:active:not(:disabled),#themes button:active,.segments button:active,#tripDialog button:active:not(:disabled),.place-actions button:active:not(:disabled){transform:scale(.96)}
+/* Scrolling inside a panel stops at its edge instead of pulling the page, or the map behind, along. */
+#busPage,#morePage,#detail,#tripDialog,.search-results,#mapPanelBody{overscroll-behavior:contain}
+/* iPhone zooms into a text field under 16px and stays zoomed, so on touch screens fields are 16px. */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+/* The place card follows the finger while its handle is dragged. */
+#detail.dragging{transition:none}
+#detail.settling{transition:transform .3s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+ .toplinks button:active,#actions button:active,#themes button:active,.segments button:active,#tripDialog button:active,.place-actions button:active{transform:none}
+}

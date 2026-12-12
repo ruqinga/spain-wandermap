@@ -516,6 +516,7 @@ try {
     // System back steps out one layer at a time: stop → bus list → map with the place → map.
     const depth = n => page.waitForFunction(n => (history.state?.wandermapDepth || 0) === n, n);
     await depth(3);
+    assert.match(await page.evaluate(() => location.hash), /^#bus\/stop\//);
     await page.evaluate(() => history.back());
     await page.locator('#busBack').waitFor({state: 'hidden'});
     assert.equal(await page.locator('#busPage').isVisible(), true);
@@ -571,6 +572,17 @@ try {
     assert.equal(await calendar.locator('[aria-pressed=true]').getAttribute('data-day'), '2026-11-30');
     await page.locator('#mapTab').click();
     assert.equal(await page.locator('#morePage').isHidden(), true);
+    // The address keeps what is showing, so a reload or a shared link opens it again.
+    const linked = await context.newPage();
+    linked.setDefaultTimeout(15000);
+    linked.on('pageerror', error => track('JavaScript', error.message));
+    await linked.goto(base + '#bus/line/' + encodeURIComponent('alicante~22'), {waitUntil: 'domcontentloaded'});
+    await linked.locator('#busBack').waitFor();
+    assert.match(await linked.locator('#busResults').textContent(), /22/);
+    await linked.goto(base + '?open=more#more', {waitUntil: 'domcontentloaded'});
+    await linked.locator('#calendar .cal-title').waitFor();
+    await linked.goto(base + '?open=place#place/' + encodeURIComponent('Castillo de Santa Bárbara'), {waitUntil: 'domcontentloaded'});
+    await linked.locator('#selection h2').filter({hasText: '圣巴巴拉城堡'}).waitFor();
     assert.deepEqual(vectaliaRequests, []);
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');
