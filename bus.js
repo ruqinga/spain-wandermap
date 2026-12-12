@@ -999,6 +999,8 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       }
     },
     pause() { stopLive?.(); stopFavoritePolling(); },
+    // One step for an open line and one for an open stop; each step is the Back button.
+    backSteps: () => Array((selected ? 1 : 0) + (selectedStop ? 1 : 0)).fill(() => back.click()),
     refresh() {
       search.placeholder = text('busSearch');
       search.setAttribute('aria-label', text('busSearch'));

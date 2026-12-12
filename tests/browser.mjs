@@ -513,6 +513,25 @@ try {
     await page.locator('#clearBus').click();
     await landmarkStop.click();
     await page.locator('.bus-stop-header').waitFor();
+    // System back steps out one layer at a time: stop → bus list → map with the place → map.
+    const depth = n => page.waitForFunction(n => (history.state?.wandermapDepth || 0) === n, n);
+    await depth(3);
+    await page.evaluate(() => history.back());
+    await page.locator('#busBack').waitFor({state: 'hidden'});
+    assert.equal(await page.locator('#busPage').isVisible(), true);
+    await page.evaluate(() => history.back());
+    await page.locator('#busPage').waitFor({state: 'hidden'});
+    assert.match(await page.locator('#selection h2').textContent(), /阿尔特阿/);
+    await page.evaluate(() => history.back());
+    await page.locator('#selection .welcome').waitFor();
+    await depth(0);
+    await page.locator('#explore').click();
+    await page.locator('#search').fill('altea');
+    await page.locator('#results button').filter({hasText: '阿尔特阿老城'}).click();
+    await settle(page);
+    if (width < 650) await page.locator('#detailToggle').click();
+    await page.locator('.place-transit button[data-stop]').first().click();
+    await page.locator('.bus-stop-header').waitFor();
 
     // Calendar: today is 30 November 2026 here; events come from a fixed list.
     await context.route(new URL('cities/alicante-events.json', base).href, route => route.fulfill({json: {

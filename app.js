@@ -5,6 +5,7 @@ import {createTrip} from './trip.js?v=load-5';
 import {setupCalendar} from './calendar.js?v=load-5';
 import {setupRouteImport} from './route-import.js';
 import {movementHeading} from './walking.js';
+import {setupBack} from './navigation.js';
 import {copy, basemapLanguage} from './languages.js?v=load-5';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
@@ -538,6 +539,32 @@ trip.onChange(() => { if (selected) showPlace(selected); render(); });
 setupRouteImport({places: city.places, text: t, name: placeName, addPlace: addCustomPlace,
   stops: trip.stops, importStops: trip.importStops});
 if (trip.missing().length) loadProvince().catch(console.warn);
+
+// Back closes what is on top: a dialog, then the bus stop or line, then the Bus or More tab;
+// on the map, the search, then the selected place.
+const welcomeCard = $('selection').firstElementChild;
+function deselect() {
+  selected = null;
+  $('selection').replaceChildren(welcomeCard);
+  $('detailToggle').hidden = true;
+  setDetailExpanded(true);
+}
+function closeSearch() {
+  $('search').value = '';
+  $('search').blur();
+  $('filters').classList.remove('search-open');
+  updateSearch();
+}
+setupBack(() => {
+  // The map's own layers stay underneath the Bus and More tabs, so leaving a tab lands back on them.
+  const levels = [];
+  if (selected) levels.push(deselect);
+  if ($('filters').classList.contains('search-open') || !$('results').hidden) levels.push(closeSearch);
+  if (!$('busPage').hidden || !$('morePage').hidden) levels.push(showMap);
+  if (!$('busPage').hidden) levels.push(...bus.backSteps());
+  for (const dialog of document.querySelectorAll('dialog[open]')) levels.push(() => dialog.close());
+  return levels;
+});
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
   const detail = $('detail');

@@ -1,10 +1,10 @@
-﻿const cacheName = 'wandermap-map-bus-10';
+﻿const cacheName = 'wandermap-map-bus-11';
 const scope = self.registration.scope;
 const local = [
   './', './index.html', './style.css?v=load-5', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',
   './assets/app-512.png', './app.js?v=load-5', './bus.js?v=load-5', './trip.js?v=load-5',
   './languages.js?v=load-5', './live-bus.js?v=load-5', './bus-directions.js', './bus-times.js', './bus-catalog.js',
-  './calendar.js?v=load-5', './gestures.js?v=load-5', './route-import.js', './google-route.js', './cities/alicante-holidays.json',
+  './calendar.js?v=load-5', './gestures.js?v=load-5', './route-import.js', './google-route.js', './navigation.js', './cities/alicante-holidays.json',
   './walking.js', './theme.js', './assets/illustrations.js',
   './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
   './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
