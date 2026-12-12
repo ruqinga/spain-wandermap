@@ -70,8 +70,8 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   const saved = new Set();
   let meta = {folders: [], items: {}};
   let folderFilter = 'all';
-  let editing = null;
-  let editDraft = null;
+  let noteDraft = null; // the note being written on a stop or line page, or null
+  let refreshDetailFavorite = null; // redraws the favourite box on the open stop or line page
   let folderForm = null;
   let deletedFolder = null;
   let removedFavorite = null;
@@ -123,15 +123,22 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     return link;
   }
 
-  function star(key) {
+  // Folders and notes are kept under one key per favourite: a stop's platforms share it.
+  const metaKeyOf = key => key.startsWith('stop:') ? 'stop:' + platformKey(key.slice(5)) : key;
+  const isSavedKey = key => (key.startsWith('stop:') ? stopFavorites(key.slice(5)) : [key]).some(alias => saved.has(alias));
+
+  // Saving asks straight away which folder to file it in; Unfiled is already chosen.
+  function star(key, label) {
     const aliases = key.startsWith('stop:') ? stopFavorites(key.slice(5)) : [key];
     const isSaved = () => aliases.some(alias => saved.has(alias));
     const control = button('', () => {
-      if (isSaved()) aliases.forEach(alias => saved.delete(alias));
-      else saved.add(key);
+      const adding = !isSaved();
+      if (adding) saved.add(key);
+      else aliases.forEach(alias => saved.delete(alias));
       saveFavorites();
       if (!selected && !selectedStop) render();
-      else update();
+      else { update(); refreshDetailFavorite?.(); }
+      if (adding) chooseFolder(key, label);
     });
     const update = () => {
       const active = isSaved();
@@ -148,6 +155,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     if (highlighted) clear.click();
     selected = line;
     direction = 0;
+    noteDraft = null;
     fitLine(line[2][direction][2], true);
     page.scrollTop = 0;
     render();
@@ -164,7 +172,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     row.append(button(stopName(name) + ' · #' + (poleCode(id) || code) +
       (Number.isFinite(distance) ? ' · ' + Math.round(distance) + ' m' : ''),
       () => showStop(id, false), 'bus-row'),
-      favorite ? (board ? vectaliaLink(board, text('busVectaliaShort')) : document.createElement('span')) : star('stop:' + id));
+      favorite ? (board ? vectaliaLink(board, text('busVectaliaShort')) : document.createElement('span')) : star('stop:' + id, stopName(name)));
     const status = document.createElement('div');
     status.className = 'bus-quick-status';
     row.append(status);
@@ -228,22 +236,17 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       entry.className = 'bus-fav';
       const actions = document.createElement('div');
       actions.className = 'bus-fav-actions';
-      const openEditor = () => {
-        editing = key;
-        editDraft = null;
-        renderFavorites(false);
-        favoriteRows.querySelector('[data-focus="note"]')?.focus();
-      };
       const remove = () => {
         const keys = [...saved].filter(saved => saved === key ||
           (key.startsWith('stop:') && saved.startsWith('stop:') && stops[saved.slice(5)] && 'stop:' + platformKey(saved.slice(5)) === key));
         keys.forEach(saved.delete, saved);
         saveFavorites();
         removedFavorite = {keys, name: typeof item === 'string' ? stopName(stops[item][1]) : item[0] + ' ' + displayName(item[1])};
-        if (editing === key) editing = null;
         renderFavorites(false);
       };
-      actions.append(button(text('busNoteLabel'), openEditor, 'bus-fav-action note'), button(text('busRemoveFavorite'), remove, 'bus-fav-action remove'));
+      const label = typeof item === 'string' ? stopName(stops[item][1]) : item[0] + ' · ' + displayName(item[1]);
+      actions.append(button(text('busFolderMove'), () => chooseFolder(key, label), 'bus-fav-action note'),
+        button(text('busRemoveFavorite'), remove, 'bus-fav-action remove'));
       actions.inert = true;
       const body = document.createElement('div');
       body.className = 'bus-fav-body';
@@ -251,26 +254,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       if (typeof item === 'string') favoriteLive.push(compactStop(item, undefined, body, true));
       else body.append(button(item[0] + ' · ' + displayName(item[1]), () => openLine(item), 'bus-row'));
       // The actions stay out of the tab order until the row is swiped open.
-      if (editing !== key) swipeActions(entry, body, 144, open => { actions.inert = !open; });
-      const edit = button('', () => {
-        editing = editing === key ? null : key;
-        editDraft = null;
-        renderFavorites(false);
-        favoriteRows.querySelector('[data-focus="note"]')?.focus();
-      }, 'bus-fav-edit');
-      edit.append(icon('note'));
-      edit.setAttribute('aria-label', text('busNoteEdit'));
-      edit.setAttribute('aria-expanded', String(editing === key));
-      edit.dataset.focus = 'edit:' + key;
-      body.append(edit);
-      const {note} = entryMeta(key);
-      if (note && editing !== key) {
-        const line = document.createElement('p');
-        line.className = 'bus-fav-note';
-        line.textContent = note;
-        body.append(line);
-      }
-      if (editing === key) body.append(noteEditor(key));
+      swipeActions(entry, body, 144, open => { actions.inert = !open; });
       favoriteRows.append(entry);
     }
     if (!entries.size && !loading) favoriteRows.append(text('busFavoritesEmpty'));
@@ -392,49 +376,125 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     return form;
   }
 
-  function noteEditor(key) {
-    editDraft ||= {note: entryMeta(key).note || '', folder: folderOf(key)};
-    const form = document.createElement('form');
-    form.className = 'bus-fav-editor';
-    const noteLabel = document.createElement('label');
-    noteLabel.textContent = text('busNoteLabel');
-    const note = document.createElement('textarea');
-    note.rows = 2;
-    note.maxLength = 140;
-    note.value = editDraft.note;
-    note.placeholder = text('busNotePlaceholder');
-    note.dataset.focus = 'note';
-    note.oninput = () => { editDraft.note = note.value; };
-    noteLabel.append(note);
-    const folderLabel = document.createElement('label');
-    folderLabel.textContent = text('busFolders');
-    const folder = document.createElement('select');
-    folder.dataset.focus = 'note-folder';
-    folder.append(new Option(text('busFolderNone'), ''), ...meta.folders.map(item => new Option(item.name, item.id)));
-    folder.value = editDraft.folder;
-    folder.onchange = () => { editDraft.folder = folder.value; };
-    folderLabel.append(folder);
-    const close = () => {
-      editing = null;
-      editDraft = null;
-      renderFavorites(false);
-      favorites.querySelector(`[data-focus="${CSS.escape('edit:' + key)}"]`)?.focus();
+  // The folder chooser: a small dialog listing Unfiled and every folder, with a way to add one.
+  const folderDialog = document.createElement('dialog');
+  folderDialog.id = 'folderDialog';
+  folderDialog.setAttribute('aria-labelledby', 'folderDialogTitle');
+  document.body.append(folderDialog);
+  let chooser = null;
+  folderDialog.addEventListener('close', () => {
+    chooser = null;
+    if (!selected && !selectedStop) renderFavorites(false);
+    refreshDetailFavorite?.();
+  });
+  function chooseFolder(key, label) {
+    chooser = {key: metaKeyOf(key), label, adding: false};
+    drawChooser();
+    if (!folderDialog.open) folderDialog.showModal();
+    folderDialog.querySelector('[aria-pressed=true]')?.focus();
+  }
+  function drawChooser() {
+    const title = document.createElement('h2');
+    title.id = 'folderDialogTitle';
+    title.textContent = text('busFolderChoose');
+    const name = document.createElement('p');
+    name.className = 'folder-dialog-name';
+    name.textContent = chooser.label || '';
+    const pick = id => { setEntryMeta(chooser.key, {folder: id}); folderDialog.close(); };
+    const current = folderOf(chooser.key);
+    const choices = document.createElement('div');
+    choices.className = 'folder-choices';
+    for (const [id, label] of [['', text('busFolderNone')], ...meta.folders.map(folder => [folder.id, folder.name])]) {
+      const choice = button(label, () => pick(id), 'folder-choice');
+      choice.setAttribute('aria-pressed', String(current === id));
+      choices.append(choice);
+    }
+    const body = [title, name, choices];
+    if (chooser.adding) {
+      const form = document.createElement('form');
+      form.className = 'folder-new';
+      const input = document.createElement('input');
+      input.maxLength = 24;
+      input.required = true;
+      input.placeholder = text('busFolderName');
+      input.setAttribute('aria-label', text('busFolderName'));
+      const save = document.createElement('button');
+      save.type = 'submit';
+      save.className = 'bus-primary';
+      save.textContent = text('busSaveNote');
+      form.onsubmit = event => {
+        event.preventDefault();
+        const label = input.value.trim();
+        if (!label) return;
+        const id = 'f' + Date.now().toString(36);
+        meta.folders.push({id, name: label});
+        saveMeta();
+        pick(id);
+      };
+      form.append(input, save);
+      body.push(form);
+      setTimeout(() => input.focus());
+    } else {
+      body.push(button('+ ' + text('busFolderNew'), () => { chooser.adding = true; drawChooser(); }, 'folder-add'));
+    }
+    const done = button(text('busDone'), () => folderDialog.close(), 'folder-done');
+    body.push(done);
+    folderDialog.replaceChildren(...body);
+  }
+
+  // On a saved stop or line page: its folder and its note. Nothing shows until it is saved.
+  function favoriteBox(key, label) {
+    const box = document.createElement('div');
+    box.className = 'bus-fav-details';
+    const metaKey = metaKeyOf(key);
+    const draw = () => {
+      box.replaceChildren();
+      box.hidden = !isSavedKey(key);
+      if (box.hidden) { noteDraft = null; return; }
+      const folderId = folderOf(metaKey);
+      const folderName = folderId ? meta.folders.find(folder => folder.id === folderId).name : text('busFolderNone');
+      const folder = button(text('busFolders') + '：' + folderName, () => chooseFolder(key, label), 'bus-fav-folder');
+      box.append(folder);
+      const {note} = entryMeta(metaKey);
+      if (noteDraft === null) {
+        if (note) {
+          const shown = document.createElement('p');
+          shown.className = 'bus-fav-note';
+          shown.textContent = note;
+          box.append(shown);
+        }
+        box.append(button(text(note ? 'busNoteEdit' : 'busNoteAdd'), () => { noteDraft = note || ''; draw(); box.querySelector('textarea')?.focus(); }, 'bus-fav-note-edit'));
+        return;
+      }
+      const form = document.createElement('form');
+      form.className = 'bus-fav-editor';
+      const area = document.createElement('textarea');
+      area.rows = 2;
+      area.maxLength = 140;
+      area.value = noteDraft;
+      area.placeholder = text('busNotePlaceholder');
+      area.setAttribute('aria-label', text('busNoteLabel'));
+      area.oninput = () => { noteDraft = area.value; };
+      const close = () => { noteDraft = null; draw(); };
+      form.onkeydown = event => { if (event.key === 'Escape') close(); };
+      form.onsubmit = event => {
+        event.preventDefault();
+        setEntryMeta(metaKey, {note: area.value.trim()});
+        close();
+      };
+      const save = document.createElement('button');
+      save.type = 'submit';
+      save.className = 'bus-primary';
+      save.textContent = text('busSaveNote');
+      const actions = document.createElement('div');
+      actions.className = 'bus-fav-editor-actions';
+      actions.append(save, button(text('cancel'), close));
+      form.append(area, actions);
+      box.append(form);
     };
-    form.onkeydown = event => { if (event.key === 'Escape') close(); };
-    form.onsubmit = event => {
-      event.preventDefault();
-      setEntryMeta(key, {note: note.value.trim(), folder: folder.value});
-      close();
-    };
-    const submit = document.createElement('button');
-    submit.type = 'submit';
-    submit.className = 'bus-primary';
-    submit.textContent = text('busSaveNote');
-    const actions = document.createElement('div');
-    actions.className = 'bus-fav-editor-actions';
-    actions.append(submit, button(text('cancel'), close));
-    form.append(noteLabel, folderLabel, actions);
-    return form;
+    refreshDetailFavorite = draw;
+    draw();
+    return box;
   }
 
   async function findNearby() {
@@ -596,6 +656,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     if (highlighted && platformKey(id) !== platformKey(highlighted.id)) clear.click();
     if (!keepLine) selected = null;
     selectedStop = platformId(id);
+    noteDraft = null;
     const point = stops[id].slice(2, 4);
     const map = getMap();
     if (map && !map.getBounds().contains(point)) map.jumpTo({center: point, zoom: Math.max(15, map.getZoom())});
@@ -619,8 +680,8 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     codeLabel.textContent = text('busStop') + ' ' + stopCodes(id, code);
     const actions = document.createElement('div');
     actions.className = 'bus-stop-actions';
-    actions.append(star('stop:' + id), button(text('busStopOnMap'), () => stopMap(id), 'bus-primary'));
-    header.append(codeLabel, heading, actions);
+    actions.append(star('stop:' + id, stopName(name)), button(text('busStopOnMap'), () => stopMap(id), 'bus-primary'));
+    header.append(codeLabel, heading, actions, favoriteBox('stop:' + id, stopName(name)));
     const arrivalTitle = document.createElement('h4');
     arrivalTitle.textContent = text('busArrivals');
     const note = document.createElement('p');
@@ -773,8 +834,9 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       }
       const tools = document.createElement('div');
       tools.className = 'bus-line-tools';
-      tools.append(star('line:' + lineKey(selected)), picker, mapButton);
-      list.append(heading, tools, orderedStops);
+      const label = number + ' · ' + displayName(title);
+      tools.append(star('line:' + lineKey(selected), label), picker, mapButton);
+      list.append(heading, tools, favoriteBox('line:' + lineKey(selected), label), orderedStops);
       return;
     }
     if (loading) list.append(text('busLoading'));
@@ -961,12 +1023,14 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
   };
   search.oninput = () => { stopLimit = 30; page.scrollTop = 0; render(); };
   back.onclick = () => {
+    noteDraft = null;
     if (selectedStop) selectedStop = null;
     else selected = null;
     page.scrollTop = 0;
     render();
     slideIn(content, -1);
-    (searchBox.hidden ? list.querySelector('select') : search)?.focus();
+    // Focus goes to the chosen list tab, not the search field, so a phone does not open its keyboard.
+    modes.querySelector('[aria-pressed=true]')?.focus({preventScroll: true});
   };
   clear.onclick = () => {
     popup?.remove();
