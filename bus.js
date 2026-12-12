@@ -771,7 +771,10 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         item.append(button(stopName(stop[1]) + ' · #' + (poleCode(id) || stop[0]), () => showStop(id, true), 'bus-row'));
         orderedStops.append(item);
       }
-      list.append(heading, star('line:' + lineKey(selected)), picker, mapButton, orderedStops);
+      const tools = document.createElement('div');
+      tools.className = 'bus-line-tools';
+      tools.append(star('line:' + lineKey(selected)), picker, mapButton);
+      list.append(heading, tools, orderedStops);
       return;
     }
     if (loading) list.append(text('busLoading'));

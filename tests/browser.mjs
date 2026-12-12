@@ -95,8 +95,10 @@ try {
     await page.locator('#mapArea option[value=province]').waitFor({state: 'attached'});
     assert.deepEqual([...new Set(provinceRequests)].sort(), ['index.json', 'province-places.js']);
     assert.equal(await page.locator('#mapArea').inputValue(), 'alicante');
-    assert.equal(await page.locator('#mapPanel').getAttribute('open'), '');
     const mapOptions = page.locator('#mapPanel > summary');
+    // On phones the panel starts closed so the map is visible.
+    assert.equal(await page.locator('#mapPanel').getAttribute('open'), width < 650 ? null : '');
+    if (width < 650) await mapOptions.click();
     if (captureOnly) {
       await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
       await settle(page);

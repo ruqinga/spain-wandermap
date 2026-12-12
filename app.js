@@ -195,6 +195,7 @@ function showPlace(place) {
   type.className = 'place-type';
   type.textContent = art === 'custom' ? t('customPlace') : categoryName(category) + (id ? ' · ' + place[9] : '');
   const link = document.createElement('a');
+  link.className = 'place-route';
   link.textContent = t('route');
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -373,7 +374,9 @@ function choose(place) {
   }
   $('search').value = '';
   $('results').hidden = true;
-  map?.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15)});
+  // On phones the card covers the lower part of the map: centre the place in the part still visible.
+  const covered = mobile.matches ? $('detail').offsetHeight : 0;
+  map?.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15), offset: [0, -covered / 2]});
   render();
 }
 
@@ -423,7 +426,8 @@ setCategory('all');
 const mapPanel = $('mapPanel');
 const panelToggle = mapPanel.querySelector('summary');
 const panelKey = 'wandermap-map-panel';
-try { mapPanel.open = localStorage.getItem(panelKey) !== 'closed'; } catch {}
+// Closed by default on phones, where it would cover half the map; the visitor's last choice wins.
+try { mapPanel.open = (localStorage.getItem(panelKey) || (mobile.matches ? 'closed' : 'open')) !== 'closed'; } catch {}
 function updatePanelToggle() {
   const label = t(mapPanel.open ? 'mapPanelClose' : 'mapPanelOpen');
   panelToggle.textContent = mapPanel.open ? '«' : '»';

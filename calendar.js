@@ -239,7 +239,10 @@ export function setupCalendar({text}) {
     previous.setAttribute('aria-label', text('calPrevious'));
     const next = button('›', () => moveMonth(1), 'cal-nav');
     next.setAttribute('aria-label', text('calNext'));
-    header.append(previous, title, next, button(text('calToday'), () => choose(todayInSpain()), 'cal-today'));
+    // Month on the left, the controls together on the right, all one height.
+    const controls = element('div', 'cal-controls');
+    controls.append(button(text('calToday'), () => choose(todayInSpain()), 'cal-today'), previous, next);
+    header.append(title, controls);
     root.append(header);
     if (!data) {
       root.append(element('p', 'cal-hint', text(failed ? 'calError' : 'calLoading')));
