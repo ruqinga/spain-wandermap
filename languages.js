@@ -112,6 +112,8 @@ export const copy = {
   busAirport: ['机场 C‑6', 'Aeropuerto C‑6'],
   busNote: ['线路和计划班次依据 Vectalia、瓦伦西亚自治区及 FGV 的公开 GTFS 数据。阿利坎特市政府提供市区实时到站信息。', 'Datos derivados de los GTFS de Vectalia, la Generalitat Valenciana y FGV. Las llegadas en tiempo real de la ciudad proceden del Ayuntamiento de Alicante.'],
   busEmpty: ['没有找到线路或站点。', 'No se encontraron líneas ni paradas.'],
+  busSearchingOther: ['当前区域没有结果，正在搜索其他区域…', 'Sin resultados aquí; buscando en otras zonas…'],
+  busOtherAreas: ['当前区域没有结果，以下来自其他区域：', 'Sin resultados en esta zona. En otras zonas:'],
   busStop: ['站点', 'Parada'], busOnMap: ['在地图上显示线路', 'Ver línea en el mapa'],
   busClear: ['清除线路', 'Quitar línea'], busDirection: ['行车方向', 'Sentido'],
   busLoading: ['正在加载公交线路…', 'Cargando líneas…'],

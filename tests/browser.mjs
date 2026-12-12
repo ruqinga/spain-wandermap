@@ -460,6 +460,16 @@ try {
     await page.locator('.bus-area-group').getByText('其他城际线路', {exact: true}).waitFor();
     assert.ok(await page.locator('.bus-area-label').count() > 0);
     await areaPicker.selectOption('alicante');
+    // Fuzzy search, and lines from other areas when the city has none.
+    await page.locator('[data-mode="lines"]').click();
+    for (const query of ['C-6', 'c 6', 'aeropuerto']) {
+      await busSearch.fill(query);
+      await page.locator('.bus-other-areas').waitFor();
+      await page.locator('#busResults .bus-row').filter({hasText: /^C6/}).filter({hasText: '其他城际线路'}).first().waitFor();
+    }
+    await busSearch.fill('22');
+    assert.equal(await page.locator('.bus-other-areas').count(), 0);
+    await busSearch.clear();
 
     await context.grantPermissions(['geolocation']);
     await page.locator('[data-mode="nearby"]').click();

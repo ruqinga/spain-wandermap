@@ -71,17 +71,17 @@ python scripts/province_boundary.py .cache/alicante-province.geojson
 
 | Archive | Attribution and reuse | Snapshot used |
 | --- | --- | --- |
-| Generalitat Valenciana interurban bus GTFS | Generalitat Valenciana, Dades Obertes. Derived subset of official routes, stops and timetables. The [GVA catalogue](https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes) declares [Creative Commons Attribution](https://www.opendefinition.org/licenses/cc-by). | Downloaded 2026-12-01, active service dates 2026-12-01 through 2026-12-15. SHA-256 `f679c70d31ff56a68ce4d782bc323a46929c636fe5b71eddc753e17cf0c4bd8b`. |
-| FGV TRAM d’Alacant | Derived data from FGV via [NAP file 1167](https://nap.transportes.gob.es/api/Fichero/download/1167) under the [NAP open data licence](https://nap.transportes.gob.es/licencia-datos). [Powered by MITRAMS](https://www.transportes.gob.es/). | Mobility Database `mdb-2829` archive dated 2025-12-23, retrieved 2026-12-01. Active service dates 2025-12-22 through 2026-12-31. SHA-256 `6b71d19a70b109de820c9230f6a11bad308928bfc56eed78045df4cda7489295`. |
+| Generalitat Valenciana interurban bus GTFS | Generalitat Valenciana, Dades Obertes. Derived subset of official routes, stops and timetables. The [GVA catalogue](https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes) declares [Creative Commons Attribution](https://www.opendefinition.org/licenses/cc-by). | Downloaded 2026-12-12, active service dates 2026-12-12 through 2026-12-26. SHA-256 `8dc059c8d124daf8fecbb906f10b984c6c81faa4de906f3acc117de15605edc6`. The feed only covers about two weeks ahead, so it is rebuilt every Friday (see [weekly-events.md](weekly-events.md)). |
+| FGV TRAM d’Alacant | Derived data from FGV via [NAP file 1167](https://nap.transportes.gob.es/api/Fichero/download/1167) under the [NAP open data licence](https://nap.transportes.gob.es/licencia-datos). [Powered by MITRAMS](https://www.transportes.gob.es/). | Mobility Database `mdb-2829` archive dated 2025-12-23, retrieved 2026-12-01 and again 2026-12-12 (unchanged). Active service dates 2025-12-22 through 2026-12-31. SHA-256 `6b71d19a70b109de820c9230f6a11bad308928bfc56eed78045df4cda7489295`. |
 
 Download the inputs and build from the repository root with Python 3.10+ and `curl`. Keep dated raw snapshots outside Git if you need to reproduce a particular release. The upstream `latest.zip`, GVA ZIP, Nominatim result and AliBus manifest can change. Visit [Mobility Database dataset history](https://mobilitydatabase.org/feeds/gtfs/mdb-1870) for archived GVA inputs when available.
 
 ```sh
 curl -fL 'https://dadesobertes.gva.es/dataset/2f380ffd-b389-4ff4-9f7c-be92b30fbf28/resource/3c8a2e6b-5b5e-49f5-872f-5f33fcd52547/download/gtfs.zip' -o .cache/interurban.zip
 curl -fL 'https://files.mobilitydatabase.org/mdb-2829/latest.zip' -o .cache/tram.zip
-python scripts/build-bus.py --area all --data-date 2026-12-01 .cache/interurban.zip .cache/tram.zip
+python scripts/build-bus.py --area all --data-date 2026-12-12 .cache/interurban.zip .cache/tram.zip
 python scripts/build-vectalia-codes.py --province .cache 2> .cache/pole-rejections.tsv
-python scripts/build-platforms.py
+PYTHONIOENCODING=utf-8 python scripts/build-platforms.py
 ```
 
 To reproduce the inventory row for the expired San Vicente del Raspeig feed, download its [Mobility Database mirror](https://files.mobilitydatabase.org/mdb-2815/latest.zip) to `.cache/san-vicente.zip` and run the [inventory audit](province-sources.md). The published app uses the GVA metropolitan data for the eligible services in that area.
