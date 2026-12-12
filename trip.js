@@ -262,6 +262,9 @@ export function createTrip({places, text, name, selectPlace, getMap, locate, sho
       refresh();
     },
     controls,
+    stops: () => [...stops],
+    // Imported stops replace the itinerary or go after it, up to 12.
+    importStops(ids, replace) { change(replace ? ids : [...stops, ...ids]); },
     // Ids saved in this browser that are not loaded yet (province places).
     missing() { return [...pending].filter(id => !find(id)); },
     onChange(callback) { planChanged = callback; },

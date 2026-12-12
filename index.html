@@ -42,7 +42,13 @@
  <div id="tripContent"></div>
  <div id="itineraryTools"><div class="trip-form"><label for="tripPlace" data-copy="chooseStop">选择停靠点</label><select id="tripPlace"></select><button id="addTripStop" data-copy="addStop">加入行程</button></div>
  <div class="trip-actions"><button id="presetTrip" data-copy="preset">添加海滨漫游示例</button><button id="clearTrip" data-copy="clearTrip">清空停靠点</button><button id="previewTrip" data-copy="previewTrip">在地图上查看步行路线</button></div>
- <p class="trip-note" data-copy="walkNote"></p></div><div id="tripFavorites"></div>
+ <p class="trip-note" data-copy="walkNote"></p></div>
+ <details id="googleImport"><summary data-copy="importGoogle">从 Google 地图导入路线</summary>
+  <p class="trip-note" data-copy="importHint"></p>
+  <div class="trip-form"><input id="googleRouteLink" type="url" inputmode="url" autocomplete="off"><button id="readGoogleRoute" data-copy="importRead">读取链接</button></div>
+  <p id="googleImportStatus" role="status" hidden></p><ol id="googleImportStops"></ol>
+  <div id="googleImportActions" class="trip-actions" hidden><button id="googleImportReplace" class="bus-primary" data-copy="importReplace">替换当前行程</button><button id="googleImportAppend" data-copy="importAppend">加到行程末尾</button></div>
+ </details><div id="tripFavorites"></div>
 </dialog>
 
 <script>

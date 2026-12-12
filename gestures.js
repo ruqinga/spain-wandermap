@@ -45,6 +45,17 @@ function track(element, {move, end}) {
   }, true);
 }
 
+// Going one level deeper slides the new content in from the right; going back, from the left.
+// direction 0 only fades, for switching tabs. Nothing moves when the visitor asks for reduced motion.
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+export function slideIn(element, direction) {
+  if (still.matches || !element.animate) return;
+  element.animate([
+    {transform: `translateX(${direction * 28}px)`, opacity: direction ? 0.4 : 0},
+    {transform: 'none', opacity: 1}
+  ], {duration: direction ? 260 : 180, easing: 'cubic-bezier(.22,1,.36,1)'});
+}
+
 // Page through content: it moves with the finger, and past the threshold onPage(+1 next, -1 previous) runs.
 export function swipePager(element, onPage, threshold = 60) {
   track(element, {

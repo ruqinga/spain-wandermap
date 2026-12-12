@@ -3,7 +3,10 @@ import {introductions} from './cities/alicante-intros.js?v=photos';
 import {photos} from './cities/alicante-photos.js?v=local';
 import {createTrip} from './trip.js?v=load-5';
 import {setupCalendar} from './calendar.js?v=load-5';
+import {setupRouteImport} from './route-import.js';
 import {movementHeading} from './walking.js';
+import {setupBack} from './navigation.js';
+import {slideIn} from './gestures.js?v=load-5';
 import {copy, basemapLanguage} from './languages.js?v=load-5';
 import {city, scenery} from './cities/alicante.js';
 import {addCityScenery, densityStyle, emphasizeTheme, mediterraneanStyle, styleURL} from './theme.js';
@@ -47,6 +50,15 @@ try {
 } catch {}
 const customTuple = ({name, id, point}) => [name, name, 'leisure', ...point, 1, 'custom', id];
 city.places.push(...customPlaces.map(customTuple));
+// Save a place of the user's own (long-press on the map, or a stop imported from Google Maps).
+function addCustomPlace(name, point) {
+  const entry = {id: 'custom:' + crypto.randomUUID(), name, point};
+  try { localStorage.setItem(customKey, JSON.stringify([...customPlaces, entry])); } catch { return null; }
+  customPlaces.push(entry);
+  const place = customTuple(entry);
+  city.places.push(place);
+  return place;
+}
 
 function locateOnce() {
   if (lastFix) return Promise.resolve(lastFix.position);
@@ -183,6 +195,7 @@ function showPlace(place) {
   type.className = 'place-type';
   type.textContent = art === 'custom' ? t('customPlace') : categoryName(category) + (id ? ' · ' + place[9] : '');
   const link = document.createElement('a');
+  link.className = 'place-route';
   link.textContent = t('route');
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -361,7 +374,9 @@ function choose(place) {
   }
   $('search').value = '';
   $('results').hidden = true;
-  map?.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15)});
+  // On phones the card covers the lower part of the map: centre the place in the part still visible.
+  const covered = mobile.matches ? $('detail').offsetHeight : 0;
+  map?.easeTo({center: [lon, lat], zoom: Math.max(map.getZoom(), 15), offset: [0, -covered / 2]});
   render();
 }
 
@@ -411,7 +426,8 @@ setCategory('all');
 const mapPanel = $('mapPanel');
 const panelToggle = mapPanel.querySelector('summary');
 const panelKey = 'wandermap-map-panel';
-try { mapPanel.open = localStorage.getItem(panelKey) !== 'closed'; } catch {}
+// Closed by default on phones, where it would cover half the map; the visitor's last choice wins.
+try { mapPanel.open = (localStorage.getItem(panelKey) || (mobile.matches ? 'closed' : 'open')) !== 'closed'; } catch {}
 function updatePanelToggle() {
   const label = t(mapPanel.open ? 'mapPanelClose' : 'mapPanelOpen');
   panelToggle.textContent = mapPanel.open ? '«' : '»';
@@ -467,18 +483,36 @@ function setDetailExpanded(expanded) {
 }
 const handle = $('detailToggle');
 handle.onclick = () => setDetailExpanded($('detail').classList.contains('collapsed'));
-let dragStart;
+let dragStart = null;
 let dragged = false;
+// The card follows the finger: freely in the direction it can go, with resistance the other way.
 handle.addEventListener('pointerdown', event => {
   dragStart = event.clientY;
   dragged = false;
   handle.setPointerCapture(event.pointerId);
+  $('detail').classList.add('dragging');
 });
-handle.addEventListener('pointerup', event => {
+handle.addEventListener('pointermove', event => {
+  if (dragStart === null) return;
   const offset = event.clientY - dragStart;
-  dragged = Math.abs(offset) > 24;
-  if (dragged) setDetailExpanded(offset < 0);
+  const collapsed = $('detail').classList.contains('collapsed');
+  const free = collapsed ? Math.min(offset, 0) : Math.max(offset, 0);
+  $('detail').style.transform = `translateY(${free + (offset - free) / 4}px)`;
 });
+const endDrag = event => {
+  if (dragStart === null) return;
+  const offset = event.clientY - dragStart;
+  dragStart = null;
+  const detail = $('detail');
+  detail.classList.remove('dragging');
+  detail.classList.add('settling');
+  detail.style.transform = '';
+  setTimeout(() => detail.classList.remove('settling'), 300);
+  dragged = event.type === 'pointerup' && Math.abs(offset) > 24;
+  if (dragged) setDetailExpanded(offset < 0);
+};
+handle.addEventListener('pointerup', endDrag);
+handle.addEventListener('pointercancel', endDrag);
 handle.addEventListener('click', event => {
   if (!dragged || !event.detail) return;
   dragged = false;
@@ -501,14 +535,18 @@ function showMap() {
   activateTab('mapTab');
   render();
 }
+// A tab that was not showing fades in, as a whole page.
+function reveal(page) {
+  if (page.hidden) { page.hidden = false; slideIn(page, 0); }
+}
 function showBus() {
-  $('busPage').hidden = false;
+  reveal($('busPage'));
   $('morePage').hidden = true;
   for (const id of mapParts) $(id).inert = true;
   activateTab('busButton');
 }
 function showMore() {
-  $('morePage').hidden = false;
+  reveal($('morePage'));
   $('busPage').hidden = true;
   bus.pause();
   for (const id of mapParts) $(id).inert = true;
@@ -525,7 +563,53 @@ let lastFix = null;
 const trip = createTrip({places: city.places, text: t, name: placeName, selectPlace: choose,
   getMap: () => map, locate: locateOnce, showMap});
 trip.onChange(() => { if (selected) showPlace(selected); render(); });
+setupRouteImport({places: city.places, text: t, name: placeName, addPlace: addCustomPlace,
+  stops: trip.stops, importStops: trip.importStops});
 if (trip.missing().length) loadProvince().catch(console.warn);
+
+// Back closes what is on top: a dialog, then the bus stop or line, then the Bus or More tab;
+// on the map, the search, then the selected place.
+const welcomeCard = $('selection').firstElementChild;
+function deselect() {
+  selected = null;
+  $('selection').replaceChildren(welcomeCard);
+  $('detailToggle').hidden = true;
+  setDetailExpanded(true);
+}
+function closeSearch() {
+  $('search').value = '';
+  $('search').blur();
+  $('filters').classList.remove('search-open');
+  updateSearch();
+}
+setupBack(() => {
+  // The map's own layers stay underneath the Bus and More tabs, so leaving a tab lands back on them.
+  const levels = [];
+  if (selected) levels.push(deselect);
+  if ($('filters').classList.contains('search-open') || !$('results').hidden) levels.push(closeSearch);
+  if (!$('busPage').hidden || !$('morePage').hidden) levels.push(showMap);
+  if (!$('busPage').hidden) levels.push(...bus.backSteps());
+  for (const dialog of document.querySelectorAll('dialog[open]')) levels.push(() => dialog.close());
+  return levels;
+}, () => !$('busPage').hidden ? bus.path() : !$('morePage').hidden ? 'more' :
+  selected ? 'place/' + encodeURIComponent(selected[0]) : '');
+
+// Open what the address names: bus, bus/line/…, bus/stop/…, more, or place/<name> once the map is ready.
+let linkedPlace = null;
+{
+  const [kind, sub, ...rest] = location.hash.slice(1).split('/');
+  if (kind === 'bus') bus.restore(sub, decodeURIComponent(rest.join('/')));
+  else if (kind === 'more') showMore();
+  else if (kind === 'place' && sub) linkedPlace = decodeURIComponent(sub);
+}
+async function restorePlace() {
+  const name = linkedPlace;
+  linkedPlace = null;
+  if (!name) return;
+  const find = () => city.places.find(place => place[0] === name);
+  if (!find()) await loadProvince().catch(() => {});
+  if (find() && !selected) choose(find());
+}
 const mapChrome = document.querySelector('.shell');
 const detailLayout = new ResizeObserver(() => {
   const detail = $('detail');
@@ -545,6 +629,7 @@ function updateLanguage() {
     $(id).setAttribute('aria-label', t(key));
   }
   $('search').placeholder = t('search');
+  $('googleRouteLink').placeholder = t('importPlaceholder');
   $('locate').title = t('locate');
   for (const [selector, key] of Object.entries({
     '.maplibregl-ctrl-zoom-in': 'zoomIn', '.maplibregl-ctrl-zoom-out': 'zoomOut',
@@ -657,6 +742,7 @@ async function start() {
     updateLanguage();
     if (mapStatus === 'loading') mapStatus = '';
     announce();
+    restorePlace();
   });
   map.on('moveend', render);
   map.on('resize', render);
@@ -715,12 +801,8 @@ function installCustomPlaces() {
     event.preventDefault();
     const name = $('placeName').value.trim();
     if (!name || !point) return;
-    const entry = {id: 'custom:' + crypto.randomUUID(), name, point};
-    try { localStorage.setItem(customKey, JSON.stringify([...customPlaces, entry])); }
-    catch { $('placeName').setCustomValidity(t('placeStorageError')); $('placeName').reportValidity(); return; }
-    customPlaces.push(entry);
-    const place = customTuple(entry);
-    city.places.push(place);
+    const place = addCustomPlace(name, point);
+    if (!place) { $('placeName').setCustomValidity(t('placeStorageError')); $('placeName').reportValidity(); return; }
     dialog.close();
     trip.refresh();
     choose(place);

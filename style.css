@@ -542,3 +542,79 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  #busPage button:active,#morePage button:active,.bottom-nav button:active .ui-icon{transform:none}
 }
 .bus-other-areas{margin:14px 0 4px;font-size:var(--fs-meta);color:#5d5146}
+#googleImport{margin:12px 0;border-top:1px solid #e6dccd;padding-top:10px}
+#googleImport summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+#googleImport input{flex:1 1 220px;min-width:0;height:40px;padding:0 10px;border:1px solid #d8cdbd;border-radius:10px;font:inherit}
+#googleImportStatus{font-size:var(--fs-meta);color:#655849;margin:6px 0}
+#googleImportStops{margin:6px 0;padding-left:0;list-style:none}
+#googleImportStops li{display:flex;flex-direction:column;padding:6px 0;border-bottom:1px solid #efe6d8}
+#googleImportStops li small{font-size:var(--fs-meta);color:#655849}
+#googleImportStops li.missing{opacity:.6}
+/* Touch: no grey flash on tap (buttons have their own pressed state) and no wait for a double-tap zoom. */
+html{-webkit-tap-highlight-color:transparent}
+button,a,summary,select,label{touch-action:manipulation}
+.toplinks button,#actions button,#themes button,.segments button,#tripDialog button,.place-actions button,#detail .handle{transition:transform .15s var(--ease-out),background-color .2s,color .2s}
+.toplinks button:active,#actions button:active:not(:disabled),#themes button:active,.segments button:active,#tripDialog button:active:not(:disabled),.place-actions button:active:not(:disabled){transform:scale(.96)}
+/* Scrolling inside a panel stops at its edge instead of pulling the page, or the map behind, along. */
+#busPage,#morePage,#detail,#tripDialog,.search-results,#mapPanelBody{overscroll-behavior:contain}
+/* iPhone zooms into a text field under 16px and stays zoomed, so on touch screens fields are 16px. */
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
+/* The place card follows the finger while its handle is dragged. */
+#detail.dragging{transition:none}
+#detail.settling{transition:transform .3s var(--ease-out)}
+@media (prefers-reduced-motion:reduce){
+ .toplinks button:active,#actions button:active,#themes button:active,.segments button:active,#tripDialog button:active,.place-actions button:active{transform:none}
+}
+
+/* ---- Polish pass: one control height, a radius per level, spacing in 4px steps. ----
+   Controls (buttons, selects) share --control; buttons are pills, fields 12px, rows 12px, cards 16px. */
+:root{--control:36px;--radius-field:12px;--radius-row:12px;--radius-card:16px}
+/* Wide screens had 12px text in the panels; one step up there. Phones keep their sizes. */
+@media (min-width:651px){:root{--fs-body:15px;--fs-meta:13px}}
+@media (pointer:coarse){:root{--control:40px}}
+
+/* Bus: line rows keep their names in one column; badges fit three-character numbers. */
+#busPage .bus-row strong{flex:none;min-width:46px;min-height:28px;padding:0 6px;border-radius:8px;font-variant-numeric:tabular-nums}
+#busPage .bus-row{border-radius:var(--radius-row)}
+#busFavorites,.bus-stop-header,.cal-card{box-shadow:none;border-radius:var(--radius-card)}
+/* Bus line page: star, direction and map button in one row of equal height. */
+.bus-line-tools{display:flex;align-items:center;gap:8px;margin:8px 0 12px;flex-wrap:wrap}
+#busPage .bus-line-tools>*{height:var(--control);margin:0}
+#busPage .bus-line-tools .bus-star{width:var(--control);padding:0;border-radius:50%}
+#busPage .bus-line-tools select{flex:1 1 140px;min-width:0;border-radius:var(--radius-field);padding:0 10px;font-size:var(--fs-body)}
+#busPage .bus-line-tools .bus-primary{display:inline-flex;align-items:center;padding:0 16px}
+#busPage .bus-stop-actions .bus-star,#busPage .bus-stop-actions .bus-primary{height:var(--control)}
+#busPage .bus-stop-actions .bus-star{width:var(--control)}
+#busPage #busBack{display:inline-flex;align-items:center;gap:4px;height:var(--control);padding:0 14px 0 10px;border-radius:999px;font-size:var(--fs-body);margin:0 0 8px}
+#busPage #busBack::before{content:'‹';font-size:22px;line-height:1;margin-top:-2px}
+#busPage #busBack:focus:not(:focus-visible){outline:none}
+
+/* Calendar header: month on the left, Today and the arrows grouped on the right, one height. */
+.cal-header{justify-content:space-between;gap:8px}
+.cal-title{flex:1;text-align:left;padding-left:4px}
+.cal-controls{display:flex;align-items:center;gap:4px}
+#morePage .cal-nav,#morePage .cal-today{height:var(--control);min-height:0;margin:0}
+#morePage .cal-nav{width:var(--control);font-size:22px}
+#morePage .cal-today{padding:0 14px;border-radius:999px}
+
+/* Trip dialog: label over a field-and-button row; same field style as elsewhere. */
+.trip-form label{flex:1 0 100%;font-size:var(--fs-meta);color:#655849}
+.trip-form select,#googleImport input{flex:1 1 180px;height:var(--control);border:1px solid #d8cdbd;border-radius:var(--radius-field);background:#fff;padding:0 10px;color:var(--ink)}
+#tripDialog button,.place-actions button,#clearWalk{display:inline-flex;align-items:center;justify-content:center;height:var(--control);padding:0 14px;border-radius:999px;font-size:var(--fs-meta)}
+#tripDialog .trip-heading button{padding:0 16px}
+.trip-actions{gap:8px;margin-top:4px}
+#googleImport summary{list-style:none;gap:10px}
+#googleImport summary::-webkit-details-marker{display:none}
+#googleImport summary::before{content:'';width:7px;height:7px;margin-left:4px;border:solid #8e8579;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .25s var(--ease-out)}
+#googleImport[open] summary::before{transform:rotate(45deg)}
+
+/* Place card: every action the same height; the route link is the one filled button. */
+.place-actions{gap:8px;margin-top:8px}
+#detail .place-route{display:inline-flex;align-items:center;height:var(--control);margin-top:8px;padding:0 16px;border-radius:999px;font-size:var(--fs-meta)}
+.placecard{align-items:flex-start}
+
+/* Map panel: the collapse arrow sits beside the first heading instead of on a row of its own. */
+#mapPanel[open]{position:absolute}
+#mapPanel[open]>summary{position:absolute;top:6px;right:6px;z-index:1}
+#mapPanel[open] #mapPanelBody{padding-top:10px}
+#mapPanel[open] #mapPanelBody>.filtertitle:first-child{margin-top:4px;padding-right:40px;min-height:24px;display:flex;align-items:center}

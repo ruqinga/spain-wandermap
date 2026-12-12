@@ -95,8 +95,10 @@ try {
     await page.locator('#mapArea option[value=province]').waitFor({state: 'attached'});
     assert.deepEqual([...new Set(provinceRequests)].sort(), ['index.json', 'province-places.js']);
     assert.equal(await page.locator('#mapArea').inputValue(), 'alicante');
-    assert.equal(await page.locator('#mapPanel').getAttribute('open'), '');
     const mapOptions = page.locator('#mapPanel > summary');
+    // On phones the panel starts closed so the map is visible.
+    assert.equal(await page.locator('#mapPanel').getAttribute('open'), width < 650 ? null : '');
+    if (width < 650) await mapOptions.click();
     if (captureOnly) {
       await page.evaluate(() => window.testMap.jumpTo({center: [-0.482, 38.346], zoom: 14.5}));
       await settle(page);
@@ -266,6 +268,27 @@ try {
     assert.equal(await page.locator('#tripStops li').count(), 5);
     await page.locator('#clearTrip').click();
     assert.equal(await page.locator('#tripStops li').count(), 0);
+    // Import a Google Maps route: a known place by coordinates, a new point, a name found by search, an unknown name.
+    await page.route('https://nominatim.openstreetmap.org/**', route => {
+      const query = new URL(route.request().url()).searchParams.get('q');
+      route.fulfill({json: query.startsWith('Cala Test') ? [{lat: '38.3600', lon: '-0.4300', name: 'Cala Test', display_name: 'Cala Test, Alicante'}] : []});
+    });
+    await page.locator('#googleImport summary').click();
+    const googleLink = 'https://www.google.com/maps/dir/' + encodeURIComponent(castle[0]).replace(/%20/g, '+') +
+      '/38.3400,-0.4900/Cala+Test,+Alicante/Lugar+Inexistente/@38.34,-0.48,15z/data=!4m10!4m9!1m5!1m1!1s0x1:0x2!2m2!1d' +
+      castle[3] + '!2d' + castle[4] + '!1m0!1m0!1m0!3e2';
+    await page.locator('#googleRouteLink').fill('Mi ruta ' + googleLink);
+    await page.locator('#readGoogleRoute').click();
+    await page.locator('#googleImportStops li').nth(3).waitFor({timeout: 15000});
+    const imported = await page.locator('#googleImportStops').innerText();
+    assert.match(imported, new RegExp('已有景点：' + castle[1]));
+    assert.match(imported, /按坐标新建地点/);
+    assert.match(imported, /按名称找到：Cala Test/);
+    assert.match(imported, /没找到，会跳过/);
+    await page.locator('#googleImportReplace').click();
+    assert.equal(await page.locator('#tripStops li').count(), 3);
+    assert.match(await page.locator('#googleImportStatus').textContent(), /已导入 3 站/);
+    await page.locator('#clearTrip').click();
     await page.keyboard.press('Escape');
     await page.clock.setFixedTime(new Date('2026-11-30T13:00:00Z'));
     await page.locator('#busButton').click();
@@ -492,6 +515,26 @@ try {
     await page.locator('#clearBus').click();
     await landmarkStop.click();
     await page.locator('.bus-stop-header').waitFor();
+    // System back steps out one layer at a time: stop → bus list → map with the place → map.
+    const depth = n => page.waitForFunction(n => (history.state?.wandermapDepth || 0) === n, n);
+    await depth(3);
+    assert.match(await page.evaluate(() => location.hash), /^#bus\/stop\//);
+    await page.evaluate(() => history.back());
+    await page.locator('#busBack').waitFor({state: 'hidden'});
+    assert.equal(await page.locator('#busPage').isVisible(), true);
+    await page.evaluate(() => history.back());
+    await page.locator('#busPage').waitFor({state: 'hidden'});
+    assert.match(await page.locator('#selection h2').textContent(), /阿尔特阿/);
+    await page.evaluate(() => history.back());
+    await page.locator('#selection .welcome').waitFor();
+    await depth(0);
+    await page.locator('#explore').click();
+    await page.locator('#search').fill('altea');
+    await page.locator('#results button').filter({hasText: '阿尔特阿老城'}).click();
+    await settle(page);
+    if (width < 650) await page.locator('#detailToggle').click();
+    await page.locator('.place-transit button[data-stop]').first().click();
+    await page.locator('.bus-stop-header').waitFor();
 
     // Calendar: today is 30 November 2026 here; events come from a fixed list.
     await context.route(new URL('cities/alicante-events.json', base).href, route => route.fulfill({json: {
@@ -531,6 +574,17 @@ try {
     assert.equal(await calendar.locator('[aria-pressed=true]').getAttribute('data-day'), '2026-11-30');
     await page.locator('#mapTab').click();
     assert.equal(await page.locator('#morePage').isHidden(), true);
+    // The address keeps what is showing, so a reload or a shared link opens it again.
+    const linked = await context.newPage();
+    linked.setDefaultTimeout(15000);
+    linked.on('pageerror', error => track('JavaScript', error.message));
+    await linked.goto(base + '#bus/line/' + encodeURIComponent('alicante~22'), {waitUntil: 'domcontentloaded'});
+    await linked.locator('#busBack').waitFor();
+    assert.match(await linked.locator('#busResults').textContent(), /22/);
+    await linked.goto(base + '?open=more#more', {waitUntil: 'domcontentloaded'});
+    await linked.locator('#calendar .cal-title').waitFor();
+    await linked.goto(base + '?open=place#place/' + encodeURIComponent('Castillo de Santa Bárbara'), {waitUntil: 'domcontentloaded'});
+    await linked.locator('#selection h2').filter({hasText: '圣巴巴拉城堡'}).waitFor();
     assert.deepEqual(vectaliaRequests, []);
     assert.deepEqual([...new Set(errors)], []);
     console.log(width + '×' + height + ' passed');
