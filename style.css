@@ -541,3 +541,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #0872
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
  #busPage button:active,#morePage button:active,.bottom-nav button:active .ui-icon{transform:none}
 }
+.bus-other-areas{margin:14px 0 4px;font-size:var(--fs-meta);color:#5d5146}

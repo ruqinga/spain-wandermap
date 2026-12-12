@@ -165,7 +165,7 @@ export function setupCalendar({text}) {
     const title = element('h4');
     title.append(zh ? zh.title : link(event.title, event.url));
     body.append(title);
-    const meta = [event.time, event.place].filter(Boolean).join(' · ');
+    const meta = [event.time, event.place, event.town && event.town !== 'Alicante' ? event.town : ''].filter(Boolean).join(' · ');
     if (meta) body.append(element('p', 'cal-meta', meta));
     const summary = zh?.summary || event.summary;
     if (summary) body.append(element('p', 'cal-summary', summary.length > 140 ? summary.slice(0, 140) + '…' : summary));

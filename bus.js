@@ -14,6 +14,21 @@ const displayName = value => value === value.toLocaleUpperCase('es')
 export const stopName = name => displayName(name.replace(/\bfront\b/gi, '')
   .trim().replace(/\s+/g, ' ').replace(/\s+,/g, ',').replace(/\s*([-–—])\s+/g, ' $1 '));
 const matchText = value => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+// Search ignores accents, case, spaces and punctuation: "C-6", "c 6" and "C6" are the same.
+const compact = value => matchText(value).replace(/[^\p{L}\p{N}]+/gu, '');
+// Spanish and Chinese words for names the data spells in Valencian.
+const aliases = [['aeropuerto', 'aeroport'], ['机场', 'aeroport'], ['alicante', 'alacant'], ['elche', 'elx'],
+  ['estacion', 'estacio'], ['plaza', 'placa']];
+function fuzzy(haystack, term) {
+  const hay = compact(haystack);
+  const words = matchText(term).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const variants = [words, ...aliases.filter(([from]) => words.some(word => word.includes(from)))
+    .map(([from, to]) => words.map(word => word.replace(from, to)))];
+  // The whole term as one run of letters, or every word somewhere, in any order. Single letters and digits only
+  // count as part of the run, so "C 6" does not match every name containing a "c" and a "6".
+  return variants.some(list => hay.includes(list.join('')) ||
+    (list.length > 1 && list.every(word => word.length > 1 && hay.includes(word))));
+}
 
 export function setupBus({text, getMap, showBus, showMap, locate, showAllStops}) {
   const page = document.querySelector('#busPage');
@@ -779,15 +794,45 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       stopLive = () => disposers.forEach(dispose => dispose());
       return;
     }
-    const term = matchText(search.value.trim());
+    const query = search.value.trim();
+    const term = compact(query);
+    const shown = list.children.length;
+    showMatches(ids, query, scope === provinceId);
+    // Nothing in the chosen area: look in the others, loading them on the first such search.
+    if (term && list.children.length === shown && scope !== provinceId && !loading) {
+      const others = [...catalog.areas.keys()].filter(id => !ids.includes(id));
+      const missing = others.filter(id => !catalog.networks.has(id));
+      if (missing.length && !otherAreasTried) {
+        otherAreasTried = true;
+        list.append(text('busSearchingOther'));
+        Promise.allSettled(missing.map(id => catalog.loadArea(catalog.areas.get(id)))).then(() => {
+          if (!selected && !selectedStop) render();
+        });
+        return;
+      }
+      const note = document.createElement('p');
+      note.className = 'bus-other-areas';
+      note.textContent = text('busOtherAreas');
+      list.append(note);
+      const before = list.children.length;
+      showMatches(others, query, true);
+      if (list.children.length === before) note.remove();
+    }
+    if (list.children.length === shown && !loading && !loadError) list.append(text('busEmpty'));
+  }
+
+  function showMatches(ids, query, grouped) {
+    const term = compact(query);
     if (browse === 'lines') for (const id of ids) {
       const network = catalog.networks.get(id);
       if (!network) continue;
       const name = areaName(catalog.areas.get(id));
-      const lines = network.lines.filter(line => !term || matchText([...line.slice(0, 2), name].join(' ')).includes(term))
-        .sort((a, b) => collator.compare(a[0], b[0]));
+      // A line whose number is exactly the term comes first.
+      const exact = line => compact(line[0]) === term ? 0 : 1;
+      const lines = network.lines.filter(line => !term || fuzzy([...line.slice(0, 2), name].join(' '), query))
+        .sort((a, b) => exact(a) - exact(b) || collator.compare(a[0], b[0]));
       if (!lines.length) continue;
-      if (scope === provinceId) {
+      if (grouped) {
         const group = document.createElement('h3');
         group.className = 'bus-area-group';
         group.textContent = name;
@@ -798,7 +843,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         const badge = document.createElement('strong');
         badge.textContent = line[0];
         row.append(badge, document.createTextNode(displayName(line[1])));
-        if (scope === provinceId || id !== cityArea.id) {
+        if (grouped || id !== cityArea.id) {
           const label = document.createElement('small');
           label.className = 'bus-area-label';
           label.textContent = name;
@@ -811,7 +856,7 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
       const entries = stopEntries(ids).sort((a, b) => collator.compare(a[1][1], b[1][1]));
       const byPole = term ? entries.filter(([id]) => poleCode(id) === term) : [];
       const matches = byPole.length ? byPole : entries.filter(([id, stop]) =>
-        matchText([stop[0], stop[1], stopName(stop[1])].join(' ')).includes(term) || liveId(id) === term);
+        fuzzy([stop[0], stop[1], stopName(stop[1])].join(' '), query) || liveId(id) === term);
       const platforms = new Map();
       for (const [id, stop] of matches) {
         const key = platformKey(id);
@@ -828,7 +873,6 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
         page.scrollTop = scroll;
       }));
     }
-    if (!list.children.length && !loading && !loadError) list.append(text('busEmpty'));
   }
 
   function savedArea(key) {
@@ -836,6 +880,8 @@ export function setupBus({text, getMap, showBus, showMap, locate, showAllStops})
     if (key.startsWith('line:[')) return cityArea.id;
     return key.split(':')[1];
   }
+
+  let otherAreasTried = false;
 
   function activeAreas() {
     if (browse === 'nearby' && nearbyPosition) {
