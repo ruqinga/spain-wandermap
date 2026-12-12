@@ -1,0 +1,32 @@
+# Refresh the calendar's events from Alicante Turismo once a day.
+# New events get Chinese text from Claude when the repository secret ANTHROPIC_API_KEY is set;
+# without it they show in Spanish, and events translated before keep their Chinese.
+name: Refresh events
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  events:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=optional
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: node scripts/build-events.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Commit when the list changed
+        run: |
+          git diff --quiet -I '"updated"' -- cities/alicante-events.json && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add cities/alicante-events.json
+          git commit -m 'Refresh calendar events'
+          git push

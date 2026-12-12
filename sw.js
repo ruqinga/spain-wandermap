@@ -1,9 +1,10 @@
-﻿const cacheName = 'wandermap-map-bus-6';
+﻿const cacheName = 'wandermap-map-bus-7';
 const scope = self.registration.scope;
 const local = [
-  './', './index.html', './style.css?v=load-4', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',
-  './assets/app-512.png', './app.js?v=load-4', './bus.js?v=load-4', './trip.js?v=load-4',
-  './languages.js?v=load-4', './live-bus.js?v=load-4', './bus-directions.js', './bus-times.js', './bus-catalog.js',
+  './', './index.html', './style.css?v=load-5', './manifest.webmanifest', './assets/app-192.png', './assets/logo.svg',
+  './assets/app-512.png', './app.js?v=load-5', './bus.js?v=load-5', './trip.js?v=load-5',
+  './languages.js?v=load-5', './live-bus.js?v=load-5', './bus-directions.js', './bus-times.js', './bus-catalog.js',
+  './calendar.js?v=load-5', './gestures.js?v=load-5', './cities/alicante-holidays.json',
   './walking.js', './theme.js', './assets/illustrations.js',
   './cities/alicante.js', './cities/santa-creu.js', './cities/alicante-intros.js?v=photos',
   './cities/alicante-photos.js?v=local', './cities/alicante-bus.json',
@@ -39,6 +40,18 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       const cached = await caches.match(request);
       return cached || fetch(request);
+    })());
+  } else if (url.pathname === home.pathname + 'cities/alicante-events.json') {
+    // Events change daily: use the network, fall back to the last copy when offline.
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch {
+        return (await cache.match(request)) || Response.error();
+      }
     })());
   } else if ((url.pathname.startsWith(home.pathname + 'cities/province/') && /\.(?:json|json\.gz)$/.test(url.pathname)) ||
       /^cities\/province-[a-z]+\.js$|^assets\/places\/province\/[\w-]+\.jpg$/.test(url.pathname.slice(home.pathname.length))) {
