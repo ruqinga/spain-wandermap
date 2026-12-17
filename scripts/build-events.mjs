@@ -46,8 +46,10 @@ function duplicate(event, other) {
   return shared > 0 && shared / new Set([...a, ...b]).size >= 0.6 && overlaps(event.ranges, other.ranges);
 }
 // Listings for staff, students or institutions rather than visitors.
-const notForVisitors = /\bcursos?\b|asesor[ií]a|orientaci[oó]n acad|feria de orientaci|personal de la universidad|facilitador|t[eé]cnicas de mediaci|aula de conversa|unidiversidad|cuidadoras|jornada .*contrataci|university day|estimulaci[oó]n cognitiva|talleres culturales|laboratorio de lectura|historias de vida|seminario de|\bhrx\b/i;
+const notForVisitors = /\bcursos?\b|asesor[ií]a|orientaci[oó]n acad|feria de orientaci|personal de la universidad|facilitador|t[eé]cnicas de mediaci|aula de conversa|unidiversidad|cuidadoras|jornada .*contrataci|university day|estimulaci[oó]n cognitiva|talleres culturales|laboratorio de lectura|historias de vida|seminario de|\bhrx\b|j[oó]venes al principal|feria (de )?universidades|feria de formaci[oó]n y empleo|jornadas de educaci[oó]n y ocupaci/i;
 const notForVisitorsPlace = /penitenciari/i;
+// Descriptions that say who the listing is for: university teaching staff, school groups.
+const notForVisitorsText = /dirigido al PDI|para centros educativos/i;
 
 async function get(url) {
   const response = await fetch(url, {headers: agent});
@@ -95,11 +97,13 @@ const sources = {
       // "Teatro Principal de Alicante (Alicante)", "Casa de Cultura. Villena-Alicante"
       // Only a short proper name counts as a town; "(ADDA - Auditorio…)" or "(Consulta la dirección…)" do not.
       const bracket = /\(([^()]+)\)\s*$/.exec(place)?.[1]?.trim();
-      const town = (bracket && /^\p{Lu}[\p{L}' ]{1,24}$/u.test(bracket) && !/^(Consulta|Varias|Ver)\b/.test(bracket) ? bracket : null) ||
-        /([\p{L}' ]+)-Alicante$/u.exec(place)?.[1] || /\.\s*(\p{Lu}[\p{L}' ]{2,24})$/u.exec(place.replace(/\s*\([^()]*\)\s*$/, ''))?.[1]?.replace(/^Ver\b.*/, '') || 'Alicante';
+      // A bracketed "(Alicante)" names the province, so "…. San Vicente del Raspeig (Alicante)" is in San Vicente.
+      const bare = place.replace(/(\s*\([^()]*\))+\s*$/, '');
+      const town = (bracket && bracket !== 'Alicante' && /^\p{Lu}[\p{L}' ]{1,24}$/u.test(bracket) && !/^(Consulta|Varias|Ver)\b/.test(bracket) ? bracket : null) ||
+        /([\p{L}' ]+)-Alicante$/u.exec(place)?.[1] || /\.\s*(\p{Lu}[\p{L}' ]{2,24})$/u.exec(bare)?.[1]?.replace(/^Ver\b.*/, '') || 'Alicante';
       return {title: clean(title), url: path ? 'https://www.agendacultural.org' + path : tag(item, 'link'),
         // "Calle Varias localizaciones…" and "Calle Consulta la dirección…" are placeholders, not places.
-        place: /varias localizaciones|consulta la direcci/i.test(place) ? '' : place.replace(/\s*\([^()]+\)\s*$/, ''), town: town.trim(),
+        place: /varias localizaciones|consulta la direcci/i.test(place) ? '' : bare, town: town.trim(),
         image: /<img[^>]*src="([^"]+)"/.exec(body)?.[1], text: clean(/<p>([\s\S]*?)<\/p>/.exec(body)?.[1] || body).slice(0, 1500),
         time: /Hora:\s*(\d\d:\d\d)/.exec(body)?.[1], ranges: start ? [[start, end]] : []};
     });
@@ -155,7 +159,7 @@ for (const event of found) {
   const ranges = merge(event.ranges.filter(([, end]) => end >= today)
     .map(([start, end]) => [start < today ? today : start, end > last ? last : end]).filter(([start, end]) => start <= end));
   if (!ranges.length || !event.title) continue;
-  if (notForVisitors.test(event.title) || notForVisitorsPlace.test(event.place || '')) continue;
+  if (notForVisitors.test(event.title) || notForVisitorsPlace.test(event.place || '') || notForVisitorsText.test(event.text || '')) continue;
   const key = sameTitle(event.title);
   const twin = seen.get(key) || [...seen.values()].find(other => duplicate({...event, ranges}, other));
   if (twin) { if (process.env.DEBUG) console.log(`same: ${event.title} = ${twin.title}`); continue; }
