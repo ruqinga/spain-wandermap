@@ -19,7 +19,7 @@ Check that every area in `cities/province/index.json` has an `end` date at least
 
 ## Events
 
-1. `node scripts/build-events.mjs` fetches the three agendas and rewrites `cities/alicante-events.json`. It prints how many events have no Chinese yet and writes them, with their Spanish text, to `.cache/events-pending.json`.
+1. `node scripts/build-events.mjs` (behind an HTTPS proxy, run it with `NODE_USE_ENV_PROXY=1`, as Node's fetch ignores `HTTPS_PROXY` otherwise) fetches the three agendas and rewrites `cities/alicante-events.json`. It prints how many events have no Chinese yet and writes them, with their Spanish text, to `.cache/events-pending.json`.
 2. For each pending event write a Chinese title and a one- or two-sentence summary, using only what the Spanish text says (no invented prices, times or opening days). Keep proper names of people, bands and venues in their original spelling. Save them as `.cache/zh-YYYY-MM-DD.json`, an object keyed by the event `url`:
 
    ```json
