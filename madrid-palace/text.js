@@ -1,23 +1,16 @@
-// Places and words. x, y are metres east and north of the palace centre.
-export const cats = [
-  {id:'gate', x:14, y:-70.5, look:[0,-110], fur:'#d98032', zh:['钟楼门的猫','旧王宫阿尔卡萨在 1734 年圣诞夜烧毁，这座宫殿于 1738 年在原址动工。卡洛斯三世 1764 年入住，是第一位住进来的国王。抬头看钟：指针走的是马德里现在的时间。'], es:['La gata del reloj','El antiguo Alcázar ardió en la Nochebuena de 1734. Las obras del palacio empezaron en 1738 y Carlos III fue el primer rey que vivió en él, desde 1764. El reloj marca la hora actual de Madrid.'], pz:'兵器广场', pe:'Plaza de la Armería'},
-  {id:'arcade', x:-57, y:-112, look:[-50,-112], fur:'#6d6a72', zh:['西拱廊的猫','从拱门望出去是摩尔人营地花园（Campo del Moro）。传统说法是，1109 年阿里·本·优素福的军队曾在这片坡地扎营围攻马德里。'], es:['El gato de la galería','Desde los arcos se ve el Campo del Moro. Según la tradición, las tropas de Alí ben Yusuf acamparon aquí en 1109 para sitiar Madrid.'], pz:'西拱廊', pe:'Galería oeste'},
-  {id:'court', x:16.5, y:14, look:[0,0], fur:'#f2ede4', zh:['庭院里的猫','皇宫约 13.5 万平方米，有 3418 个房间，按面积是西欧最大的王宫。院中四尊像是与西班牙有渊源的罗马皇帝：图拉真、狄奥多西、阿卡狄乌斯和霍诺里乌斯。'], es:['El gato del patio','El palacio tiene unos 135.000 m² y 3.418 estancias: es el mayor palacio real de Europa occidental por superficie. Las cuatro estatuas son emperadores romanos vinculados a Hispania: Trajano, Teodosio, Arcadio y Honorio.'], pz:'中央庭院', pe:'Patio central'},
-  {id:'horse', x:154.5, y:4, look:[180,10], fur:'#2c2a2e', zh:['青铜马下的猫','费利佩四世骑马像由彼得罗·塔卡铸造，1640 年完成。整匹马靠后腿和尾巴撑住。相传伽利略帮忙算过重心。'], es:['La gata del caballo','Pietro Tacca terminó la estatua de Felipe IV en 1640. El caballo se apoya en las patas traseras y la cola. Se dice que Galileo ayudó a calcular el equilibrio.'], pz:'东方广场', pe:'Plaza de Oriente'},
-  {id:'kings', x:183.5, y:37.8, look:[183,60], fur:'#b9793f', zh:['国王像背后的猫','这些石像原本要放在皇宫屋顶。传说王太后伊莎贝尔·德·法尔内西奥梦见它们掉下来砸到自己，于是石像被搬到了地面。'], es:['El gato de los reyes','Estas estatuas se hicieron para la cornisa del palacio. Cuenta la leyenda que Isabel de Farnesio soñó que le caían encima y mandó bajarlas.'], pz:'国王像步道', pe:'Paseo de los reyes'},
-  {id:'garden', x:23, y:119, look:[0,100], fur:'#e9b469', zh:['水池边的猫','萨巴蒂尼花园建于 1930 年代，原址是建筑师萨巴蒂尼设计的王室马厩。花园 1978 年向公众开放。'], es:['La gata del estanque','Los Jardines de Sabatini se hicieron a partir de los años treinta donde estaban las caballerizas construidas por Sabatini. Se abrieron al público en 1978.'], pz:'萨巴蒂尼花园', pe:'Jardines de Sabatini'},
-  {id:'church', x:-29, y:-208, look:[0,-170], fur:'#8c8f98', zh:['大教堂旁的猫','皇宫对面是阿穆德纳圣母主教座堂。它 1883 年奠基，1993 年才由教宗若望·保禄二世祝圣，前后用了一百多年。'], es:['El gato de la catedral','Frente al palacio está la catedral de la Almudena. La primera piedra se puso en 1883 y Juan Pablo II la consagró en 1993, más de un siglo después.'], pz:'阿穆德纳大教堂', pe:'Catedral de la Almudena'},
-  {id:'night', x:71.5, y:4, look:[90,0], fur:'#1b1a24', night:true, zh:['夜猫子','为什么叫“猫”？相传 11 世纪阿方索六世攻打马德里时，一名士兵徒手爬上城墙，敏捷得像猫。从此马德里人就叫 gatos。'], es:['La gata nocturna','¿Por qué «gatos»? Cuentan que, cuando Alfonso VI tomó Madrid en el siglo XI, un soldado trepó por la muralla con la agilidad de un gato. Desde entonces, así llaman a los madrileños.'], pz:'王子门', pe:'Puerta del Príncipe'}
-];
 export const words = {
-  zh:{title:'马德里皇宫寻猫',intro:'马德里人的外号是“猫”。八只猫躲进了皇宫和周围的花园，扮成皇家卫兵，把它们都找回来。',play:'开始找猫',resume:'继续找猫',tour:'先看全景',other:'Español',
-    keys:'键盘：WASD 或方向键走，Shift 跑，空格跳，E 呼唤，拖动转视角',touch:'左下摇杆走路，推到底就跑；拖动画面转视角',
-    times:['清晨','正午','黄昏','夜晚'],orbit:'全景',walk:'行走',on:'声音开',off:'声音关',call:'喵一声',jump:'跳',ok:'继续找',again:'重新玩',
-    far:(p,d)=>`${p}传来猫叫，约 ${d} 米`,night:'最后一只是夜猫子，切换到“夜晚”再叫它',nightIn:'夜晚的王子门边好像有动静',go:'点地名可以直接过去',
-    end:'八只猫都找到了',endText:t=>`用时 ${t}。它们会一直跟着你，去广场上走一圈吧。`,close:'带猫散步',fail:'场景没有加载成功，请检查网络后刷新页面。'},
-  es:{title:'Los gatos del Palacio Real',intro:'A los madrileños los llaman «gatos». Ocho se han escondido en el palacio y sus jardines. Ponte el uniforme de la guardia y encuéntralos.',play:'Buscar gatos',resume:'Seguir buscando',tour:'Ver el palacio',other:'中文',
-    keys:'Teclado: WASD o flechas para andar, Mayús para correr, espacio para saltar, E para llamar; arrastra para mirar',touch:'Anda con el mando de la izquierda (a fondo, corres) y arrastra la imagen para mirar',
-    times:['Alba','Día','Ocaso','Noche'],orbit:'Vista',walk:'Andar',on:'Sonido sí',off:'Sonido no',call:'¡Miau!',jump:'Saltar',ok:'Seguir',again:'Jugar otra vez',
-    far:(p,d)=>`Se oye un maullido: ${p}, a unos ${d} m`,night:'La última solo sale de noche: elige «Noche» y llámala',nightIn:'Algo se mueve junto a la Puerta del Príncipe',go:'Toca un lugar para ir allí',
-    end:'¡Los ocho gatos!',endText:t=>`Tiempo: ${t}. Ahora te siguen a todas partes: llévalos a pasear por la plaza.`,close:'Pasear con ellos',fail:'No se pudo cargar la escena. Revisa la conexión y recarga la página.'}
+  zh:{title:'漫步马德里皇宫',intro:'走进皇宫、大教堂和东方广场。看到感兴趣的建筑或雕像，点一下就有介绍。',play:'开始游览',overview:'先看全景',other:'Español',
+    guide:'景点目录',count:(a,b)=>`第 ${a} 站，共 ${b} 站`,seen:(a,b)=>`已看 ${a} / ${b}`,prev:'上一站',next:'下一站',close:'关闭',orbit:'全景',walk:'回到地面',
+    kinds:{building:'建筑',sculpture:'雕塑',garden:'花园'},kings:'二十位国王石像',photo:'照片',map:'在 Google 地图中查看',tipWord:'游览提示',
+    goThere:'走到跟前',study:'细看雕塑',another:'看下一尊',leave:'结束细看',studyHint:touch=>touch?'拖动环绕，双指放大':'拖动环绕，滚轮放大',first:'点建筑或雕像看介绍',overHint:'点地名看介绍',
+    set:'设置',time:'时间',times:['清晨','正午','黄昏','夜晚'],lang:'语言',help:'操作',
+    keys:'WASD 或方向键走路，按住 Shift 快走。拖动画面转视角，滚轮放大。',touch:'左下摇杆走路，推到底快走。拖动画面转视角，双指放大。',
+    fail:'场景没有加载成功，请检查网络后刷新页面。'},
+  es:{title:'Un paseo por el Palacio Real',intro:'Recorre el palacio, la catedral y la Plaza de Oriente. Toca un edificio o una estatua para conocer su historia.',play:'Empezar la visita',overview:'Ver desde el aire',other:'中文',
+    guide:'Lugares',count:(a,b)=>`Parada ${a} de ${b}`,seen:(a,b)=>`Vistos: ${a} de ${b}`,prev:'Parada anterior',next:'Parada siguiente',close:'Cerrar',orbit:'Vista aérea',walk:'Volver a pie',
+    kinds:{building:'Edificios',sculpture:'Esculturas',garden:'Jardines'},kings:'Los veinte reyes',photo:'Foto',map:'Ver en Google Maps',tipWord:'Consejo',
+    goThere:'Acercarme',study:'Ver de cerca',another:'Ver la siguiente',leave:'Salir',studyHint:touch=>touch?'Arrastra para girar, pellizca para ampliar':'Arrastra para girar, rueda para ampliar',first:'Toca un edificio o una estatua',overHint:'Toca un lugar para saber más',
+    set:'Ajustes',time:'Hora',times:['Alba','Día','Ocaso','Noche'],lang:'Idioma',help:'Controles',
+    keys:'WASD o flechas para andar, Mayús para ir más rápido. Arrastra para mirar y usa la rueda para acercar.',touch:'Anda con el mando de la izquierda; a fondo, más rápido. Arrastra para mirar y usa dos dedos para acercar.',
+    fail:'No se pudo cargar la escena. Revisa la conexión y recarga la página.'}
 };

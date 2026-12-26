@@ -3,68 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>马德里皇宫寻猫</title>
-<meta name="claude:search" content="A 3D browser game set in a simplified model of the Royal Palace of Madrid. Walk a palace guard through the armoury square, courtyard, gardens and Plaza de Oriente, find eight hidden cats and read a short fact at each place. Switch between dawn, noon, dusk and floodlit night, or orbit the whole palace. Chinese and Spanish. Also known as Palacio Real, 马德里皇宫, hide and seek, exploration game.">
+<title>漫步马德里皇宫</title>
+<meta name="claude:search" content="A 3D walking guide to the Royal Palace of Madrid and its surroundings: the cathedral, opera house, Encarnación monastery, gardens, the Philip IV monument and twenty statues of kings. Follow the stops one by one, tap a building or sculpture for its history and visiting tips, circle the sculptures up close, or look from the air by day or night. Chinese and Spanish. Also known as Palacio Real virtual tour, 马德里皇宫导览.">
 <style>
-:root{color-scheme:light;--red:#a8122b;--gold:#ffc72e;--ink:#241318;--paper:#fff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+/* one spacing step (8), one radius, one surface, one accent */
+:root{color-scheme:light;--red:#a8122b;--gold:#ffc72e;--ink:#241318;--soft:#6b585e;--line:#eae2dc;--fill:#f5f0eb;--paper:#fff;--r:14px;--gap:24px;--shade:0 8px 32px #1a0a1240;--serif:"Songti SC","Noto Serif SC","STSong",Georgia,serif;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px);--edge:max(var(--gap),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--dock:64px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;background:#5b3a55;color:var(--ink);font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#5b3a55;color:var(--ink);font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-button{font:inherit;color:var(--ink);border:0;cursor:pointer;min-height:44px;border-radius:10px;background:var(--paper);padding:0 14px}
-button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-h1{font:900 clamp(38px,8vw,52px)/1.05 "Songti SC","Noto Serif SC","STSong",Georgia,serif;margin:0}
-.go{background:var(--red);color:#fff;font-weight:700;padding:0 26px;min-height:50px}
-#start{position:fixed;left:0;right:0;bottom:0;padding:90px max(24px,5vw) calc(28px + var(--safe-b));color:#fff;background:linear-gradient(transparent,#2a0f1de6 45%)}
-#start p{margin:10px 0 18px;max-width:34em}
-#start .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#keys{font-size:14px;margin:14px 0 0!important;opacity:.9}
-#bar{height:6px;width:min(320px,100%);background:#ffffff40;border-radius:3px;overflow:hidden}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:900;line-height:1.2}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:48px;border-radius:var(--r);background:none;padding:0 16px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.main{background:var(--red);color:#fff;font-weight:700;padding:0 32px}
+.panel{position:fixed;background:var(--paper);border-radius:var(--r);box-shadow:var(--shade);overflow-y:auto;overscroll-behavior:contain}
+.panel h2{font-size:24px}
+.icon{width:48px;padding:0;display:grid;place-items:center;flex:none}
+.x{position:absolute;right:8px;top:8px;z-index:1;color:var(--soft);background:var(--paper)}
+
+#start{position:fixed;inset:auto 0 0;padding:160px var(--edge) calc(48px + var(--b));color:#fff;background:linear-gradient(transparent,#2a0f1dcc 50%,#2a0f1df2)}
+#start h1{font-size:clamp(36px,7vw,56px);line-height:1.1}
+#start p{margin:16px 0 32px;max-width:30em}
+#start .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#start .main{min-height:56px;font-size:18px}
+#bar{height:6px;width:min(320px,100%);margin:25px 0;background:#ffffff40;border-radius:3px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--gold)}
-#top{position:fixed;top:calc(12px + var(--safe-t));left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
-#top>*{pointer-events:auto}
-#count{display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
-#count svg{width:24px;height:24px;fill:var(--gold)}
-.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-#times{display:flex;background:var(--paper);border-radius:10px;overflow:hidden}
-#times button{border-radius:0;padding:0 12px}
-#times button[aria-pressed=true]{background:var(--gold);font-weight:700}
-#hint{position:fixed;top:calc(72px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#241318e6;color:#fff;border-radius:10px;padding:8px 16px;max-width:calc(100% - 32px);width:max-content}
-#hint svg{width:24px;height:24px;flex:none;fill:var(--gold)}
-#card{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border-radius:14px;padding:18px 20px;border-top:0;box-shadow:0 10px 40px #0006}
-#card h2{margin:0 0 6px;font:900 23px/1.2 "Songti SC","Noto Serif SC",Georgia,serif;color:var(--red)}
-#card p{margin:0 0 14px}
-#card .row{display:flex;gap:10px;flex-wrap:wrap}
-#pad{position:fixed;left:22px;bottom:calc(26px + var(--safe-b));width:124px;height:124px;border-radius:50%;background:#ffffff38;border:2px solid #ffffff90;touch-action:none}
-#pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff}
-#acts{position:fixed;right:18px;bottom:calc(30px + var(--safe-b));display:grid;gap:10px;justify-items:end}
-#acts button{min-width:76px;min-height:56px;font-weight:700}
-#call{background:var(--gold)}
-#labels button{position:fixed;left:0;top:0;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 10px #0005}
-#labels button.done{background:var(--gold)}
-@media(max-width:640px){#hint{top:calc(122px + var(--safe-t))}#times button{padding:0 9px;font-size:14px}.tools button{padding:0 11px}}
-@media(hover:hover) and (pointer:fine){#pad,#jump{display:none}}
+#lang0{position:fixed;top:calc(16px + var(--t));right:var(--edge);color:var(--ink);background:var(--paper);box-shadow:var(--shade)}
+
+#top{position:fixed;top:calc(var(--gap) + var(--t));right:var(--edge);display:flex;background:var(--paper);border-radius:var(--r);box-shadow:var(--shade)}
+#top button+button{border-left:1px solid var(--line);border-radius:0 var(--r) var(--r) 0}#top button:first-child{border-radius:var(--r) 0 0 var(--r)}
+#dock{position:fixed;left:50%;bottom:calc(var(--gap) + var(--b));transform:translateX(-50%);height:var(--dock);width:min(400px,calc(100% - 2*var(--edge)));display:flex;align-items:center;padding:0 8px;background:var(--paper);border-radius:var(--r);box-shadow:var(--shade)}
+#guide{flex:1;height:100%;padding:0 8px;line-height:1.3;text-align:center}
+#guide b,#guide span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#guide span{font-size:14px;color:var(--soft)}
+#dock .icon:disabled{opacity:.25;cursor:default}
+
+#info{right:var(--edge);top:calc(var(--gap) + 64px + var(--t));width:376px;max-height:calc(100% - 112px - var(--gap) - var(--b))}
+#info .in{padding:24px}
+#photo img{display:block;width:100%;height:208px;object-fit:cover}
+#photo a{display:block;padding:8px 24px 0;margin-bottom:-8px;font-size:13px;color:var(--soft)}
+#ikind,#ialt{font-size:14px;color:var(--soft)}#iname{padding-right:32px}
+#iwhen{margin-top:16px;font-size:14px;font-weight:700}#itext{margin-top:8px;-webkit-user-select:text;user-select:text}
+#itip{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}#itip b{display:block;color:var(--red)}
+#info .row{display:flex;gap:8px;margin-top:24px}#info .row button{flex:1;padding:0 8px}
+#info .row button:not(.main){background:var(--fill);font-weight:700}
+#imap{display:inline-block;margin-top:16px;padding:8px 0;margin-bottom:-8px;color:var(--red);font-weight:700;text-underline-offset:4px}
+#info.close :is(#itext,#itip,#photo,#imap){display:none}
+
+#list{left:50%;transform:translateX(-50%);bottom:calc(var(--gap) + var(--dock) + 8px + var(--b));width:min(400px,calc(100% - 2*var(--edge)));max-height:min(600px,calc(100% - 200px));padding:24px 16px 16px}
+#list h2,#done{padding:0 8px}#done{font-size:14px;color:var(--soft)}
+#list h3,#list summary{font-size:14px;line-height:1.6;font-weight:700;color:var(--red);margin:24px 0 0;padding:4px 8px}
+#list summary{cursor:pointer;min-height:44px;padding-top:11px;border-radius:var(--r);margin-top:16px}
+#rows button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;text-align:start;padding:0 8px;border-radius:8px}
+#rows button:hover{background:var(--fill)}#rows .on{background:var(--fill);font-weight:700}
+#rows .seen::after{content:"";flex:none;width:6px;height:11px;margin:-4px 8px 0;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+#more{right:var(--edge);top:calc(var(--gap) + 64px + var(--t));width:320px;max-height:calc(100% - 112px);padding:24px}
+#more h3{font-size:14px;color:var(--soft);margin:24px 0 8px}
+.seg{display:flex;background:var(--fill);border-radius:var(--r);padding:4px}
+.seg button{flex:1;min-height:44px;padding:0 4px;border-radius:10px}.seg [aria-pressed=true]{background:var(--paper);font-weight:700;color:var(--red);box-shadow:0 1px 6px #1a0a1226}
+
+#hint{position:fixed;top:calc(var(--gap) + 72px + var(--t));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:var(--r);padding:8px 16px;width:max-content;max-width:calc(100% - 2*var(--edge));font-size:15px;pointer-events:none}
+#pad{position:fixed;left:var(--edge);bottom:calc(var(--gap) + var(--dock) + 24px + var(--b));width:120px;height:120px;border-radius:50%;background:#ffffff38;border:2px solid #ffffff90;touch-action:none}
+#pad i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#fff}
+#labels button{position:fixed;left:0;top:0;min-height:36px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;border-radius:18px;background:var(--paper);box-shadow:0 2px 12px #1a0a1240}
+#labels button::before{content:"";position:absolute;inset:-4px}
+#labels button::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:inherit;border-top-color:var(--paper)}
+#labels .on{background:var(--red);color:#fff}#labels .on::after{border-top-color:var(--red)}
+#tip{position:fixed;left:0;top:0;background:var(--ink);color:#fff;border-radius:8px;padding:4px 12px;font-size:14px;pointer-events:none;white-space:nowrap}
+
+@media(max-width:1240px){#info{max-height:calc(100% - 192px - var(--gap) - var(--b))}}
+@media(max-width:700px){
+:root{--gap:16px}
+#start{padding-bottom:calc(32px + var(--b))}
+#info{left:var(--edge);width:auto;top:auto;bottom:calc(var(--gap) + var(--dock) + 8px + var(--b));max-height:46%}
+#info .in{padding:16px 16px 20px}#photo img{height:136px}#photo a{padding:8px 16px 0}#info .row{position:sticky;bottom:0;margin:8px -16px 0;padding:8px 16px 12px;background:var(--paper)}#info .in{padding-bottom:8px!important}#imap{margin:0}
+#list{max-height:calc(100% - 184px)}
+#more{left:var(--edge);width:auto}}
+@media(max-height:560px) and (min-width:701px){:root{--gap:12px}#info{top:calc(var(--gap) + var(--t));right:calc(var(--edge) + 168px);max-height:calc(100% - 100px)}}
+@media(hover:hover) and (pointer:fine){#pad{display:none}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="马德里皇宫 3D 场景"></canvas>
 <div id="labels" hidden></div>
-<div id="top" hidden>
-  <div id="count"><svg viewBox="0 0 24 24"><path d="M4 3l4 4h8l4-4v10a8 8 0 0 1-16 0z"/></svg><span id="num">0 / 8</span></div>
-  <div class="tools">
-    <div id="times" role="group"></div>
-    <button id="orbit"></button><button id="sound"></button><button id="lang"></button>
-  </div>
-</div>
-<div id="hint" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg><span></span></div>
+<nav id="top" hidden><button id="orbit"></button><button id="set" aria-expanded="false" aria-controls="more"></button></nav>
+<nav id="dock" hidden>
+  <button class="icon" id="prev"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="guide" aria-expanded="false" aria-controls="list"><b id="where"></b><span id="count"></span></button>
+  <button class="icon" id="next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
 <div id="pad" hidden><i></i></div>
-<div id="acts" hidden><button id="call"></button><button id="jump"></button></div>
-<section id="card" hidden><h2></h2><p></p><div class="row"><button class="go" id="ok"></button><button id="again" hidden></button></div></section>
+<div id="hint" role="status" hidden></div>
+<div id="tip" hidden></div>
+<aside class="panel" id="list" hidden><button class="icon x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="ltitle"></h2><p id="done"></p><div id="rows"></div></aside>
+<aside class="panel" id="info" hidden aria-live="polite"><button class="icon x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <figure id="photo"><img alt=""><a target="_blank" rel="noopener"></a></figure>
+  <div class="in"><p id="ikind"></p><h2 id="iname"></h2><p id="ialt"></p><p id="iwhen"></p><p id="itext"></p><p id="itip"><b id="tipword"></b><span></span></p>
+    <div class="row" id="acts"><button class="main" id="istudy"></button><button id="igo"></button></div>
+    <a id="imap" target="_blank" rel="noopener"></a></div></aside>
+<aside class="panel" id="more" hidden><button class="icon x"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="mtitle"></h2>
+  <h3 id="mtime"></h3><div class="seg" id="times" role="group" aria-labelledby="mtime"></div>
+  <h3 id="mlang"></h3><div class="seg" id="langs" role="group" aria-labelledby="mlang"><button data-l="zh">中文</button><button data-l="es">Español</button></div>
+  <h3 id="mhelp"></h3><p id="keys"></p></aside>
 <section id="start">
-  <h1 id="title">马德里皇宫寻猫</h1>
-  <p id="intro">马德里人的外号是“猫”。八只猫躲进了皇宫和周围的花园，扮成皇家卫兵，把它们都找回来。</p>
-  <div class="row"><div id="bar"><i></i></div><button class="go" id="play" hidden></button><button id="tour" hidden></button><button id="lang0">Español</button></div>
-  <p id="keys"></p>
+  <button id="lang0">Español</button>
+  <h1 id="title">漫步马德里皇宫</h1>
+  <p id="intro">走进皇宫、大教堂和东方广场。看到感兴趣的建筑或雕像，点一下就有介绍。</p>
+  <div class="row"><div id="bar" role="progressbar" aria-label="加载"><i></i></div><button class="main" id="play" hidden></button><button id="tour" hidden></button></div>
 </section>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script type="module" src="./game.js"></script>
