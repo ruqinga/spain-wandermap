@@ -15,7 +15,7 @@ MATS = {  # colour (linear), roughness, metalness
  'slate': ((.33,.36,.40),.6,0), 'lead': ((.47,.49,.51),.55,.1), 'band': ((.24,.24,.245),.9,0), 'iron': ((.03,.035,.04),.5,.3), 'gold': ((.85,.58,.18),.35,.6),
  'bronze': ((.12,.17,.13),.5,.4), 'paving': ((.56,.52,.455),.9,0), 'grass': ((.115,.20,.055),1,0),
  'hedge': ((.07,.17,.05),1,0), 'leaf': ((.15,.27,.07),1,0), 'bark': ((.16,.10,.06),1,0),
- 'water': ((.10,.30,.36),.08,0), 'tile': ((.50,.20,.10),.9,0), 'plaster': ((.72,.52,.36),.95,0), 'ochre': ((.74,.60,.38),.95,0), 'rose': ((.62,.38,.30),.95,0), 'cream': ((.80,.72,.58),.95,0), 'brick': ((.42,.20,.13),.95,0), 'soil': ((.50,.40,.28),1,0),
+ 'water': ((.10,.30,.36),.08,0), 'tile': ((.50,.20,.10),.9,0), 'plaster': ((.72,.52,.36),.95,0), 'ochre': ((.74,.60,.38),.95,0), 'rose': ((.62,.38,.30),.95,0), 'cream': ((.80,.72,.58),.95,0), 'brick': ((.42,.20,.13),.95,0), 'soil': ((.56,.45,.31),1,0), 'timber': ((.36,.05,.04),.75,0), 'cork': ((.20,.115,.06),1,0), 'petal': ((.62,.05,.12),.9,0), 'blush': ((.80,.42,.46),.9,0),
  'lamp': ((1,.85,.55),.5,0)}
 MI = list(MATS)
 frame = [0, 0, 0, 1, 0]
@@ -420,18 +420,124 @@ for x in (-26,26):
     for y in (107,123): box(x-.8,x+.8,y-.8,y+.8,0,1.6); statue(('king3','queen','king0','king4')[(x>0)*2+(y>115)],x,y,1.6,1.3,270 if x > 0 else 90); solid(x-.8,x+.8,y-.8,y+.8,4)
 balustrade(-85,66,155,0,.6,1.25); solid(-85,66,154.6,155.4,1.3)
 for x in range(-80,66,12): box(x-.4,x+.4,154.5,155.5,0,1.4); tree(x+5,151,8)
-# Campo del Moro below, to the west
-rnd = random.Random(3)
-def park(x, y): return -24+18*max(0,min(1,(x+150)/64))**1.6 + .6*math.sin(x*.07)*math.cos(y*.05)
-for i in range(23):
-    for j in range(34):
-        x0, y0 = -316+i*10, -180+j*10; q = [(x0,y0),(x0+10,y0),(x0+10,y0+10),(x0,y0+10)]
-        add([(a,b,park(a,b)) for a,b in q],[(0,1,2,3)],'paving' if j in (17,) else 'grass',True)
-for k in range(170):
-    x, y = rnd.uniform(-310,-105), rnd.uniform(-175,155)
-    if abs(y+5) > 16: tree(x,y,rnd.uniform(9,15),park(x,y)-.3,0 if k%5 else 1)
+# Everything west of the terrace lies lower: Campo del Moro, the river and Casa de Campo. Distances are shortened.
+rnd = random.Random(3); clamp = lambda t: max(0, min(1, t))
+def land(x, y):          # game.js has the same formula
+    return -24+18*clamp((x+150)/64)**1.6+.6*math.sin(x*.07)*math.cos(y*.05)*clamp((x+332)/16)+30*clamp((-x-680)/330)**1.5*(.65+.35*math.sin(y*.009+1))
+AX, LAKE = -5, (-545,-30,78,46)
+def terrain(xs, ys, mat):
+    for x0, x1 in zip(xs, xs[1:]):
+        for y0, y1 in zip(ys, ys[1:]): add([(a,b,land(a,b)) for a,b in ((x0,y0),(x1,y0),(x1,y1),(x0,y1))],[(0,1,2,3)],mat((x0+x1)/2,(y0+y1)/2),True)
+steps = lambda a, b, d: [a+(b-a)*k/round((b-a)/d) for k in range(round((b-a)/d)+1)]
+at(0,0); terrain(steps(-321,-86,5),steps(-180,155,5),lambda x,y:'grass'); wide = [-620,-520,-420,-340,-280,-230,-180]; north = [155,205,260,330,420,520,620]
+for ys in (wide,north): terrain(steps(-321,-86,23.5),ys,lambda x,y:'grass')
+allY = steps(-620,620,20); terrain([-352,-340,-321],allY,lambda x,y:'paving'); terrain(steps(-700,-380,20),allY,lambda x,y:'grass'); terrain(steps(-1090,-700,39),steps(-900,900,45),lambda x,y:'hedge' if math.sin(x*.021+y*.013)+math.sin(y*.027) > -.5 else 'grass')
+def smooth(pts, closed=False, n=8):
+    out = []; m = len(pts)
+    for i in range(m if closed else m-1):
+        p = [pts[(i+k)%m] if closed else pts[max(0,min(m-1,i+k))] for k in (-1,0,1,2)]
+        for q in range(n):
+            t = q/n; out.append(tuple(.5*(2*p[1][a]+(p[2][a]-p[0][a])*t+(2*p[0][a]-5*p[1][a]+4*p[2][a]-p[3][a])*t*t+(3*p[1][a]-p[0][a]-3*p[2][a]+p[3][a])*t**3) for a in (0,1)))
+    return out+[out[0] if closed else pts[-1]]
+walks = []
+def walk(pts, w=2.2, mat='soil', lift=.07):
+    P_ = []
+    for i, p in enumerate(pts):
+        a, b = pts[max(0,i-1)], pts[min(len(pts)-1,i+1)]; dx, dy = b[0]-a[0], b[1]-a[1]; q = math.hypot(dx,dy) or 1; P_.append([(p[0]-dy/q*w*k,p[1]+dx/q*w*k) for k in (1,0,-1)]); walks.append((*p,w))
+    for a, b in zip(P_, P_[1:]):
+        for k in (0,1): add([(*q,land(*q)+lift) for q in (a[k],a[k+1],b[k+1],b[k])],[(0,1,2,3)],mat,True)
+line = lambda a, b, n=4: [(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n) for k in range(n+1)]
+ringway = lambda x, y, r: [(x+r*math.cos(t*math.pi/16),y+r*math.sin(t*math.pi/16)) for t in range(33)]
+for side in (-1,1):          # the long lawn on the palace axis, with a gravel walk on either side
+    walk(line((-104,AX+side*15),(-312,AX+side*15),40),2.6)
+    pts = [(-110,AX+side*15),(-122,AX+side*42),(-150,AX+side*70),(-142,AX+side*108),(-172,AX+side*142),(-222,AX+side*136),(-262,AX+side*146),(-296,AX+side*112),(-280,AX+side*74),(-300,AX+side*38),(-296,AX+side*15)]; walk(smooth(pts),1.9)
+    walk(smooth([(-150,AX+side*70),(-182,AX+side*56),(-216,AX+side*78),(-248,AX+side*62),(-280,AX+side*74)]),1.6); walk(smooth([(-210,AX+side*15),(-206,AX+side*40),(-216,AX+side*78),(-222,AX+side*136)]),1.6)
+for cx in (-210,-275): walk(ringway(cx,AX,12.3),4.7)
+walk(line((-321,AX),(-292,AX),6),4.5); walk(line((-104,AX-15),(-104,AX+15),6),2.2)
+clearings = [(-182,79,12),(-178,-91,11),(-210,AX,19),(-275,AX,19)]
+free = lambda x, y, r=2.4: all(math.hypot(x-a,y-b) > w+r for a,b,w in walks) and all(math.hypot(x-a,y-b) > r+c for a,b,c in clearings)
+def plantlow(x, y, h, kind): trees.append([round(x,1),round(y,1),round(land(x,y)-.25,1),round(h,1),kind]); posts.append([round(x,1),round(y,1),.5])
+n = 0
+while n < 190:
+    x, y = rnd.uniform(-314,-92), rnd.uniform(-176,151)
+    if abs(y-AX) > 19 and free(x,y): plantlow(x,y,rnd.uniform(9,17),0 if n%4 else 1); n += 1
+for k in range(60): x, y = rnd.uniform(-318,-90), rnd.choice([rnd.uniform(-330,-184),rnd.uniform(160,330)]); plantlow(x,y,rnd.uniform(9,15),0 if k%3 else 1)
+bush = lambda x, y, r, mat='hedge': lathe(x,y,land(x,y)-.1,[(r*.8,0),(r,.45*r),(r*.75,.95*r),(r*.1,1.25*r)],8,mat)
+for k in range(150):
+    x, y = rnd.uniform(-312,-100), rnd.uniform(-172,148)
+    if abs(y-AX) > 18.5 and free(x,y,1.2): bush(x,y,rnd.uniform(.6,1.5))
+def bed(x, y, r, seed):      # clipped edge with roses
+    g = random.Random(seed); z = land(x,y); lathe(x,y,z-.1,[(r,0),(r,.42),(r-.35,.42),(r-.35,.3)],18,'hedge',False)
+    for k in range(int(r*r*5)): a, q = k*2.39996, (r-.6)*math.sqrt((k+.5)/int(r*r*5)); lathe(x+q*math.cos(a),y+q*math.sin(a),z+.28,[(.16,0),(.2,.16),(.03,.32)],5,g.choice(['petal','petal','blush','hedge']))
+for side in (-1,1):
+    for k, x in enumerate((-128,-150,-172,-240)): bed(x,AX+side*8.6,2.6,k+side*9)
+    for x in range(-300,-110,24): plantlow(x,AX+side*20.5,7.5,1)
+def low(x, y): at(0,0,0,land(x,y))
+for x in range(-300,-120,36):
+    for side in (-1,1): low(x,AX+side*18.6); lamppost(x,AX+side*18.6); at(0,0,0,land(x+12,AX+side*18)); box(x+11,x+13.2,AX+side*18.4-.25,AX+side*18.4+.25,.42,.5,'bark'); box(x+11,x+13.2,AX+side*18.7-.04,AX+side*18.7+.04,.55,.95,'bark'); [box(x+a,x+a+.1,AX+side*18.4-.25,AX+side*18.4+.25,0,.42,'iron') for a in (11.2,12.9)]
+at(0,0)
 for cx, big in ((-210,1),(-275,0)):
-    lathe(cx,-5,-24.4,[(8,0),(8.1,.3),(7.8,.4),(7.8,1.4),(8.1,1.6),(7.3,1.6),(7.3,1.1)],32,'stone',False); disk(cx,-5,7.3,-23.4,'water'); statue('conchas',cx,-5,-23.6,1.7 if big else 1.25)
+    lathe(cx,AX,-24.4,[(8,0),(8.1,.3),(7.8,.4),(7.8,1.4),(8.1,1.6),(7.3,1.6),(7.3,1.1)],32,'stone',False); disk(cx,AX,7.3,-23.4,'water'); statue('conchas',cx,AX,-23.6,1.7 if big else 1.25); posts.append([cx,AX,8.3])
+# retaining wall under the terrace
+at(-85.4,155,270); box(-545,855,-.5,.6,-11,-.2,'granite','bt'); box(-545,855,-.8,.6,-.5,0); [box(u,u+1.6,-1.1,-.4,-11,-.5,'granite','bd') for u in range(-495,844,11)]
+# Queen's chalet: red and white timber with steep gables
+CX, CY = -182, 79; at(CX,CY,0,land(CX,CY)); box(-5.6,5.6,-4.4,4.4,-.8,.5,'granite','d'); box(-5,5,-3.8,3.8,.5,4.2,'cream','d'); solid(-5.6,5.6,-4.4,4.4,-10)
+for k in range(11): box(-5+k-.09,-5+k+.09,-3.9,3.9,.5,4.2,'timber','d')
+for z in (.5,2.3,4.0): box(-5.1,5.1,-3.92,3.92,z,z+.2,'timber')
+for u in (-3.4,3.4):
+    for m, s_ in ((-3.95,1),(3.95,-1)): box(u-.6,u+.6,min(m,m+s_*.1),max(m,m+s_*.1),1.5,3.3,'glass'); [box(u+a-.28,u+a+.28,min(m-s_*.06,m),max(m-s_*.06,m),1.4,3.4,'timber') for a in (-.95,.95)]
+box(-.7,.7,-4.0,-3.8,.5,3.1,'timber')
+prism([(-6.2,4.0),(0,9.2),(6.2,4.0),(6.2,4.3),(0,9.6),(-6.2,4.3)],-4.9,4.9,'tile'); prism([(-5,4.2),(5,4.2),(0,8.9)],-3.8,3.8,'cream')
+for k in range(-4,5): box(k-.08,k+.08,-3.92,3.92,4.2,4.2+4.5*(1-abs(k)/5),'timber')
+at(CX,CY,90,land(CX,CY)); prism([(-2.6,4.4),(0,8.2),(2.6,4.4),(2.6,4.7),(0,8.6),(-2.6,4.7)],-6.4,6.4,'tile'); prism([(-2.1,2.6),(2.1,2.6),(2.1,4.5),(0,7.9),(-2.1,4.5)],-5.9,5.9,'cream'); [box(u-.08,u+.08,-6.0,6.0,2.6,4.6+(2.1-abs(u))*1.4,'timber') for u in (-2.0,-1,0,1,2.0)]
+at(CX,CY,0,land(CX,CY)); box(-6.6,-4.6,-1.2,1.2,-.3,.5,'granite'); box(2.6,3.5,.6,1.5,6,10.4,'brick'); at(0,0); [bed(CX+a,CY+b,1.7,a) for a,b in ((-9,-6),(9,-6),(-9,6),(9,6))]
+# cork kiosk: octagon on branch-like posts
+CX, CY = -178, -91; at(CX,CY,22.5,land(CX,CY)); lathe(0,0,-.6,[(4.6,0),(4.6,.9),(4.2,1.0)],8,'granite',False); solid(-3.6,3.6,-3.6,3.6,-10)
+for k in range(8):
+    a, b = [(3.6*math.cos(t),3.6*math.sin(t)) for t in (k*math.pi/4,(k+1)*math.pi/4)]; limb((*a,.3),(*a,4.0),.2,.16,'cork',7); mid = ((a[0]+b[0])/2,(a[1]+b[1])/2); limb((*a,2.7),(*mid,3.9),.11,.09,'cork',6); limb((*b,2.7),(*mid,3.9),.11,.09,'cork',6); limb((*a,4.0),(*b,4.0),.15,.15,'cork',6)
+    if k%2: limb((*a,1.2),(*b,1.2),.09,.09,'cork',6); [limb((a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,.4),(a[0]+(b[0]-a[0])*(1-q),a[1]+(b[1]-a[1])*(1-q),1.2),.06,.06,'cork',5) for q in (.1,.5,.9)]
+lathe(0,0,4.0,[(4.7,0),(4.6,.2),(2.6,1.7),(1.5,2.2),(1.5,3.0),(1.9,3.0),(.9,4.1),(.12,4.6),(.12,5.4)],8,'cork',False); at(0,0)
+# west wall with its gate, avenue, river and the bridge
+for a, b in ((-620,AX-7),(AX+7,620)):
+    box(-318.6,-317.8,a,b,-24.6,-22.6,'granite','d'); box(-318.75,-317.65,a,b,-22.6,-22.4); solid(-318.6,-317.8,a,b,-19)
+    if a > -300 or 1:
+        for y in steps(max(a,-184),min(b,184),4): box(-318.9,-317.5,y-.35,y+.35,-24.6,-20.6); [box(-318.24,-318.16,y+d-.03,y+d+.03,-22.4,-20.6,'iron','d') for d in (.8,1.4,2,2.6,3.2) if y+d < min(b,184)]
+        box(-318.25,-318.15,max(a,-184),min(b,184),-20.75,-20.65,'iron')
+for y in (AX-7,AX+7): box(-319.4,-317,y-1.2,y+1.2,-24.6,-17.6); box(-319.7,-316.7,y-1.5,y+1.5,-17.6,-17.1); at(0,0,0,-17.1); urn(-318.2,y,0); at(0,0)
+for x in (-325,-348):
+    for y in range(-590,600,14 if x == -325 else 17):
+        if not -38 < y < 26: plantlow(x,y,11+(y*7%4),0)      # open towards the lake, so it shows from the terrace
+for x0, x1 in ((-353,-352),(-380,-379)):
+    for a, b in ((-620,AX-6),(AX+6,620)): box(x0,x1,a,b,-31,-23.3,'granite','d'); solid(x0-.3,x1+.3,a,b,-19)
+box(-379,-353,-620,620,-28.0,-27.5,'water','fbdlr')
+for k in range(46): x, y = rnd.choice([-378,-376.5,-355.5,-354]), rnd.uniform(-560,560); abs(y-AX) > 14 and lathe(x,y,-27.7,[(1.1,0),(1.6,.5),(1.2,1.1),(.1,1.6)],7,'hedge')
+at(-380,AX-6,0); 
+for k in range(3): archwall(k*9.33,(k+1)*9.33,-31,-24.6,7.6,-29.2,0,12,'granite')
+box(0,28,0,12,-24.6,-23.95,'paving','d'); box(-1,29,-.3,12.3,-24.7,-24.3)
+for m in (.4,11.6): at(-381,AX-6+m,0,-23.95); [balustrade(u,u+9.4,0,0,.6,1.25) for u in (.3,10.3,20.3)]; [box(u-.5,u+.5,-.5,.5,0,1.7) for u in (0,10,20,30)]
+solid(-.5,30.5,-.4,.4,-19); at(-381,AX-5.6,0); solid(-.5,30.5,-.4,.4,-19); at(0,0)
+# Casa de Campo: promenade, lake, jetty and rowing boats
+lx, ly, la, lb = LAKE; oval = lambda k, t: (lx+(la+k)*math.cos(t), ly+(lb+k)*math.sin(t)); T64 = [2*math.pi*t/64 for t in range(65)]
+walk([oval(5,t) for t in T64],3.6); walk(smooth([(-380,AX),(-410,AX),(-440,AX-8),(lx+la+6,ly+4)]),4.2); walk(smooth([(-400,AX),(-420,60),(-500,110),(-620,120),(-690,60)]),2.2)
+for t0, t1 in zip(T64,T64[1:]):
+    (a,b,c,d) = oval(0,t0),oval(0,t1),oval(1.1,t1),oval(1.1,t0); add([(*a,-23.5),(*b,-23.5),(*c,-23.5),(*d,-23.5),(*a,-24.2),(*b,-24.2),(*c,-24.2),(*d,-24.2)],[(3,2,1,0),(0,1,5,4),(2,3,7,6)],'granite')
+add([(*oval(.1,t),-23.85) for t in T64[:-1]],[tuple(range(64))],'water')
+for k in range(-8,8): y0, y1 = ly+k*lb/8, ly+(k+1)*lb/8; m = min(abs(y0-ly),abs(y1-ly))/lb; q = (la+1)*math.sqrt(1-m*m); solids.append([round(lx-q,1),round(y0,1),round(lx+q,1),round(y1,1),-19])
+box(lx+la-13,lx+la+3,ly-1.4,ly+1.4,-23.45,-23.3,'bark'); [box(lx+la-13+a,lx+la-12.8+a,ly+b-.1,ly+b+.1,-24,-22.6,'bark') for a in range(0,15,3) for b in (-1.4,1.4)]
+def boat(x, y, rot, mat):
+    at(x,y,rot,-23.85); n = 9; rows = []
+    for i in range(n): t = i/(n-1)*2-1; w = .72*(1-abs(t)**2.4)+.02; rows += [(t*2.1,-w,.5+.16*t*t),(t*2.1,-w*.7,.02),(t*2.1,w*.7,.02),(t*2.1,w,.5+.16*t*t),(t*2.0,w*.86,.46+.16*t*t),(t*2.0,w*.6,.12),(t*2.0,-w*.6,.12),(t*2.0,-w*.86,.46+.16*t*t)]
+    add(rows,[(i*8+k,(i+1)*8+k,(i+1)*8+(k+1)%8,i*8+(k+1)%8)[::-1] for i in range(n-1) for k in range(8)],mat); [box(u-.14,u+.14,-.6,.6,.34,.4,'bark') for u in (-.9,.3,1.2)]
+    for q in (-1,1): limb((.2,q*.55,.55),(-.5,q*2.0,.12),.03,.03,'bark',5)
+    at(0,0)
+for k in range(6): boat(lx+la-11+k*2.4,ly+(3.0 if k%2 else -3.0),90,('timber','cream','ochre')[k%3])
+for k,(a,b,c) in enumerate(((-20,18,30),(12,-20,110),(-44,-8,70),(34,14,200),(-2,28,160))): boat(lx+a,ly+b,c,('cream','timber','ochre')[k%3])
+at(lx+la+16,ly-22,90,-24); box(-7,7,-4,4,0,3.6,'cream','d'); box(-7.8,7.8,-7,4.8,3.6,4.0,'timber'); [box(u-.1,u+.1,-6.8,-6.6,0,3.6,'timber') for u in (-7,-3.5,0,3.5,7)]; [box(u-1.2,u+1.2,-4.06,-3.9,.9,3,'glass') for u in (-4.6,0,4.6)]; solid(-7,7,-4,4,-10); at(0,0)
+for t in T64[2:-1:5]: x, y = oval(10.5,t); (y < ly-3 or y > ly+12 or x < lx) and (low(x,y), lamppost(x,y))
+at(0,0); n = 0
+while n < 230:
+    x, y = rnd.uniform(-740,-388), rnd.uniform(-330,310)
+    if (x < lx or not -88 < y < 34) and math.hypot((x-lx)/(la+13),(y-ly)/(lb+13)) > 1 and free(x,y,2) and math.hypot(x-lx-la-16,y-ly+22) > 13: plantlow(x,y,rnd.uniform(9,16),1 if n%7 == 0 else 0); n += 1
 # city backdrop
 def block(x, y, w, d, h):
     at(x,y)
@@ -444,7 +550,7 @@ def block(x, y, w, d, h):
         front(L,n,[(0,4.6,'arch')]+[(4.6+k*f,4.6+(k+1)*f,'balcony' if k < 2 else 'tall') for k in range(round((h-4.6)/3.7))],mat,'stone',False)
         for k in range(1,n,3): c = k*L/n; box(c-.8,c+.8,1,3.4,h+1,h+3.1,'plaster','bd'); box(c-.5,c+.5,.95,1,h+1.5,h+2.8,'glass','b'); prism([(c-1,h+3.1),(c+1,h+3.1),(c,h+3.8)],.8,3.6,'tile')
     at(0,0)
-for b in ((236,64,34,30,19),(236,-94,34,30,20),(186,60,34,34,18),(84,60,36,34,19),(180,-94,38,34,18),(130,-94,40,34,20),(84,-94,36,34,17),(84,-140,40,34,18),(134,-140,50,34,19),(84,-190,40,38,18),(84,104,40,40,18),(-82,-250,40,50,16),(196,-140,50,34,20),(196,104,60,40,17),(134,-190,60,40,17)): block(*b)
+for b in ((236,64,34,30,19),(236,-94,34,30,20),(186,60,34,34,18),(84,60,36,34,19),(180,-94,38,34,18),(84,-94,36,34,17),(84,-140,40,34,18),(134,-140,50,34,19),(84,-190,40,38,18),(84,104,40,40,18),(-82,-250,40,50,16),(196,-140,50,34,20),(196,104,60,40,17),(134,-190,60,40,17)): block(*b)
 # Teatro Real: irregular hexagon, main front on the square
 H = [(222,18),(222,-18),(250,-34),(300,-28),(300,28),(250,34)]
 TF = [(0,6.6,'arch'),(6.6,14.6,'tall'),(14.6,18.6,'square')]
@@ -479,11 +585,29 @@ for x in (112,138,146,172): box(x-.5,x+.5,79.5,80.5,0,4.6,'granite'); lathe(x,80
 Y = 62; disk(142,Y,6,.05,'grass'); box(140,144,Y-2,Y+2,0,.5); box(140.6,143.4,Y-1.4,Y+1.4,.5,1.1); prism([(140.9,1.1),(143.1,1.1),(142.8,4.2),(141.2,4.2)],Y-1.1,Y+1.1); box(141,143,Y-1.0,Y+1.0,4.2,4.5); statue('soldier',142,Y,4.5,1.3,0,1); statue('queen',142,Y-1.5,1.1,1.05); box(141.4,142.6,Y-1.16,Y-1.0,1.6,2.6,'bronze'); solid(140,144,Y-2,Y+2,6)
 for a in range(6): t = a*1.047; lathe(142+4.6*math.cos(t),Y+4.6*math.sin(t),0,[(.7,0),(.9,.4),(.5,.9),(.05,1)],8,'hedge')
 for x in (112,122,162,172): tree(x,60,9)
+at(0,0); Y = -72; X0 = 151
+for x0, x1 in ((125,144),(158,177)):
+    parterre(x0,x1,Y-14,Y+14,.8); [tree(x0+u,Y+v,9+(u*3%4),0,k) for u,v,k in ((4,-9,0),(14,-3,1),(5,8,0))]; [lathe(x0+u,Y+v,0,[(1.2,0),(1.5,.6),(1.1,1.4),(.1,1.8)],8,'hedge') for u,v in ((10,-9),(10,8),(15,9))]
+disk(X0,Y,6,.05,'grass'); box(X0-1.6,X0+1.6,Y-1.6,Y+1.6,0,.5); box(X0-1.1,X0+1.1,Y-1.1,Y+1.1,.5,3.0); box(X0-1.3,X0+1.3,Y-1.3,Y+1.3,3.0,3.3); statue('soldier',X0,Y,3.3,1.15,180,1); solid(X0-1.6,X0+1.6,Y-1.6,Y+1.6,6)
+for a in range(6): t = a*1.047+.5; lathe(X0+4.6*math.cos(t),Y+4.6*math.sin(t),0,[(.7,0),(.9,.4),(.5,.9),(.05,1)],8,'hedge')
 # ground: fine grid near the palace so contact shading reads
 def ground(x0,x1,y0,y1,s):
     for i in range(round((x1-x0)/s)):
         for j in range(round((y1-y0)/s)): a,b=x0+i*s,y0+j*s; quad((a,b,0),(a+s,b,0),(a+s,b+s,0),(a,b+s,0),'paving')
 ground(-85,95,-181,155,3); ground(95,275,-181,155,6); ground(-85,275,-271,-181,10); ground(-85,275,155,185,10)
+# the rest of the city, plain blocks seen only from afar
+for a in ((-85,715,-701,-271,43),(-85,715,185,701,43),(275,715,-271,185,40)): ground(*a)
+g = random.Random(11)
+for x in range(-60,680,62):
+    for y in range(-680,680,62):
+        if -300 < y+48 and y < 190 and x < 305: continue
+        w, d, h = g.uniform(38,48), g.uniform(38,48), g.choice([14,17,17,20,20,23]); at(x,y); mat = g.choice(['plaster','ochre','rose','cream','cream','brick']); box(0,w,0,d,0,h,mat,'dt'); box(-.5,w+.5,-.5,d+.5,h,h+.6,skip='d')
+        add([(-.4,-.4,h+.6),(w+.4,-.4,h+.6),(w+.4,d+.4,h+.6),(-.4,d+.4,h+.6),(12,12,h+4.6),(w-12,12,h+4.6),(w-12,d-12,h+4.6),(12,d-12,h+4.6)],[(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7),(4,5,6,7)],'tile')
+        for ox,oy,rot,L in ((x,y,0,w),(x+w,y,90,d),(x+w,y+d,180,w),(x,y+d,270,d)):
+            at(ox,oy,rot); n = int(L/4.6)
+            for k in range(n):
+                for z in range(int((h-2)/3.6)): u = (k+.5)*L/n; quad((u-.7,-.05,1.6+z*3.6),(u+.7,-.05,1.6+z*3.6),(u+.7,-.05,3.9+z*3.6),(u-.7,-.05,3.9+z*3.6),'glass')
+at(0,0)
 
 print(len(V),'verts',len(F),'faces'); t0 = time.time()
 # ambient occlusion per face corner, sampled slightly inside each face
@@ -527,20 +651,26 @@ for (mi, gx, gy), ids in sorted(groups.items()):
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name); mat.use_nodes = True; bs = mat.node_tree.nodes.get('Principled BSDF'); c,ro,mt = MATS[name]
     bs.inputs['Base Color'].default_value = (*c,1); bs.inputs['Roughness'].default_value = ro; bs.inputs['Metallic'].default_value = mt
     me.materials.append(mat); ob = bpy.data.objects.new(f'{name}.{gx}.{gy}',me); bpy.context.scene.collection.objects.link(ob); tot += sum(len(F[i])-2 for i in ids)
-def carve(job):
-    name, tris = job; v, f, _ = sculpt.load(name); return name, v, f, sculpt.WORKS[name][2]
-with get_context('fork').Pool(4) as pool: works = pool.map(carve, [(k,0) for k in sculpt.WORKS], chunksize=1)
-for name, v, f, near in works:
-    bvh = BVHTree.FromPolygons(v.tolist(), f.tolist()); reach = .09*float(v[:,2].max())
+def light(name):
+    """The light copies of a carving with their occlusion, kept in the temp folder like the carving itself."""
+    import hashlib, tempfile
+    path = os.path.join(tempfile.gettempdir(),'light-%s-%s.npz' % (name,hashlib.md5(open(sculpt.__file__,'rb').read()).hexdigest()[:10]))
+    if os.path.exists(path): return name, dict(np.load(path))
+    v, f, _ = sculpt.load(name); near = sculpt.WORKS[name][2]; bvh = BVHTree.FromPolygons(v.tolist(), f.tolist()); reach = .09*float(v[:,2].max()); out = {}
     for suffix, count in (('',near),('_far',900)):
+        me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f.tolist()); ob = bpy.data.objects.new(name,me); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+        d = ob.modifiers.new('d','DECIMATE'); d.ratio = count/len(f); bpy.ops.object.modifier_apply(modifier='d'); me = ob.data; me.validate(); co, tri, k_ = [], [list(p.vertices) for p in me.polygons], []
+        for vert in me.vertices:       # occlusion against the full-resolution carving, so folds stay crisp
+            n = vert.normal; q = Vector((0,0,1)).rotation_difference(n); o = vert.co+n*.012*reach*4; k = sum(1 if (h := bvh.ray_cast(o,q@d_,reach*3)[3]) is None else min(1,h/reach/3)*.7 for d_ in HEMI)/N; co.append(tuple(vert.co)); k_.append(round((.15+.85*k**1.25)*32)/32)
+        out['v'+suffix], out['f'+suffix], out['k'+suffix] = np.array(co,np.float32), np.array(tri,np.int32), np.array(k_,np.float32); bpy.data.objects.remove(ob)
+    np.savez(path,**out); return name, out
+with get_context('fork').Pool(4) as pool: works = pool.map(light, sculpt.WORKS, chunksize=1)
+for name, w in works:
+    for suffix in ('','_far'):
         if not any(st[0] == name+suffix for st in statues): continue
-        me = bpy.data.meshes.new(name); me.from_pydata(v.tolist(),[],f.tolist()); ob = bpy.data.objects.new(name+suffix,me); bpy.context.scene.collection.objects.link(ob)
-        bpy.context.view_layer.objects.active = ob; ob.select_set(True); d = ob.modifiers.new('d','DECIMATE'); d.ratio = count/len(f); bpy.ops.object.modifier_apply(modifier='d'); me = ob.data; me.validate(); me.shade_smooth()
-        col = me.color_attributes.new('ao','BYTE_COLOR','POINT')
-        for i, vert in enumerate(me.vertices):       # occlusion against the full-resolution carving, so folds stay crisp
-            n = vert.normal; q = Vector((0,0,1)).rotation_difference(n); o = vert.co+n*.012*reach*4; k = sum(1 if (h := bvh.ray_cast(o,q@d_,reach*3)[3]) is None else min(1,h/reach/3)*.7 for d_ in HEMI)/N
-            k = round((.15+.85*k**1.25)*32)/32; col.data[i].color = (k,k,k,1)
-        me.color_attributes.active_color = col; mat = bpy.data.materials.get('carved') or bpy.data.materials.new('carved'); me.materials.append(mat); ob.select_set(False); tot += len(me.polygons)*sum(st[0] == name+suffix for st in statues)
+        me = bpy.data.meshes.new(name); me.from_pydata(w['v'+suffix].tolist(),[],w['f'+suffix].tolist()); ob = bpy.data.objects.new(name+suffix,me); bpy.context.scene.collection.objects.link(ob); me.shade_smooth()
+        col = me.color_attributes.new('ao','BYTE_COLOR','POINT'); k = w['k'+suffix]; col.data.foreach_set('color',np.stack([k,k,k,np.ones_like(k)],1).ravel())
+        me.color_attributes.active_color = col; mat = bpy.data.materials.get('carved') or bpy.data.materials.new('carved'); me.materials.append(mat); tot += len(me.polygons)*sum(st[0] == name+suffix for st in statues)
 print('tris',tot)
 bpy.ops.export_scene.gltf(filepath=sys.argv[1] if len(sys.argv) > 1 else HERE+'/palace.glb',export_format='GLB',export_yup=True,export_vertex_color='ACTIVE',export_texcoords=False,export_animations=False)
 json.dump({'boxes':solids,'posts':posts,'statues':statues,'trees':trees},open(HERE+'/scene.json','w'),separators=(',',':'))
