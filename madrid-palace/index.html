@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>马德里皇宫寻猫</title>
+<meta name="claude:search" content="A 3D browser game set in a simplified model of the Royal Palace of Madrid. Walk a palace guard through the armoury square, courtyard, gardens and Plaza de Oriente, find eight hidden cats and read a short fact at each place. Switch between dawn, noon, dusk and floodlit night, or orbit the whole palace. Chinese and Spanish. Also known as Palacio Real, 马德里皇宫, hide and seek, exploration game.">
+<style>
+:root{color-scheme:light;--red:#a8122b;--gold:#ffc72e;--ink:#241318;--paper:#fff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#5b3a55;color:var(--ink);font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;min-height:44px;border-radius:10px;background:var(--paper);padding:0 14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font:900 clamp(38px,8vw,52px)/1.05 "Songti SC","Noto Serif SC","STSong",Georgia,serif;margin:0}
+.go{background:var(--red);color:#fff;font-weight:700;padding:0 26px;min-height:50px}
+#start{position:fixed;left:0;right:0;bottom:0;padding:90px max(24px,5vw) calc(28px + var(--safe-b));color:#fff;background:linear-gradient(transparent,#2a0f1de6 45%)}
+#start p{margin:10px 0 18px;max-width:34em}
+#start .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#keys{font-size:14px;margin:14px 0 0!important;opacity:.9}
+#bar{height:6px;width:min(320px,100%);background:#ffffff40;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#top{position:fixed;top:calc(12px + var(--safe-t));left:12px;right:12px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+#top>*{pointer-events:auto}
+#count{display:flex;align-items:center;gap:8px;background:var(--red);color:#fff;border-radius:10px;padding:0 14px;min-height:44px;font-weight:700;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+#count svg{width:24px;height:24px;fill:var(--gold)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#times{display:flex;background:var(--paper);border-radius:10px;overflow:hidden}
+#times button{border-radius:0;padding:0 12px}
+#times button[aria-pressed=true]{background:var(--gold);font-weight:700}
+#hint{position:fixed;top:calc(72px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:#241318e6;color:#fff;border-radius:10px;padding:8px 16px;max-width:calc(100% - 32px);width:max-content}
+#hint svg{width:24px;height:24px;flex:none;fill:var(--gold)}
+#card{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:var(--paper);border-radius:14px;padding:18px 20px;border-top:0;box-shadow:0 10px 40px #0006}
+#card h2{margin:0 0 6px;font:900 23px/1.2 "Songti SC","Noto Serif SC",Georgia,serif;color:var(--red)}
+#card p{margin:0 0 14px}
+#card .row{display:flex;gap:10px;flex-wrap:wrap}
+#pad{position:fixed;left:22px;bottom:calc(26px + var(--safe-b));width:124px;height:124px;border-radius:50%;background:#ffffff38;border:2px solid #ffffff90;touch-action:none}
+#pad i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:#fff}
+#acts{position:fixed;right:18px;bottom:calc(30px + var(--safe-b));display:grid;gap:10px;justify-items:end}
+#acts button{min-width:76px;min-height:56px;font-weight:700}
+#call{background:var(--gold)}
+#labels button{position:fixed;left:0;top:0;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 10px #0005}
+#labels button.done{background:var(--gold)}
+@media(max-width:640px){#hint{top:calc(122px + var(--safe-t))}#times button{padding:0 9px;font-size:14px}.tools button{padding:0 11px}}
+@media(hover:hover) and (pointer:fine){#pad,#jump{display:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="马德里皇宫 3D 场景"></canvas>
+<div id="labels" hidden></div>
+<div id="top" hidden>
+  <div id="count"><svg viewBox="0 0 24 24"><path d="M4 3l4 4h8l4-4v10a8 8 0 0 1-16 0z"/></svg><span id="num">0 / 8</span></div>
+  <div class="tools">
+    <div id="times" role="group"></div>
+    <button id="orbit"></button><button id="sound"></button><button id="lang"></button>
+  </div>
+</div>
+<div id="hint" role="status" hidden><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-5-8 5z"/></svg><span></span></div>
+<div id="pad" hidden><i></i></div>
+<div id="acts" hidden><button id="call"></button><button id="jump"></button></div>
+<section id="card" hidden><h2></h2><p></p><div class="row"><button class="go" id="ok"></button><button id="again" hidden></button></div></section>
+<section id="start">
+  <h1 id="title">马德里皇宫寻猫</h1>
+  <p id="intro">马德里人的外号是“猫”。八只猫躲进了皇宫和周围的花园，扮成皇家卫兵，把它们都找回来。</p>
+  <div class="row"><div id="bar"><i></i></div><button class="go" id="play" hidden></button><button id="tour" hidden></button><button id="lang0">Español</button></div>
+  <p id="keys"></p>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
