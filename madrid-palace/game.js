@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {words} from './text.js';
 import {kings, spots} from './places.js';
+import { entrance } from './entrance.js';
 import {photos} from './photos.js';
 
 const $ = id => document.getElementById(id), V3 = THREE.Vector3;
@@ -77,6 +78,7 @@ function dress(m) {
   const n = m.name; m.side = THREE.FrontSide; m.customProgramCacheKey = () => n;   // the patches differ only by closure
   if (n === 'glass') { m.emissive = C('#ffb35a'); m.onBeforeCompile = s => { s.uniforms.uN = U.night; s.vertexShader = s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uN;').replace('#include <emissivemap_fragment>','vec3 g=floor(vW/vec3(5.,5.5,5.));totalEmissiveRadiance*=smoothstep(.15,1.,uN)*step(.45,fract(sin(dot(g,vec3(12.9,78.2,37.7)))*4375.5))*1.1;'); }; return; }
+  if (n === 'tube') { m.emissive = C('#ffe9c8'); m.emissiveIntensity = 1.6; return; }
   if (n === 'lamp') { m.emissive = C('#ffc873'); m.onBeforeCompile = s => { s.uniforms.uN = U.night; s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uN;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=uN*3.;'); }; return; }
   if (n === 'water') { m.color = C('#1d4a4c'); m.roughness = .06; m.onBeforeCompile = s => { s.uniforms.uT = clockU; s.vertexShader = worldVertex(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW,vN;uniform float uT;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -203,6 +205,8 @@ const peacocks = Array.from({length:7}, (_,i) => { const g = new THREE.Group(), 
   const legs = [-1,1].map(s => part(g,tube,gold,s*.06,.22,.02,.012,.44,.012)); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.scale.setScalar(1.25); scene.add(g); return {g, legs, x:[-245,-240,-232,-170,-160,-145,-187][i], y:[-6,-3,-7,-4,-6,-4,64][i], a:i*1.3, seed:i*2.1}; });
 function strut(dt, t) { for (const p of peacocks) { const go = Math.sin(t*.35+p.seed) > .1; if (go) { p.a += Math.sin(t*.21+p.seed*3)*dt*.7; p.home ||= [p.x,p.y]; const dx = p.home[0]-p.x, dy = p.home[1]-p.y; if (Math.hypot(dx,dy) > 2.5) p.a += Math.atan2(Math.sin(Math.atan2(-dx,dy)-p.a),Math.cos(Math.atan2(-dx,dy)-p.a))*dt*2; p.x -= Math.sin(p.a)*dt*.45; p.y += Math.cos(p.a)*dt*.45; }
   p.g.position.set(p.x,ground(p.x,p.y),-p.y); p.g.rotation.y = p.a; p.g.rotation.x = go ? 0 : Math.max(0,Math.sin(t*.8+p.seed))*-.12; p.legs.forEach((l,i) => l.rotation.x = go ? Math.sin(t*7+i*Math.PI)*.4 : 0); } }
+
+const desk = entrance(scene,mat,part);
 
 /* ---------- movement ---------- */
 let boxes = [], posts = [];
@@ -348,7 +352,7 @@ function step(dt, t) {
     if (b.fly) { b.fly += dt; const k = Math.min(1,b.fly/7), r = Math.sin(k*Math.PI)*24, a = b.dir+k*3; const ox = b.g.position.x, oz = b.g.position.z; b.g.position.set(b.home.x+Math.sin(a)*r,Math.sin(k*Math.PI)*13,b.home.z+Math.cos(a)*r); b.g.rotation.y = Math.atan2(-(b.g.position.x-ox),-(b.g.position.z-oz)); b.wings.forEach((p,i) => p.rotation.z = Math.sin(t*26+b.seed)*(i?1:-1)*.9); if (k === 1) { b.fly = 0; b.g.position.copy(b.home); } }
     else { b.wings.forEach((p,i) => p.rotation.z = i ? -1.35 : 1.35); b.g.rotation.x = Math.max(0,Math.sin(t*2+b.seed))*-.25; } }
   { const p = flagGeo.attributes.position; for (let i=0;i<p.count;i++) { const k = (p.getX(i)+3.3)/6.6; p.setZ(i,Math.sin(k*7-t*4)*.55*k); } p.needsUpdate = true; }
-  runWater(calm ? 1 : t); strut(calm ? 0 : dt,calm ? 1 : t);
+  desk.step(camera.position,pos,dt,calm ? 1 : t); runWater(calm ? 1 : t); strut(calm ? 0 : dt,calm ? 1 : t);
   if (hintT > 0 && (hintT -= dt) <= 0) $('hint').hidden = true;
   // camera
   aside(dt); if (study && vel.length() > .6) leaveStudy();
@@ -373,10 +377,10 @@ async function load() {
   let blobb = new Blob(parts); const magic = new Uint8Array(await blobb.slice(0,2).arrayBuffer());
   const buf = await (magic[0] === 0x1f && magic[1] === 0x8b ? new Response(blobb.stream().pipeThrough(new DecompressionStream('gzip'))) : new Response(blobb)).arrayBuffer();
   const [gltf, walls] = await Promise.all([new GLTFLoader().parseAsync(buf,''), fetch('./scene.json').then(r => r.json())]);
-  boxes = walls.boxes; posts = walls.posts;
+  boxes = walls.boxes; posts = [...walls.posts,...desk.spots];
   gltf.scene.traverse(o => { if (o.isMesh) { dress(o.material); o.receiveShadow = true; o.castShadow = !['paving','band','grass','water','lamp','carved'].includes(o.material.name); } }); scene.add(gltf.scene); placeStatues(gltf.scene,walls.statues); plant(walls.trees);
 }
-const BYTES = 8270000;
+const BYTES = 8370000;
 paint(); size(); applyLook(1); refreshEnv();
 load().then(() => { $('bar').hidden = true; $('play').hidden = $('tour').hidden = false; renderer.shadowMap.needsUpdate = true; requestAnimationFrame(frame); document.body.dataset.ready = 1; })
   .catch(e => { console.error(e); $('bar').hidden = true; $('intro').textContent = w.fail; });
